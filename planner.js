@@ -3,7 +3,7 @@ import { holidays, ferries } from "./schedules.js";
 export const today = () =>
   new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
 export const minutes = (s) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3));
-const clock = (m) =>
+export const clock = (m) =>
   m == null
     ? t("No suitable sailing", "無合適班次")
     : [Math.floor(m / 60), m % 60]
@@ -117,22 +117,7 @@ export function estimate(c, p) {
   }
   return `<b>≈ HK$${q.total}</b> · HK$${+(q.total / p.players).toFixed(2)} ${t("each", "每位")}<small>${q.breakdown}</small>`;
 }
-export function distance(c, pos) {
-  const [lat, lng] = c.coords,
-    r = Math.PI / 180;
-  return (
-    12742 *
-    Math.asin(
-      Math.sqrt(
-        Math.sin(((lat - pos.latitude) * r) / 2) ** 2 +
-          Math.cos(lat * r) *
-            Math.cos(pos.latitude * r) *
-            Math.sin(((lng - pos.longitude) * r) / 2) ** 2,
-      ),
-    )
-  );
-}
-export function sail(c, p) {
+export function crossings(c, p) {
   const mw = c.id === "mw",
     d = day(p.date);
   const [out, back] = ferries[c.id][mw ? Math.min(d, 1) : d];
@@ -143,6 +128,10 @@ export function sail(c, p) {
     .filter((m) => m >= 300 && m + ride + walk + 15 <= start)
     .at(-1);
   const next = back.find((m) => m >= start + p.duration + walk + 10);
+  return { out, back, start, ride, walk, last, next, mw };
+}
+export function sail(c, p) {
+  const { out, back, ride, walk, last, next, mw } = crossings(c, p);
   return `<h3>${t("Central Pier ", "中環碼頭 ")}${mw ? 2 : 3} · ${p.date}</h3>
  <p>${mw ? t("Park Island · HK$36 unregistered adult · about 22 min on board. Allow 25 min to walk.", "珀麗灣非登記成人票價 HK$36，航程約22分鐘，預留25分鐘步行。") : t("Discovery Bay · HK$55.80 cash fare · about 25 min on board. Allow 10 min to walk.", "愉景灣現金票價 HK$55.80，航程約25分鐘，預留10分鐘步行。")}</p>
  <p>${t("For ", "開場 ")}${p.time} (${p.duration} min) · ${t("Leave Central", "中環出發")} <b>${clock(last)}</b> · ${t("Return", "回程")} <b>${clock(next)}</b></p>

@@ -4,8 +4,7 @@ import { clubs } from "../clubs.js";
 import { ferries } from "../schedules.js";
 globalThis.location = { search: "" };
 const { enrich } = await import("../data.js");
-const { quote, day, sail, taxi, distance, estimate } =
-  await import("../planner.js");
+const { quote, day, sail, taxi, estimate } = await import("../planner.js");
 const venue = (id) => enrich(clubs.find((c) => c.id === id));
 const plan = {
   date: "2027-01-04",
@@ -52,13 +51,8 @@ test("ferries omit weekday bus substitutions in both directions", () => {
     /No suitable sailing/,
   );
 });
-test("urban meter and straight-line distance", () => {
+test("urban meter", () => {
   assert.equal(taxi(2, 0, 0), "29.0");
   assert.equal(taxi(9, 0, 0), "102.5");
   assert.equal(taxi(10, 1, 25), "135.9");
-  const c = venue("mw");
-  assert.equal(
-    distance(c, { latitude: c.coords[0], longitude: c.coords[1] }),
-    0,
-  );
 });

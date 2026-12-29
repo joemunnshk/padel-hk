@@ -719,8 +719,7 @@ th:last-child {
 .switch,
 .tabs,
 .pair,
-#choices,
-#mapToggle {
+#choices {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -737,7 +736,6 @@ th:last-child {
   gap: 0;
 }
 .tabs button,
-#mapToggle,
 #choices button {
   padding: 0 18px;
   border-radius: 25px;
@@ -751,32 +749,6 @@ th:last-child {
 .switch a {
   margin-left: auto;
   text-decoration: none;
-}
-#mapToggle {
-  border: 1px solid var(--control);
-  margin-left: 10px;
-}
-#map {
-  height: clamp(300px, 46vh, 530px);
-  border-radius: 16px;
-  margin-top: 20px;
-  isolation: isolate;
-}
-.pin {
-  background: var(--ink);
-  color: white;
-  border: 2px solid white;
-  border-radius: 26px;
-  text-align: center;
-  font:
-    700 14px/28px DM,
-    sans-serif;
-  box-shadow: 0 2px 6px #1235;
-}
-.pin:hover,
-.pin:focus {
-  color: var(--ink);
-  background: var(--lime);
 }
 #weather {
   margin-left: auto;
@@ -903,9 +875,6 @@ article > a {
   .switch a {
     display: none;
   }
-  #mapToggle {
-    margin-left: auto;
-  }
 }
 @media (max-width: 680px) {
   .select:last-child {
@@ -919,13 +888,9 @@ article > a {
     flex: 1;
     justify-content: space-evenly;
   }
-  .tabs button,
-  #mapToggle {
+  .tabs button {
     padding: 0 7px;
     line-height: 1.25;
-  }
-  #mapToggle {
-    gap: 3px;
   }
   #language {
     margin-left: auto;
@@ -1090,7 +1055,7 @@ article > a {
   }
 }
 
-/* Keep the period, result count and map on one toolbar at laptop widths. */
+/* Keep the period and result count on one toolbar at laptop widths. */
 .switch .results {
   margin: 0;
   gap: 12px;
@@ -1169,14 +1134,9 @@ article > a {
   .tabs {
     padding: 3px;
   }
-  .tabs button,
-  #mapToggle {
+  .tabs button {
     min-height: 32px;
     padding: 0 14px;
-  }
-  #mapToggle {
-    margin-left: 0;
-    min-height: 36px;
   }
   .tools {
     gap: 8px;
@@ -1203,9 +1163,6 @@ article > a {
   }
   .tools .select:has([name="sort"]) {
     margin-left: auto;
-  }
-  #map {
-    margin-bottom: 16px;
   }
   #grid {
     gap: 16px;

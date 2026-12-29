@@ -1,12 +1,13 @@
-import { partner } from "./partners.js";
+import { stations } from "./rail-data.js";
 import {
-  today,
-  quote,
-  estimate,
-  cover,
-  membership,
-  distance,
-} from "./planner.js";
+  name as stationName,
+  journeys,
+  summary,
+  itinerary,
+  picker,
+} from "./transit.js";
+import { partner } from "./partners.js";
+import { today, quote, estimate, cover, membership } from "./planner.js";
 import { planFields, visit, bindVisit, coach } from "./visit.js";
 import { clubs as raw } from "./clubs.js";
 import { pages } from "./pages.js";
@@ -26,8 +27,6 @@ let saved = new Set(),
   page,
   previous,
   weather,
-  map,
-  showMap = false,
   period = "base";
 try {
   saved = new Set(JSON.parse(localStorage.padelHK || "[]"));
@@ -154,7 +153,10 @@ function localizedURL() {
   url.searchParams.set("lang", zh ? "en" : "zh");
   return url.href;
 }
-let pos,
+let origin = Object.hasOwn(stations, query.get("from"))
+    ? query.get("from")
+    : "",
+  routes = {},
   active = false,
   plan = {
     date: today(),
@@ -167,9 +169,11 @@ let pos,
   };
 for (const [key, , , values] of filters)
   if (values.includes(query.get(key))) state[key] = query.get(key);
+if (origin && !query.has("sort")) state.sort = "Quickest";
+if (origin && query.get("sort") === "Quickest") state.sort = "Quickest";
 state.q = query.get("q") || "";
 state.rain = query.has("rain");
-showMap = query.has("map");
+
 selected = new Set(
   clubs
     .filter((c) => query.get("compare")?.split(",").includes(c.id))
@@ -200,8 +204,10 @@ function sync() {
     url.searchParams.delete(key);
   for (const [k, v] of Object.entries({
     ...state,
+    sort: state.sort || (origin ? "price" : ""),
     period: period === "base" ? "" : period,
-    map: showMap,
+    map: false,
+    from: origin,
     compare: [...selected].join(","),
   })) {
     if (v) url.searchParams.set(k, v);
@@ -297,6 +303,12 @@ const checked = t("Rates checked 29 Dec 2026", "2026年12月29日核對收費");
 const directions = (c) =>
   "https://www.google.com/maps/dir/?api=1&destination=" +
   encodeURIComponent(raw.find((r) => r.id === c.id).address + ", Hong Kong");
+const transport = (c) =>
+  directions(c) +
+  (origin
+    ? "&origin=" +
+      encodeURIComponent(stations[origin][0] + " MTR Station, Hong Kong")
+    : "");
 const airBooking =
   "https://www.pickandmatch.hk/booking?venue=airside&step=basic-info&source=venue-page";
 const slots = (c) =>
@@ -342,12 +354,20 @@ function maWanRates(c) {
 const card = (
   c,
 ) => `<article><a href="#club/${c.id}"><div class="photo"><img src="assets/${c.id}.webp" alt="" width="960" height="560"><span>${icon(c.type === "Indoor" ? "Warehouse" : c.type === "Outdoor" ? "Sun" : "CloudSun")}${tr(c.type)}</span></div>
-<div class="copy"><small>${icon("MapPin")}${tr(c.area)} · ${tr(c.region)}${pos ? " · " + distance(c, pos).toFixed(1) + " km" : ""}</small><h3>${c.name} ${icon("ArrowUpRight")}</h3><p><span class="mobileType">${tr(c.type)} · </span>${tr(c.size)} · ${tr(c.access)}</p>${state.rain ? `<small>${cover(c)}</small>` : ""}<small class="hours">${icon("Clock")}${opening(c)}</small><div class="cost">${active ? memberRate(c) + estimate(c, plan) : c.id === "mw" ? `<div class="miniRate">${rate(c)}<small>${band(c)} · ${t("Offer", "優惠")}</small></div>` + maWanRates(c) : `${rate(c)}<small>${band(c)}</small><small>${c.id === "gp" ? "" : note(c)}</small>`}</div></div></a>${heart(c)}<div class="pair"><button data-pick="${c.id}" aria-pressed="${selected.has(c.id)}">${selected.has(c.id) ? "✓ " : "+ "}${t("Compare", "比較")}</button>${slots(c)}</div></article>`;
+<div class="copy"><small>${icon("MapPin")}${tr(c.area)} · ${tr(c.region)}</small><h3>${c.name} ${icon("ArrowUpRight")}</h3>${origin ? `<strong class="commute">${summary(routes[c.id])}</strong>` : ""}<p><span class="mobileType">${tr(c.type)} · </span>${tr(c.size)} · ${tr(c.access)}</p>${state.rain ? `<small>${cover(c)}</small>` : ""}<small class="hours">${icon("Clock")}${opening(c)}</small><div class="cost">${active ? memberRate(c) + estimate(c, plan) : c.id === "mw" ? `<div class="miniRate">${rate(c)}<small>${band(c)} · ${t("Offer", "優惠")}</small></div>` + maWanRates(c) : `${rate(c)}<small>${band(c)}</small><small>${c.id === "gp" ? "" : note(c)}</small>`}</div></div></a>${heart(c)}<div class="pair"><button data-pick="${c.id}" aria-pressed="${selected.has(c.id)}">${selected.has(c.id) ? "✓ " : "+ "}${t("Compare", "比較")}</button>${slots(c)}</div></article>`;
 const normal = (s) => s.toLowerCase().replace(/[’'\s+.-]/g, "");
 function render() {
   sync();
   $("#rain").setAttribute("aria-pressed", !!state.rain);
-  $("#near").setAttribute("aria-pressed", !!pos);
+  routes = origin ? journeys(origin, active ? plan : null) : {};
+  $("#near").setAttribute("aria-pressed", !!origin);
+  $("#near").textContent = origin
+    ? t("From ", "由 ") + stationName(origin)
+    : t("Travelling from", "出發港鐵站");
+  const sorting = $("[name=sort]");
+  if (origin && !sorting.querySelector("[value=Quickest]"))
+    sorting.add(new Option(t("Quickest", "最快"), "Quickest"), 0);
+  sorting.value = state.sort || "";
   $("#filter").textContent =
     t("Filters", "篩選") +
     (["area", "type", "size", "facility"].filter((k) => state[k]).length || "")
@@ -357,18 +377,25 @@ function render() {
     ? plan.date.slice(5) + " · " + plan.time + " · " + plan.duration + " min"
     : t("Plan a game", "計劃訂場");
   $("#trip").setAttribute("aria-pressed", active);
-  $("#tripNote").hidden = !active && !pos;
+  $("#tripNote").hidden = !active && !origin;
   $("#tripNote").textContent = [
     active &&
       t(
         "Estimated session costs · annual fees excluded. Select an hourly tab to exit.",
         "估算全節費用，不含年費。選取時段返回每小時收費。",
       ),
-    pos &&
+    origin &&
       t(
-        "Straight-line distance. Compare Google Maps transit times in each listing.",
-        "直線距離，請按場地查看 Google 地圖交通時間。",
+        "Estimated from the station, including typical waits and walking. Adult one-way fares. Select a game time to compare Central ferries.",
+        "由港鐵站出發，預計時間包括候車及步行。成人單程票價。選擇開場時間後亦會比較中環渡輪。",
       ),
+    origin === "RAC" &&
+      t(
+        "Racecourse opens for selected events only.",
+        "馬場站只於指定活動日開放。",
+      ),
+    ["LOW", "LMC"].includes(origin) &&
+      t("Border station access restrictions apply.", "過境車站設有進出限制。"),
   ]
     .filter(Boolean)
     .join(" ");
@@ -402,8 +429,8 @@ function render() {
         ).includes(normal(q.replace(/\bpadel\b/gi, "")))),
   );
   list.sort((a, b) =>
-    pos
-      ? distance(a, pos) - distance(b, pos)
+    origin && sort === "Quickest"
+      ? routes[a.id].min - routes[b.id].min
       : sort === "Name A–Z"
         ? a.name.localeCompare(b.name)
         : Number(!price(a)) - Number(!price(b)) ||
@@ -413,7 +440,8 @@ function render() {
     ? list.length + " 個場地"
     : list.length + " venue" + (list.length === 1 ? "" : "s");
   $("#accessNote").hidden = access !== "No membership required";
-  $("#reset").hidden = !Object.values(state).some(Boolean) && !pos && !active;
+  $("#reset").hidden =
+    !Object.values(state).some(Boolean) && !origin && !active;
   $("#grid").innerHTML =
     list.map(card).join("") ||
     `<section class="empty">${page === "saved" && !saved.size ? t("Tap a heart to save a court.", "按心形圖示收藏球場。") : t("No matches. Clear filters or try another area.", "沒有相符場地，請清除篩選或搜尋其他地區。")}</section>`;
@@ -427,55 +455,13 @@ function render() {
       $('[data-pick="' + id + '"]').focus({ preventScroll: true });
     };
   });
-  drawMap(list);
+
   paintWeather();
 }
 function price(c) {
   if (!active) return hourly(c);
   const q = quote(c, plan);
   return q.total ?? q.floor;
-}
-function pricePin(c) {
-  if (!active) return hourly(c) ? money(c) : null;
-  const q = quote(c, plan);
-  return q.total ? "≈$" + q.total : q.floor ? "$" + q.floor + "+" : null;
-}
-function drawMap(list) {
-  map?.remove();
-  map = null;
-  const box = $("#map");
-  box.hidden = !showMap || !list.length;
-  if (box.hidden) return;
-  if (!window.L) {
-    box.textContent = t(
-      "Map unavailable. Use Directions in a listing.",
-      "地圖未能載入，請使用場地內的路線連結。",
-    );
-    return;
-  }
-  map = L.map(box, { scrollWheelZoom: false }).fitBounds(
-    list.map((c) => c.coords),
-    { padding: [48, 48], maxZoom: 15 },
-  );
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution:
-      '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>',
-  }).addTo(map);
-  for (const c of list)
-    L.marker(c.coords, {
-      title: c.name,
-      alt: c.name,
-      icon: L.divIcon({
-        className: "pin",
-        iconSize: [72, 29],
-        html: pricePin(c) || t("Ask club", "請查詢"),
-      }),
-    })
-      .addTo(map)
-      .bindPopup(
-        `<b>${c.name}</b><br>${active ? estimate(c, plan) : rate(c)}<br>${c.transit}<br><a href="#club/${c.id}">${t("Details", "詳情")}</a> · ${external(t("Travel time", "交通時間"), directions(c))}`,
-      );
 }
 function refreshChoices() {
   $("#choices").hidden = !selected.size;
@@ -500,6 +486,7 @@ function compare() {
           ],
         ]
       : []),
+    ...(origin ? [[stationName(origin), (c) => itinerary(routes[c.id])]] : []),
     [t("Rain cover", "遮雨設施"), cover],
     [t("Membership cost", "會費"), membership],
     [
@@ -507,7 +494,7 @@ function compare() {
       (c) =>
         external(
           t("Google Maps", "Google 地圖"),
-          directions(c) + "&travelmode=transit",
+          transport(c) + "&travelmode=transit",
         ),
     ],
     [t("Opening hours", "開放時間"), opening],
@@ -551,9 +538,9 @@ function directory() {
     )
     .join(
       "",
-    )}</div><div class="results"><h2 id="count" aria-live="polite"></h2><button id="reset">${t("Clear filters", "清除篩選")}</button><button id="weather" aria-controls="conditions" aria-expanded="false">${icon("CloudSun")}${t("Weather", "天氣")}</button></div><button id="trip"></button><button id="near">${t("Nearest", "最近")}</button><button id="rain">${t("Rain cover", "遮雨")}</button><button id="mapToggle" aria-pressed="${showMap}">${icon("MapPin")} ${t("Map", "地圖")}</button></div>
+    )}</div><div class="results"><h2 id="count" aria-live="polite"></h2><button id="reset">${t("Clear filters", "清除篩選")}</button><button id="weather" aria-controls="conditions" aria-expanded="false">${icon("CloudSun")}${t("Weather", "天氣")}</button></div><button id="trip"></button><button id="near"></button><button id="rain">${t("Rain cover", "遮雨")}</button></div>
 <p id="tripNote" class="caption" hidden></p><div class="tools"><button id="filter"></button>${filters.map(select).join("")}<details class="pricingHelp"><summary>${t("Peak hours", "繁忙時段")}</summary><p>${t("Peak hours start at 17:00 at AIRSIDE and Discovery Bay, and 18:00 at Ma Wan. All three charge peak rates all day on weekends and public holidays.", "AIRSIDE 及愉景灣平日 17:00 起、馬灣 18:00 起為繁忙時段。三個場地於週末及公眾假期全日收取繁忙時段費用。")}</p></details></div><p id="accessNote" class="caption" hidden>${t("No membership required means you can book without paying a club membership fee. You may still need a booking account and must pay for court hire.", "毋須入會即無需支付會費即可訂場。仍須支付場租，亦可能需要註冊預訂帳戶。")}</p>
-<section id="conditions" hidden></section><div id="map" hidden></div>
+<section id="conditions" hidden></section>
 <div id="grid"></div><div id="choices" hidden></div><p class="caption">${t("Times and cancellations are managed by each club. Availability opens on their site or by phone. Only confirmed facilities appear in filters.", "請到場地網站或致電查詢即時空檔及取消安排。篩選只列已確認設施。")}</p>
 ${page === "saved" ? "" : `<div class="upcoming"><h2>${t("Opening soon", "即將開幕")}</h2><h3>Padel Land · ${t("Sha Tin", "沙田")}</h3><p>${t("Six outdoor doubles courts · Belair Gardens, 52 Tai Chung Kiu Road. Playtomic lists the club as coming soon. Opening date and construction progress unconfirmed.", "沙田大涌橋路52號富豪花園，計劃設六個戶外雙打場。Playtomic 顯示即將開幕，工程進度及日期待公布。")}</p>${external(t("Check Playtomic", "查看 Playtomic"), "https://playtomic.com/clubs/padel-land-hong-kong")}<details><summary>${t("Other listings we’re checking", "其他待確認場地")}</summary><p>${external("X7 Padel", "https://court-sync.app/en/padel-club/x7-padel-hong-kong")} ${t("on Shui Mei Road in Yuen Long has no confirmed hours or booking details.", "位於元朗水尾路，開放時間及預訂方式待確認。")}</p></details></div>`}</section>`;
   $("#trip").onclick = () => changePlan();
@@ -562,37 +549,19 @@ ${page === "saved" ? "" : `<div class="upcoming"><h2>${t("Opening soon", "即將
     render();
   };
   $("#near").onclick = () => {
-    if (pos) {
-      pos = null;
-      render();
-      return;
-    }
-    const btn = $("#near");
-    const fail = () => {
-      btn.disabled = false;
-      btn.textContent = t("Nearest", "最近");
-      $("#tripNote").hidden = false;
-      $("#tripNote").textContent = t(
-        "Location unavailable. Allow location access or choose an area.",
-        "未能定位。請允許位置存取或選地區。",
-      );
-    };
-    if (!navigator.geolocation) return fail();
-    btn.disabled = true;
-    btn.textContent = t("Locating…", "定位中");
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        if (!btn.isConnected) return;
-        pos = coords;
-        btn.disabled = false;
-        btn.textContent = t("Nearest", "最近");
-        render();
-      },
-      () => {
-        if (btn.isConnected) fail();
-      },
-      { timeout: 10000 },
+    sheet(
+      t("Travelling from", "出發港鐵站"),
+      `<div id="stations"><input type="search" aria-label="${t("Search MTR stations", "搜尋港鐵站")}" placeholder="${t("Station name or code", "站名或代碼")}">${origin ? `<button id="unset">${t("Clear station", "清除出發站")}</button>` : ""}<div class="stops"></div></div>`,
     );
+    const choose = (code) => {
+      origin = code;
+      state.sort = code ? "Quickest" : "";
+      close();
+      directory();
+      $("#near").focus();
+    };
+    if (origin) $("#unset").onclick = () => choose("");
+    picker($("#stations"), choose);
   };
   $("#filter").onclick = () => {
     sheet(
@@ -627,7 +596,6 @@ ${page === "saved" ? "" : `<div class="upcoming"><h2>${t("Opening soon", "即將
   document.querySelectorAll(".tools select").forEach(
     (el) =>
       (el.onchange = () => {
-        if (el.name === "sort") pos = null;
         state[el.name] = el.value;
         render();
       }),
@@ -648,14 +616,9 @@ ${page === "saved" ? "" : `<div class="upcoming"><h2>${t("Opening soon", "即將
     section.hidden = !section.hidden;
     $("#weather").setAttribute("aria-expanded", !section.hidden);
   };
-  $("#mapToggle").onclick = () => {
-    showMap = !showMap;
-    $("#mapToggle").setAttribute("aria-pressed", showMap);
-    render();
-  };
   $("#reset").onclick = () => {
     state = {};
-    pos = null;
+    origin = "";
     active = false;
     period = "base";
     directory();
@@ -708,6 +671,7 @@ async function updateWeather() {
   paintWeather();
 }
 function detail(c) {
+  if (origin) routes = journeys(origin, active ? plan : null);
   const report =
     "https://github.com/joemunnshk/padel-hk/issues/new?" +
     new URLSearchParams({
@@ -718,8 +682,8 @@ function detail(c) {
       ),
     });
   dialog.innerHTML = `<div class="photo"><img src="assets/${c.id}.webp" alt="">${heart(c)}${closeBtn}</div><div class="body"><small>${tr(c.area)}</small><h2 id="venue">${c.name}</h2>${partner(c.id)}<strong class="hours">${opening(c)}</strong><p>${tr(c.type)} · ${tr(c.size)} · ${tr(c.access)}</p><h3>${t("Court hire", "場租")}</h3>${c.id === "mw" ? maWanRates(c) + `<p>${t("The price changes at 6pm on weekdays. Check Playbypoint to see if the offer applies on your date.", "平日晚上六時起按繁忙時段收費。請在 Playbypoint 確認優惠是否適用。")}</p>` : `<p>${rate(c)}${t(". ", "。")}${c.rate}</p>${tariff(c)}`}<small>${checked}</small>${active ? `<div class="sail">${plan.date} · ${plan.time} · ${plan.duration} min<br>${estimate(c, plan)}</div>` : ""}
-<h3>${t("Membership and booking", "會籍及預訂")}</h3><p>${c.book}</p>${c.id === "pm" ? `<details id="schedule"><summary>${t("Open AIRSIDE booking calendar", "開啟 AIRSIDE 預訂日曆")}</summary><p>${t("Select Padel to check dates with Pick & Match. If asked to sign in, use the club link below.", "請選 Padel 查閱日期。如需登入，請用下方連結前往場地網站。")}</p></details>` : ""}<h3>${t("Getting there", "交通")}</h3><b>${c.transit}</b><p>${c.address}</p><p>${c.travel}</p>${external(t("Walking time from my location", "從我的位置步行所需時間"), directions(c) + "&travelmode=walking")}
-${visit(c, plan, directions(c))}<h3>${t("At the court", "場地資料")}</h3><p>${dims(c)} · ${c.id === "pm" ? t("Ceiling height unconfirmed", "樓底高度待確認") : c.type.includes("covered") ? t("Roof clearance unconfirmed", "上蓋高度待確認") : t("Open air", "露天")}</p><p>${features(c)}</p><p>${c.extra}</p>
+<h3>${t("Membership and booking", "會籍及預訂")}</h3><p>${c.book}</p>${c.id === "pm" ? `<details id="schedule"><summary>${t("Open AIRSIDE booking calendar", "開啟 AIRSIDE 預訂日曆")}</summary><p>${t("Select Padel to check dates with Pick & Match. If asked to sign in, use the club link below.", "請選 Padel 查閱日期。如需登入，請用下方連結前往場地網站。")}</p></details>` : ""}<h3>${t("Getting there", "交通")}</h3>${itinerary(routes[c.id])}<b>${c.transit}</b><p>${c.address}</p><p>${c.travel}</p>${external(t("Walking time from my location", "從我的位置步行所需時間"), directions(c) + "&travelmode=walking")}
+${visit(c, plan, transport(c))}<h3>${t("At the court", "場地資料")}</h3><p>${dims(c)} · ${c.id === "pm" ? t("Ceiling height unconfirmed", "樓底高度待確認") : c.type.includes("covered") ? t("Roof clearance unconfirmed", "上蓋高度待確認") : t("Open air", "露天")}</p><p>${features(c)}</p><p>${c.extra}</p>
 <h3>${t("Equipment", "租借器材")}</h3><p>${c.gear}</p><h3>${t("Cancellations", "取消預約")}</h3><p>${c.policy}</p>
 ${c.phone ? `<a href="tel:+852${c.phone}">${icon("Phone")} +852 ${c.phone.slice(0, 4)} ${c.phone.slice(4)}</a>` : ""}
 <div class="links">${c.sources.map(([label, url]) => external(tr(label), url)).join(" ")} <a href="${zh ? "zh/" : ""}courts/${c.slug}/">${t("Full venue page", "場地專頁")}</a> ${external(t("Report incorrect information", "報告資料錯誤"), report)}</div></div>
@@ -829,8 +793,6 @@ function route() {
     previous?.focus({ preventScroll: true });
   }
   if (next !== page) {
-    map?.remove();
-    map = null;
     page = next;
     document
       .querySelectorAll("header a")
