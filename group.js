@@ -100,7 +100,7 @@ export function groupFields(p, people, origin, goal) {
    .sort((a, b) => name(a).localeCompare(name(b)))
    .map((k) => `<option value="${name(k)}">${k}</option>`)
    .join("")}</datalist>
- <div id="members"></div><button type="button" id="plus">${t("+ Add player", "＋加人")}</button></details>
+ <div id="members"></div><button type="button" id="plus">${t("+ Add player", "＋加人")}</button>
  <label>${t("Rank courts by", "排序方式")}<select id="goal">${Object.entries(
    goals,
  )
@@ -110,7 +110,7 @@ export function groupFields(p, people, origin, goal) {
    )
    .join("")}</select></label>
  <small>${t("Travel uses one-way minutes and twice the outbound fare. Balance gives equal weight to average travel time and cost. Missing journeys and unpublished fees are excluded.", "車程為單程，來回車費按去程兩倍估算。平衡模式平均考慮時間和費用。不包括缺少的行程或未公布費用。")}</small>
- <button type="button" id="forget">${t("Forget saved plan", "清除已儲存的計劃")}</button></section>`;
+ </details></section>`;
 }
 export function bindGroup(form, people) {
   const get = (id) => form.querySelector("#" + id),

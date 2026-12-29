@@ -1398,3 +1398,609 @@ select.languages:has(option:checked) {
     padding-inline: 10px;
   }
 }
+
+/* Directory and reading preferences */
+.controls,
+.controls .tools,
+.controls .switch,
+.listing .results {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.controls {
+  justify-content: space-between;
+}
+.controls .tools .select:has([name="sort"]) {
+  margin: 0;
+  display: block;
+}
+.controls .tools select[name="sort"] {
+  height: 44px;
+  max-width: 210px;
+  font-size: 16px;
+}
+.controls .tools button,
+.controls .switch button,
+.listing .results button,
+.listing .results a,
+#chips button,
+.backTop,
+.printButton,
+#plan button,
+.dock > * {
+  min-height: 44px;
+  font-size: 16px;
+}
+.controls .tools #quickAccess {
+  font-size: 16px;
+  border-color: var(--green);
+}
+.controls .switch button {
+  margin: 0;
+  padding: 6px 14px;
+}
+.listing .results {
+  margin: 5px 0;
+  gap: 12px;
+}
+.results #count {
+  font-size: 18px;
+  margin: 0;
+}
+.results .startLink,
+.starter a,
+#suggestion > * {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  color: var(--green);
+  font-weight: 650;
+}
+#suggestion {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#reset {
+  color: var(--green);
+  font-weight: 700;
+  text-decoration: underline;
+}
+#grid .copy small,
+#grid .copy .cost,
+#grid .pair > *,
+dialog .actions a,
+dialog .body small,
+#plan label,
+#plan small,
+#plan p,
+.caption,
+#grid .copy .access {
+  font-size: 16px;
+  line-height: 1.4;
+}
+#grid .copy small,
+#grid .copy .cost,
+#grid .copy .access {
+  overflow-wrap: anywhere;
+}
+#grid .copy .access small {
+  font-weight: 500;
+}
+#grid .pair > *,
+dialog .actions a,
+dialog .links a,
+dialog summary,
+.languages,
+.close,
+.heart,
+#grid .heart {
+  min-height: 44px;
+}
+#grid .heart,
+dialog .close {
+  min-width: 44px;
+}
+dialog .links a {
+  display: inline-flex;
+  align-items: center;
+  font-size: 16px;
+}
+#grid .copy h3 {
+  font-size: 20px;
+}
+#grid .copy .cost b {
+  font-size: 22px;
+}
+#grid .copy .cost small:empty {
+  display: none;
+}
+#grid .copy .hours {
+  font-weight: 550;
+}
+#plan .quick button,
+#plan #forget,
+#plan #auto,
+.printButton,
+.backTop {
+  height: auto;
+  width: auto;
+  min-height: 44px;
+  border: 1px solid var(--control);
+  border-radius: 14px;
+  background: var(--pale);
+  padding: 8px 12px;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+#plan .quick button {
+  flex: 1 1 130px;
+}
+#plan #forget {
+  margin: 12px 0;
+}
+#plan .roster {
+  padding: 0;
+}
+#plan .roster #rotation {
+  font-size: 16px;
+}
+#plan #friends > label {
+  margin-block: 12px;
+}
+#plan #planError {
+  color: #8a2d09;
+  font-weight: 650;
+}
+#plan .primary {
+  height: auto;
+  padding: 11px;
+}
+.rainCheck,
+.priceMode,
+nav details label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 600;
+}
+.rainCheck input {
+  width: 23px;
+  height: 23px;
+  accent-color: var(--green);
+}
+.priceMode,
+nav details label {
+  flex-wrap: wrap;
+}
+.priceMode select,
+nav details select,
+.pairSelect select {
+  appearance: auto;
+  background: white;
+  border: 1px solid var(--control);
+  border-radius: 12px;
+  font-size: 16px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 6px;
+  color: var(--ink);
+}
+nav details label {
+  font-size: 16px;
+  justify-content: space-between;
+  padding: 6px 0;
+}
+nav details:last-child > div {
+  right: 0;
+  min-width: 240px;
+}
+nav details > div {
+  max-height: 70dvh;
+  overflow: auto;
+}
+.starter {
+  margin-top: 18px;
+  padding: 18px;
+  background: var(--pale);
+  border-radius: var(--radius);
+}
+.reading .starter h2 {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.starter a {
+  padding: 8px 0;
+  border-top: 1px solid var(--control);
+}
+#driver div {
+  font-size: 26px;
+  line-height: 1.55;
+  margin: 12px 0;
+}
+#driver strong {
+  font-size: 32px;
+}
+.printButton,
+.backTop {
+  margin: 14px 0;
+}
+.pairSelect,
+.paper {
+  display: none;
+}
+@media (max-width: 950px) {
+  .controls .tools,
+  .controls .switch {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .controls .switch button {
+    flex: 1 1 90px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding: 6px;
+  }
+  .controls .tools .select:has([name="sort"]) {
+    flex: 1 1 124px;
+    min-width: 0;
+  }
+  .controls .tools select[name="sort"] {
+    max-width: 100%;
+  }
+  .controls .tools #quickAccess {
+    flex: 1 1 135px;
+    line-height: 1.22;
+    padding-inline: 8px;
+  }
+  .controls .tools #filter {
+    flex: 0 1 auto;
+  }
+  .listing .results {
+    gap: 6px;
+  }
+  #grid .copy small,
+  #grid .copy .cost,
+  #grid .pair > *,
+  dialog .actions a {
+    font-size: 15px;
+  }
+  nav details > div {
+    max-height: none;
+  }
+}
+@media (max-width: 680px) {
+  .controls .tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.23fr) auto;
+  }
+  .controls .tools :is(#quickAccess, #filter),
+  .controls .tools select[name="sort"],
+  .listing .results button,
+  .listing .results a,
+  .controls .switch :is(#near, #trip, #editPlayers) {
+    font-size: 15px;
+    min-height: 44px;
+  }
+  .controls .tools #filter {
+    padding-inline: 8px;
+  }
+  .controls .tools select[name="sort"] {
+    padding-right: 20px;
+    padding-left: 7px;
+  }
+  .controls .tools .select svg:last-child {
+    right: 4px;
+  }
+  .results .startLink {
+    margin-left: auto;
+  }
+  .listing .results #weather {
+    padding: 0;
+    font-size: 0;
+    gap: 0;
+    justify-content: center;
+    width: 44px;
+  }
+  .listing .results #weather svg {
+    width: 24px;
+    height: 24px;
+  }
+  .listing .results #count {
+    font-size: 16px;
+  }
+  .dock > * {
+    font-size: 15px;
+    padding-inline: 3px;
+  }
+  #grid article > a {
+    grid-template-columns: 24% minmax(0, 1fr);
+    gap: 10px;
+  }
+  #grid .copy .cost b {
+    font-size: 20px;
+  }
+  #grid .copy .access {
+    font-size: 16px;
+  }
+  dialog.compare:not(.sheet) {
+    width: 100%;
+    max-width: 100%;
+    max-height: 96dvh;
+  }
+  .compare:not(.sheet) .body {
+    padding-inline: 12px;
+  }
+  .pairSelect {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .pairSelect label {
+    min-width: 0;
+    font-weight: 650;
+  }
+  .pairSelect select {
+    display: block;
+    width: 100%;
+  }
+  dialog.compare:not(.sheet) .scroll {
+    overflow: visible;
+    max-height: none;
+  }
+  dialog.compare .scroll :is(table, thead, tbody) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  dialog.compare .scroll tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  dialog.compare .scroll table:not(.expanded) tr.extra {
+    display: none;
+  }
+  dialog.compare .scroll thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  dialog.compare .scroll tr :is(th, td),
+  dialog.compare .scroll tr th:first-child {
+    position: static;
+    display: block;
+    min-width: 0;
+    max-width: none;
+    font-size: 16px;
+    line-height: 1.4;
+    padding: 8px;
+    overflow-wrap: anywhere;
+    margin: 0;
+  }
+  dialog.compare .scroll tbody tr th:first-child {
+    grid-column: 1/-1;
+  }
+  dialog.compare .scroll thead tr th:first-child {
+    display: none;
+  }
+  dialog.compare .scroll tr td:last-child {
+    border-left: 1px solid var(--line);
+  }
+  dialog.compare .scroll td small {
+    display: block;
+  }
+}
+@media (max-width: 380px) {
+  .controls .tools {
+    grid-template-columns: 1fr auto;
+  }
+  .controls .tools #quickAccess {
+    grid-row: 1;
+    grid-column: 1/-1;
+  }
+  .dock > * {
+    font-size: 14px;
+  }
+}
+html[data-size="large"] {
+  --reading: 18px;
+}
+html[data-size="xl"] {
+  --reading: 21px;
+}
+html:is([data-size="large"], [data-size="xl"])
+  :is(
+    body,
+    main p,
+    main small,
+    dialog p,
+    dialog small,
+    button,
+    select,
+    input,
+    .results a,
+    #grid .copy small,
+    #grid .copy .access,
+    #grid .copy .cost,
+    #grid .pair > *,
+    dialog .actions a,
+    #plan label,
+    #plan p,
+    #plan small,
+    #plan .quick button,
+    .controls .switch button,
+    .controls .tools button,
+    .controls .tools select[name="sort"],
+    .reading td,
+    .reading th,
+    dialog.compare .scroll tr td,
+    .dock > *,
+    #language button,
+    nav a,
+    nav summary
+  ) {
+  font-size: var(--reading);
+  line-height: 1.45;
+}
+html[data-size]:not([data-size=""]) .bar {
+  flex-wrap: wrap;
+  height: auto;
+  padding-block: 8px;
+}
+html[data-size]:not([data-size=""]) .dock {
+  flex-wrap: wrap;
+}
+html[data-size]:not([data-size=""]) .controls .tools {
+  display: flex;
+  flex-wrap: wrap;
+}
+html[data-size]:not([data-size=""])
+  .controls
+  .tools
+  .select:has([name="sort"]) {
+  flex-basis: 175px;
+}
+html[data-size]:not([data-size=""]) #grid article > a {
+  grid-template-columns: 1fr;
+}
+html[data-size]:not([data-size=""]) #grid .photo {
+  height: 120px;
+}
+html[data-size]:not([data-size=""]) .pair {
+  flex-wrap: wrap;
+}
+@media (max-width: 680px) {
+  html[data-size]:not([data-size=""]) body {
+    padding-bottom: 110px;
+  }
+  html[data-size]:not([data-size=""]) #floating,
+  html[data-size]:not([data-size=""]) #choices {
+    bottom: 110px;
+  }
+  html[data-size]:not([data-size=""]) #language {
+    flex-wrap: wrap;
+  }
+  html[data-size]:not([data-size=""]) #language button {
+    flex: 1 1 110px;
+  }
+}
+@media print {
+  body:has(dialog[open] .paper) {
+    overflow: visible;
+    padding: 0;
+  }
+  body:has(dialog[open] .paper) > :not(dialog),
+  dialog[open]:has(.paper) > :not(.body),
+  dialog[open] .body:has(.paper) > :not(.paper) {
+    display: none !important;
+  }
+  dialog[open]:has(.paper),
+  dialog[open] .body:has(.paper) {
+    position: static;
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  dialog::backdrop {
+    background: white;
+  }
+  dialog .body .paper {
+    display: block;
+    font-size: 11pt;
+    color: black;
+  }
+  dialog .paper img {
+    width: 100%;
+    height: 145px;
+    object-fit: cover;
+  }
+  dialog .paper h1 {
+    font-size: 21pt;
+  }
+  dialog .body .paper p {
+    font-size: 11pt !important;
+    line-height: 1.35;
+    margin: 9px 0;
+  }
+}
+.controls .tools .select:has([name="sort"]) {
+  display: flex;
+  align-items: center;
+}
+.listing .results #weather {
+  margin-left: 0;
+}
+.listing .results #view,
+.listing .results #all,
+#expandCompare,
+#share {
+  font-size: 15px;
+  min-height: 44px;
+}
+.listing .controls .switch :is(#trip, #editPlayers, #near) {
+  min-height: 44px;
+  font-size: 16px;
+}
+@media (max-width: 680px) {
+  .listing .controls .switch :is(#trip, #editPlayers, #near) {
+    font-size: 15px;
+  }
+}
+@media (max-width: 680px) {
+  html[data-size]:not([data-size=""]) #language {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  html[data-size]:not([data-size=""]) .controls .tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  html[data-size]:not([data-size=""]) .controls .tools #quickAccess {
+    grid-column: 1/-1;
+    grid-row: 1;
+  }
+  html[data-size]:not([data-size=""]) .listing .results #weather {
+    width: auto;
+    gap: 6px;
+  }
+  html[data-size]:not([data-size=""]) .listing .results #count {
+    font-size: var(--reading);
+  }
+  html[data-size]:not([data-size=""]) .listing .results .startLink {
+    margin: 0;
+  }
+  html[data-size]:not([data-size=""]) .dock > * {
+    font-size: 17px;
+  }
+  html[data-size]:not([data-size=""]) .dock {
+    gap: 0;
+  }
+  html[data-size]:not([data-size=""])
+    .controls
+    .switch
+    :is(#near, #trip, #editPlayers) {
+    font-size: var(--reading);
+  }
+  html[data-size]:not([data-size=""])
+    body:has(#choices:not([hidden]))
+    #floating {
+    bottom: 172px;
+  }
+}

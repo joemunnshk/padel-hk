@@ -227,6 +227,7 @@ export function enrich(c) {
         : t("Ask the club about rental and deposits", "請向場地查詢租金及按金");
   return {
     ...c,
+    chineseAddress: address,
     sources: [
       ...c.sources,
       ...({

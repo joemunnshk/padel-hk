@@ -214,7 +214,7 @@ button {
   min-height: 44px;
   min-width: 44px;
 }
-form button {
+.hero form button {
   background: var(--lime);
   border-radius: 50%;
   width: 46px;
@@ -222,7 +222,7 @@ form button {
   flex: none;
   font-size: 20px;
 }
-form button:hover,
+.hero form button:hover,
 .actions a:last-child:hover {
   background: var(--limeHover);
   color: var(--ink);
@@ -635,7 +635,7 @@ th:last-child {
     padding-left: 15px;
     z-index: 1;
   }
-  form button {
+  .hero form button {
     width: 44px;
     height: 44px;
   }
