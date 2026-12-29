@@ -731,13 +731,52 @@ const transport = (c) =>
   (origin ? "&origin=" + encodeURIComponent(mapOrigin(origin)) : "");
 const airBooking =
   "https://www.pickandmatch.hk/booking?venue=airside&step=basic-info&source=venue-page";
-const slots = (c) =>
-  external(
-    c.id === "db"
-      ? t("Call for times", "致電查詢")
-      : t("Check availability", "查詢空檔"),
-    c.id === "db" ? "tel:+852" + c.phone : c.id === "pm" ? airBooking : c.url,
-  );
+// Public Book Now destinations. Keep the club homepages for venue information.
+const bookingPages = {
+  mw: "https://mawansports.playbypoint.com/book/mawansports",
+  gp: "https://goparksports.playbypoint.com/book/goparksports",
+  sk: "https://padelplus.playbypoint.com/book/padelplus",
+  tp: "https://book.padelplus.com.hk/book/padelplustaikoo",
+  pm: airBooking,
+};
+function slots(c) {
+  const call = c.id === "db";
+  const label = call
+    ? say("Call to book", "致電訂場", "電話予約")
+    : say("Book court", "預訂球場", "コート予約");
+  const hint = {
+    db: say(
+      "Have your member number ready",
+      "請備妥會員號碼",
+      "会員番号を用意",
+    ),
+    mw: say(
+      "Playbypoint · Select padel",
+      "Playbypoint · 選板式網球",
+      "Playbypointでパデルを選択",
+    ),
+    gp: say(
+      "Playbypoint account required",
+      "須有 Playbypoint 帳戶",
+      "Playbypoint登録が必要",
+    ),
+    sk: say("Member sign-in", "會員登入", "会員ログイン"),
+    tp: say("PADEL+ account required", "須有 PADEL+ 帳戶", "PADEL+登録が必要"),
+    pm: say(
+      "Pick & Match · Select padel",
+      "Pick & Match · 選板式網球",
+      "Pick & Matchでパデルを選択",
+    ),
+  }[c.id];
+  const link = call
+    ? `href="tel:+852${c.phone}"`
+    : `href="${bookingPages[c.id]}" target="_blank" rel="noopener"`;
+  const when =
+    active && !isPast(plan)
+      ? `<span>${prettyDate(plan.date)} · ${localTime(plan.time)} HKT</span>`
+      : "";
+  return `<a class="bookCourt" ${link}><strong>${label} ${icon(call ? "Phone" : "ArrowUpRight")}</strong><span>${hint}</span>${when}</a>`;
+}
 const dims = (c) =>
   c.size.includes("full-size")
     ? t("Standard doubles · 20 × 10 m", "標準雙打場 20 × 10 米")
@@ -912,9 +951,9 @@ function render() {
       ),
     active &&
       say(
-        "Estimates exclude annual fees. Clear the game plan to see hourly rates.",
-        "估算不含年費。清除場次返回每小時收費。",
-        "年会費別。計画を解除すると時間料金に戻ります。",
+        "Annual fees excluded. Your plan isn’t a reservation. Select the date and time again when booking with the club.",
+        "估算不含年費。計劃並非預訂，向球會訂場時請重新選擇日期和時間。",
+        "年会費別。計画だけでは予約は完了しません。クラブで予約する際に日時を再度選択してください。",
       ),
     origin &&
       t(

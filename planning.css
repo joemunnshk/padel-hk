@@ -2011,3 +2011,41 @@ html[data-size]:not([data-size=""]) .pair {
     bottom: 172px;
   }
 }
+
+.bookCourt {
+  display: block;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.bookCourt strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bookCourt span {
+  display: block;
+  font-size: 0.9em;
+  font-weight: 500;
+  line-height: 1.3;
+  margin-top: 3px;
+}
+#grid .pair .bookCourt {
+  display: block;
+  text-align: end;
+  padding-block: 6px;
+}
+.pair button[data-pick] {
+  flex-shrink: 0;
+}
+dialog .actions .bookCourt {
+  flex: 1.6;
+  padding: 9px 12px;
+  border-radius: 18px;
+}
+dialog .actions .bookCourt strong {
+  text-decoration: none;
+}
+@media (min-width: 681px) {
+  #grid.listMode .pair .bookCourt {
+    text-align: center;
+  }
+}
