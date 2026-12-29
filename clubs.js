@@ -5,6 +5,7 @@ const policy =
 export const clubs = [
   {
     id: "gp",
+    slug: "go-park",
     name: "GO PARK Sai Sha",
     area: "Sai Sha",
     region: "New Territories",
@@ -40,6 +41,7 @@ export const clubs = [
   },
   {
     id: "tp",
+    slug: "taikoo-place",
     name: "Taikoo Place Padel Club",
     area: "Quarry Bay",
     region: "Hong Kong Island",
@@ -65,6 +67,7 @@ export const clubs = [
   },
   {
     id: "mw",
+    slug: "ma-wan",
     name: "Ma Wan Sports",
     area: "Ma Wan",
     region: "New Territories",
@@ -105,6 +108,7 @@ export const clubs = [
   },
   {
     id: "sk",
+    slug: "sai-kung",
     name: "PADEL+ Sai Kung",
     area: "Sai Kung",
     region: "New Territories",
@@ -132,6 +136,7 @@ export const clubs = [
   },
   {
     id: "pm",
+    slug: "airside",
     name: "Pick & Match AIRSIDE",
     area: "Kai Tak",
     region: "Kowloon",
@@ -158,6 +163,7 @@ export const clubs = [
   },
   {
     id: "db",
+    slug: "discovery-bay",
     name: "Discovery Bay Recreation Club",
     area: "Discovery Bay",
     region: "Islands",
@@ -182,6 +188,10 @@ export const clubs = [
       [
         "DBRC fees & terms",
         "https://www.dbrc.hk/pdf-forms-a1922fc041f36ff95934d62640064014.pdf",
+      ],
+      [
+        "DBRC membership",
+        "https://www.dbrc.hk/page_text-file-5d56760e4b78439ca0dd4b99b1a0ad7b.pdf",
       ],
       [
         "Photo · UNIPADEL",

@@ -8,6 +8,11 @@
       name="description"
       content="Compare padel court prices, membership rules and transport across Hong Kong. Find booking links, a guide to player levels and tournaments in Asia."
     />
+    <link rel="canonical" href="https://joemunnshk.github.io/padel-hk/">
+    <link rel="alternate" hreflang="zh-Hant-HK" href="https://joemunnshk.github.io/padel-hk/zh/">
+    <link rel="alternate" hreflang="en-HK" href="https://joemunnshk.github.io/padel-hk/">
+    <meta property="og:image" content="https://joemunnshk.github.io/padel-hk/assets/harbour.webp">
+    <meta property="og:title" content="Padel HK | Find a court in Hong Kong">
     <link rel="icon" href="assets/mark.svg" />
     <link
       rel="preload"
@@ -19,6 +24,7 @@
     <link rel="stylesheet" href="assets/leaflet.css" />
     <script defer src="assets/leaflet.js"></script>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="planning.css" />
     <script type="module" src="app.js"></script>
   </head>
   <body>
@@ -51,6 +57,7 @@
     </header>
     <main id="content" tabindex="-1">
       <h1>Padel courts in Hong Kong</h1>
+      <!--directory--><ul><li><a href="https://joemunnshk.github.io/padel-hk/courts/ma-wan/">Ma Wan Sports</a> · Ma Wan</li><li><a href="https://joemunnshk.github.io/padel-hk/courts/discovery-bay/">Discovery Bay Recreation Club</a> · Discovery Bay</li><li><a href="https://joemunnshk.github.io/padel-hk/courts/go-park/">GO PARK Sai Sha</a> · Sai Sha</li><li><a href="https://joemunnshk.github.io/padel-hk/courts/sai-kung/">PADEL+ Sai Kung</a> · Sai Kung</li><li><a href="https://joemunnshk.github.io/padel-hk/courts/taikoo-place/">Taikoo Place Padel Club</a> · Quarry Bay</li><li><a href="https://joemunnshk.github.io/padel-hk/courts/airside/">Pick &amp; Match AIRSIDE</a> · Kai Tak</li></ul><p><a href="https://joemunnshk.github.io/padel-hk/guide/">Your first game in Hong Kong</a></p><p><a href="https://joemunnshk.github.io/padel-hk/ratings/">Can a 2.0 play with a 5.0?</a></p><p><a href="https://joemunnshk.github.io/padel-hk/history/">The garden that couldn’t fit a tennis court</a></p><!--/directory-->
       <noscript>Enable JavaScript to search the directory.</noscript>
     </main>
     <dialog aria-labelledby="venue"></dialog>
@@ -58,7 +65,7 @@
       <div class="wrap">
         <strong>Padel HK</strong
         ><span>Independent Hong Kong court guide · Checked 29 Dec 2026</span
-        ><a href="#sources">Sources &amp; credits</a>
+        ><a href="courts/" id="browse">Venue guides</a><a href="#sources">Sources &amp; credits</a>
       </div>
     </footer>
   </body>

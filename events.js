@@ -76,6 +76,46 @@ const format = new Intl.DateTimeFormat(zh ? "zh-HK" : "en-GB", {
   month: "short",
   timeZone: "Asia/Hong_Kong",
 });
+const country = (e) =>
+  e.slug.includes("hong-kong")
+    ? t("Hong Kong", "香港")
+    : e.slug.includes("dubai")
+      ? t("UAE", "阿聯酋")
+      : e.slug.includes("indonesia")
+        ? t("Indonesia", "印尼")
+        : t("Thailand", "泰國");
+function reminder(e, now) {
+  const date = (ms) =>
+    new Date(ms).toISOString().slice(0, 10).replaceAll("-", "");
+  const stamp = (ms) =>
+    new Date(ms).toISOString().split(".")[0].replace(/[-:]/g, "") + "Z";
+  const fields = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Padel HK//Calendar//EN",
+    "BEGIN:VEVENT",
+    "UID:" + e.slug + "@padel-hk",
+    "DTSTAMP:" + stamp(now),
+    "SUMMARY:" + e.name,
+    "DTSTART;VALUE=DATE:" + date(e.start),
+    "DTEND;VALUE=DATE:" + date(Date.parse(e.end) + 86400000),
+    "URL:https://www.padelfip.com/events/" + e.slug + "/",
+    "END:VEVENT",
+  ];
+  if (e.closes)
+    fields.push(
+      "BEGIN:VEVENT",
+      "UID:entry-" + e.slug + "@padel-hk",
+      "DTSTAMP:" + stamp(now),
+      "SUMMARY:Registration closes - " + e.name,
+      "DTSTART:" + stamp(e.closes),
+      "END:VEVENT",
+    );
+  return (
+    "data:text/calendar;charset=utf-8," +
+    encodeURIComponent([...fields, "END:VCALENDAR", ""].join("\r\n"))
+  );
+}
 function row(event, now) {
   const deadline = event.closes ? Date.parse(event.closes) : null;
   const isClosed =
@@ -97,10 +137,32 @@ function row(event, now) {
           timeZone: "Asia/Hong_Kong",
         }).format(deadline)
       : "";
-  return `<tr><td>${dates}</td><td><a class="event" href="https://www.padelfip.com/events/${event.slug}/">${event.name} <span aria-hidden="true">↗</span></a></td><td class="${cutoff ? "open" : ""}">${status}${cutoff ? `<small>${t("Closes ", "截止 ")}${cutoff} HKT</small>` : ""}</td></tr>`;
+  return `<tr data-country="${country(event)}" data-status="${status}"><td>${dates}<small><a download="${event.slug}.ics" href="${reminder(event, now)}">${t("+ Calendar", "加入日曆")}</a></small></td><td><a class="event" href="https://www.padelfip.com/events/${event.slug}/">${event.name} <span aria-hidden="true">↗</span></a></td><td class="${cutoff ? "open" : ""}">${status}${cutoff ? `<small>${t("Closes ", "截止 ")}${cutoff} HKT</small>` : ""}</td></tr>`;
 }
 export function calendar(now = Date.now()) {
   return `<h2>${t("2027 calendar", "2027 年賽程")}</h2>
 <p class="caption">${t("Checked against FIP on 29 Dec 2026. Pending means entries had yet to open. Follow the tournament link for the latest status.", "2026年12月29日核對。「尚未開放」表示核對時仍未開始報名。最新情況請按賽事連結查看。")}</p>
-<table class="schedule"><thead><tr><th>${t("Dates", "日期")}</th><th>${t("Tournament", "賽事")}</th><th>${t("Registration", "報名狀態")}</th></tr></thead><tbody>${events.map((e) => row(e, now)).join("")}</tbody></table>`;
+<div class="eventFilters fields">${[
+    [
+      "country",
+      t("All locations", "全部地區"),
+      [...new Set(events.map(country))],
+    ],
+    [
+      "status",
+      t("All entries", "全部狀態"),
+      [
+        t("Open now", "接受報名"),
+        t("Pending", "尚未開放"),
+        t("Closed", "已截止"),
+      ],
+    ],
+  ]
+    .map(
+      ([key, title, opts]) =>
+        `<label>${title}<select name="${key}"><option value="">${title}</option>${opts.map((s) => `<option>${s}</option>`).join("")}</select></label>`,
+    )
+    .join(
+      "",
+    )}<output id="eventCount"></output></div><table class="schedule"><thead><tr><th>${t("Dates", "日期")}</th><th>${t("Tournament", "賽事")}</th><th>${t("Registration", "報名狀態")}</th></tr></thead><tbody>${events.map((e) => row(e, now)).join("")}</tbody></table>`;
 }
