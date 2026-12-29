@@ -52,7 +52,7 @@ const rate = (c) => `<b>HK$${hourly(c)}</b> per court per hour`;
 const card = (
   c,
 ) => `<article><a href="#club/${c.id}"><div class="photo"><img src="assets/${c.id}.webp" alt="" width="920" height="560"><span>${icon(c.type === "Indoor" ? "Warehouse" : c.type === "Outdoor" ? "Sun" : "CloudSun")}${c.type}</span></div>
-<div class="copy"><small>${icon("MapPin")}${c.area} · ${c.region}</small><h3>${c.name} ${icon("ArrowUpRight")}</h3><p>${c.size} · ${c.access}</p><div class="cost">From ${rate(c)}</div></div></a>${heart(c)}</article>`;
+<div class="copy"><small>${icon("MapPin")}${c.area} · ${c.region}</small><h3>${c.name} ${icon("ArrowUpRight")}</h3><p>${c.size} · ${c.access}</p><div class="cost">From ${rate(c)}${c.priceNote ? `<small>${c.priceNote}</small>` : ""}</div></div></a>${heart(c)}</article>`;
 const normal = (s) => s.toLowerCase().replace(/[’'\s+.-]/g, "");
 function render() {
   const { q, area, type, size, access, sort } = state;

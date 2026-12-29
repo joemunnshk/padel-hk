@@ -14,7 +14,8 @@ export const clubs = [
     size: "7 full-size + 1 solo",
     access: "No membership",
     price: 300,
-    rate: "Peak hours cost HK$450 per court per hour. One hour minimum.",
+    priceNote: "Estimated rate",
+    rate: "Local guides list HK$300 off-peak and HK$450 at peak times per court per hour. Check the total in Playbypoint before paying.",
     hours: "08:00–23:00",
     travel:
       "From University MTR exit B, take bus 287 or 582. From Wu Kai Sha exit B, take 581. Get off at GO PARK Sai Sha.",
@@ -70,23 +71,28 @@ export const clubs = [
     size: "3 doubles courts",
     access: "No membership",
     price: 100,
-    rate: "This is an advertised weekday rate. Check the court total on Playbypoint, especially at weekends.",
-    hours: "Approx. 09:00–22:00",
+    priceNote: "Opening offer · check your date",
+    rate: "Noah’s Ark advertises an opening offer of HK$100 per court per hour on weekdays from 08:00 to 18:00. It lists HK$200 per court per hour from 18:00 to 22:00 on weekdays and all day on weekends and public holidays. Check your date in Playbypoint to see whether the offer still applies.",
+    hours: "Check times in Playbypoint",
     travel:
       "On Ma Wan, head to Noah’s Stadium under the Tsing Ma Bridge. From Tsing Yi MTR exit C take NR330 to Beach Commercial Complex and follow signs to Noah’s Ark. From Central Pier 2 take the ferry to Park Island and allow time to walk.",
-    book: "No theme park ticket needed. The club does not list a paid membership requirement for standard reservations. Open Ma Wan Sports on Playbypoint in a browser, sign in and choose padel. Check that you selected one of the three padel courts. The other two are for pickleball.",
+    book: "No theme park ticket needed. The club does not list a paid membership requirement for standard reservations. Choose padel in the Playbypoint app and show your booking confirmation in the app on arrival. Check that you selected one of the three padel courts. The other two are for pickleball.",
     extra:
-      "The bridge casts shade but the courts are outdoors. There are showers and spectator seats. Coming alone? Check Programs for an Americano, where you rotate partners. Ask the desk about racket hire before travelling.",
+      "The bridge casts shade but the courts are outdoors. There are showers and spectator seats. Coming alone? Check Programs for an Americano, where you rotate partners. The offer lists racket hire at HK$50 per racket per session and three balls for HK$55.",
     phone: "56332046",
     policy:
-      "Call before leaving if it’s wet. Check your reservation for the cancellation cutoff and ask whether the club credits rainouts. Theme park ticket terms don’t cover court hire.",
+      "The offer requires at least 48 hours’ notice to avoid the full court charge. Check the app for weather closures and ask the club about rain credits.",
     url: "https://mawansports.playbypoint.com/",
     sources: [
       [
         "Transport",
         "https://www.discoverhongkong.com/eng/place-to-go/travel.guide-ma-wan.html",
       ],
-      ["Rates & photo", ground + "ma-wan-sports-noahs-ark"],
+      [
+        "Opening offer & terms",
+        "https://www.noahsark.com.hk/eng/images/padelfun_poster.jpg",
+      ],
+      ["Photo", ground + "ma-wan-sports-noahs-ark"],
     ],
   },
   {
