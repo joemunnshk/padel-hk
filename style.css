@@ -1398,3 +1398,11 @@ article > a {
     line-height: 1.32;
   }
 }
+
+.starting main,
+.starting footer {
+  display: none;
+}
+.starting .bar > :not(.brand) {
+  visibility: hidden;
+}

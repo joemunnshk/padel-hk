@@ -1138,8 +1138,15 @@ dialog .body details > summary {
     max-height: 80dvh;
     overflow: auto;
   }
+  #nav.show a {
+    box-shadow: none;
+  }
   #navPlan {
-    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding-inline: 0;
+    text-align: start;
   }
   #floating {
     bottom: calc(64px + env(safe-area-inset-bottom));

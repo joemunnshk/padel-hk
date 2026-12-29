@@ -10,6 +10,10 @@
 <script type="application/ld+json">{"@context":"https://schema.org","name":"Pick & Match AIRSIDE","url":"https://joemunnshk.github.io/padel-hk/zh/courts/airside/","@type":"SportsActivityLocation","address":"啟德協調道2號 AIRSIDE 6至7樓 L601–701","sport":"Padel","image":"https://joemunnshk.github.io/padel-hk/assets/pm.webp","geo":{"@type":"GeoCoordinates","latitude":22.33132,"longitude":114.19814}}</script></head>
 <body><a href="#content" class="skip">Skip to content</a>
     <header>
+      <script>
+        // Keep the static directory available if the app cannot start.
+        document.documentElement.classList.add("starting");
+      </script>
       <div class="wrap bar">
         <a href="#courts" class="brand"
           ><img src="../../../assets/mark.svg" width="42" height="42" alt="" />Padel
@@ -61,4 +65,4 @@ root.search=location.search;
 if(true&&!root.searchParams.has("lang"))root.searchParams.set("lang","zh");
 root.hash=location.hash||"club/pm";
 history.replaceState(null,"",root);
-import(new URL("app.js",root));</script></body></html>
+import(new URL("app.js",root)).finally(() => document.documentElement.classList.remove("starting"));</script></body></html>

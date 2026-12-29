@@ -77,7 +77,7 @@ root.search=location.search;
 if(${zh}&&!root.searchParams.has("lang"))root.searchParams.set("lang","zh");
 root.hash=location.hash||"${route}";
 history.replaceState(null,"",root);
-import(new URL("app.js",root));</script></body></html>`,
+import(new URL("app.js",root)).finally(() => document.documentElement.classList.remove("starting"));</script></body></html>`,
   );
 }
 write(

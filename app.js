@@ -1816,6 +1816,7 @@ document.addEventListener("change", (e) => {
 navigation();
 window.onpopstate = route;
 total();
+document.documentElement.classList.remove("starting");
 route();
 updateWeather();
 setInterval(updateWeather, 600000);

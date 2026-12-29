@@ -10,6 +10,10 @@
 <script type="application/ld+json">{"@context":"https://schema.org","name":"由一個放不下網球場的花園開始","url":"https://joemunnshk.github.io/padel-hk/zh/history/","@type":"Article","headline":"由一個放不下網球場的花園開始"}</script></head>
 <body><a href="#content" class="skip">Skip to content</a>
     <header>
+      <script>
+        // Keep the static directory available if the app cannot start.
+        document.documentElement.classList.add("starting");
+      </script>
       <div class="wrap bar">
         <a href="#courts" class="brand"
           ><img src="../../assets/mark.svg" width="42" height="42" alt="" />Padel
@@ -54,4 +58,4 @@ root.search=location.search;
 if(true&&!root.searchParams.has("lang"))root.searchParams.set("lang","zh");
 root.hash=location.hash||"history";
 history.replaceState(null,"",root);
-import(new URL("app.js",root));</script></body></html>
+import(new URL("app.js",root)).finally(() => document.documentElement.classList.remove("starting"));</script></body></html>
