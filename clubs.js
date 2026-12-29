@@ -1,0 +1,178 @@
+const plus = "https://padelplus.com.hk/en/locations/hong-kong/";
+const ground = "https://courts.theground.io/en/venues/";
+const policy =
+  "Check the cancellation deadline and rain policy at checkout. Ask whether a closure means a refund or credit before you pay.";
+export const clubs = [
+  {
+    id: "gp",
+    name: "GO PARK Sai Sha",
+    area: "Sai Sha",
+    region: "New Territories",
+    address: "9 Hoi Ying Road, Sai Sha",
+    aliases: "Ma On Shan Hong Kong Padel Club 西沙",
+    type: "Outdoor + covered",
+    size: "7 full-size + 1 solo",
+    access: "No membership",
+    price: 300,
+    rate: "HK$300 off-peak or HK$450 at peak times. One hour minimum.",
+    hours: "08:00–23:00",
+    travel:
+      "From University MTR exit B, take bus 287 or 582. From Wu Kai Sha exit B, take 581. Get off at GO PARK Sai Sha.",
+    book: "Register on Playbypoint and pick a padel court. Use the website or app. Choose a regular court for doubles and the solo court for practice. Some courts have retractable covers.",
+    extra:
+      "The One Padel Academy runs group lessons and private coaching. Lounge access depends on membership.",
+    phone: "91330596",
+    policy,
+    url: "https://goparksports.playbypoint.com/",
+    sources: [
+      ["GO PARK", "https://www.goparksaisha.hk/en/sport/padel/"],
+      [
+        "Bus routes",
+        "https://www.goparksaisha.hk/en/visit-go-park/transportation/",
+      ],
+      ["Rates & photo", ground + "go-park-padel-sai-sha"],
+    ],
+  },
+  {
+    id: "tp",
+    name: "Taikoo Place Padel Club",
+    area: "Quarry Bay",
+    region: "Hong Kong Island",
+    aliases: "Tai Koo PADEL+ 鰂魚涌 太古坊",
+    address: "1067 King’s Road, Quarry Bay",
+    type: "Outdoor + covered",
+    size: "6 full-size",
+    access: "Check guest access",
+    price: 420,
+    rate: "From HK$420 for 60 minutes. A Club Pass is a separate charge.",
+    hours: "07:00–22:00",
+    travel:
+      "Take Tai Koo MTR exit A1. Drivers can park at Cityplaza or Taikoo Place.",
+    book: "Open the PADEL+ website, create an account and select Taikoo Place. Club Pass holders can book five days ahead. Ask about one-off access before buying a pass.",
+    extra:
+      "Three courts have roofs and three are open to the sky. Choose a covered slot if rain looks likely. Showers, changing rooms, a café and a shop are on site.",
+    policy,
+    url: "https://book.padelplus.com.hk/",
+    sources: [
+      ["Club rates & travel", plus],
+      ["Photo", ground + "taikoo-place-padel-club"],
+    ],
+  },
+  {
+    id: "mw",
+    name: "Ma Wan Sports",
+    area: "Ma Wan",
+    region: "New Territories",
+    aliases:
+      "Noah’s Ark Noahs Ark Noah’s Stadium Marwan 馬灣 挪亞方舟 Park Island",
+    address: "Noah’s Ark, 33 Pak Yan Road, Ma Wan",
+    type: "Outdoor",
+    size: "3 doubles courts",
+    access: "No membership",
+    price: 100,
+    rate: "A weekday slot has been listed at HK$100 per hour. Check the court total on Playbypoint, especially at weekends.",
+    hours: "Approx. 09:00–22:00",
+    travel:
+      "On Ma Wan, head to Noah’s Stadium under the Tsing Ma Bridge. From Tsing Yi MTR exit C take NR330 to Beach Commercial Complex and follow signs to Noah’s Ark. From Central Pier 2 take the ferry to Park Island and allow time to walk.",
+    book: "No theme park ticket needed. The club does not list a paid membership requirement for standard reservations. Open Ma Wan Sports on Playbypoint in a browser, sign in and choose padel. Check that you selected one of the three padel courts. The other two are for pickleball.",
+    extra:
+      "The bridge casts shade but the courts are outdoors. There are showers and spectator seats. Coming alone? Check Programs for an Americano, where you rotate partners. Ask the desk about racket hire before travelling.",
+    phone: "56332046",
+    policy:
+      "Call before leaving if it’s wet. Check your reservation for the cancellation cutoff and ask whether the club credits rainouts. Theme park ticket terms don’t cover court hire.",
+    url: "https://mawansports.playbypoint.com/",
+    sources: [
+      [
+        "Transport",
+        "https://www.discoverhongkong.com/eng/place-to-go/travel.guide-ma-wan.html",
+      ],
+      ["Rates & photo", ground + "ma-wan-sports-noahs-ark"],
+    ],
+  },
+  {
+    id: "sk",
+    name: "PADEL+ Sai Kung",
+    area: "Sai Kung",
+    region: "New Territories",
+    aliases: "西貢",
+    address: "4A Wang Kong Tsuen, Sai Kung",
+    type: "Outdoor",
+    size: "4 doubles courts",
+    price: 480,
+    minutes: 90,
+    access: "Members book",
+    hours: "08:00–23:00",
+    rate: "From HK$480 for 90 minutes. The Sai Kung Explorer membership costs HK$500 a year.",
+    travel:
+      "Take minibus 1 from Choi Hung, 1A from Diamond Hill or 101M from Hang Hau. Bus 99 runs from Wu Kai Sha. Parking is free on site.",
+    book: "Use the Sai Kung Playbypoint website. Explorer and Club Pass members can reserve seven days ahead. Visiting once? Call about joining a class or a member’s game.",
+    extra:
+      "Four open-air courts, showers, café, cold plunge and racket shop. Padel Discovery covers the serve, grip and walls.",
+    phone: "96662747",
+    policy,
+    url: "https://padelplus.playbypoint.com/",
+    sources: [
+      ["Club rates & travel", plus],
+      ["Access & photo", ground + "padel-sai-kung"],
+    ],
+  },
+  {
+    id: "pm",
+    name: "Pick & Match AIRSIDE",
+    area: "Kai Tak",
+    region: "Kowloon",
+    aliases: "啟德 airside",
+    address: "Shop L601–701, 6–7/F, AIRSIDE, 2 Concorde Road, Kai Tak",
+    type: "Indoor",
+    size: "Size unconfirmed",
+    price: 680,
+    access: "Members book",
+    hours: "08:00–00:00",
+    rate: "HK$680 on weekdays before 17:00. HK$780 after 17:00, on weekends and on public holidays. The cheaper pickleball rate is for a different sport.",
+    travel:
+      "From Kai Tak MTR follow signs to AIRSIDE. Take the lift to level 6.",
+    book: "Choose Book Now on the AIRSIDE website. Padel bookings use Platinum or Black Elite member credits. Check your tier before topping up.",
+    extra:
+      "The courts are inside the shopping centre. Ask the venue about playing dimensions and overhead clearance if you plan to practise lobs.",
+    policy:
+      "Notify the venue at least 48 hours ahead to request a change or cancellation. The venue decides refunds. Late cancellations and no-shows receive no refund.",
+    url: "https://www.pickandmatch.hk/venue-airside",
+    sources: [
+      ["Booking terms", "https://www.pickandmatch.hk/terms"],
+      ["Access & photo", ground + "pick-match-airside"],
+    ],
+  },
+  {
+    id: "db",
+    name: "Discovery Bay Recreation Club",
+    area: "Discovery Bay",
+    region: "Islands",
+    aliases: "DBRC 愉景灣 Lantau",
+    address: "Discovery Bay Recreation Club, Discovery Bay, Lantau Island",
+    type: "Outdoor",
+    size: "Doubles court",
+    price: 200,
+    access: "Members book",
+    hours: "07:00–22:00",
+    rate: "HK$200 per hour on weekdays before 17:00. Weekday evenings cost HK$240. Weekends and public holidays cost HK$280. The usual guest entrance fee is HK$70 per day. An adult member must accompany guests.",
+    travel:
+      "From the Discovery Bay ferry pier head to DBRC near Discovery Bay Plaza. Check the club name on your directions as Club Siena has a separate reception.",
+    book: "Call reception with your membership number up to two days ahead. The member booking must play. Settle court and guest fees before the game. No app needed.",
+    extra:
+      "The last one-hour slot starts at 21:00. If the surface may be wet, call reception 30 minutes before your slot.",
+    phone: "29877381",
+    policy:
+      "Give 24 hours’ notice for advance bookings or two hours for a same-day booking. Late cancellations can cost the full session fee.",
+    url: "https://www.dbrc.hk/en/sport.html",
+    sources: [
+      [
+        "DBRC fees & terms",
+        "https://www.dbrc.hk/pdf-forms-a1922fc041f36ff95934d62640064014.pdf",
+      ],
+      [
+        "Photo · UNIPADEL",
+        "https://www.gzunipadel.com/projects/padel-courts-in-discovery-bay-recreation-club-hongkong",
+      ],
+    ],
+  },
+];
