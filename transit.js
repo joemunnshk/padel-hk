@@ -1,7 +1,25 @@
 import { stations, paths, fares } from "./rail-data.js";
 import { t, zh } from "./data.js";
 import { clock, crossings, taxi } from "./planner.js";
-export const name = (k) => stations[k][Number(zh)];
+import { areas, districts } from "./areas.js";
+export const origins = {
+  ...stations,
+  ...Object.fromEntries(
+    Object.entries(areas).map(([k, v]) => [k, v.slice(1, 3)]),
+  ),
+};
+const districtFor = Object.fromEntries(
+  Object.entries(districts).flatMap(([id, d]) =>
+    d[2].split(" ").map((k) => [k, id]),
+  ),
+);
+export const name = (k) => origins[k][Number(zh)];
+export const landmark = (k) => areas[k]?.[3 + Number(zh)];
+export const mapOrigin = (k) =>
+  origins[k][0] +
+  (areas[k] ? ", " + areas[k][3] : " MTR Station") +
+  ", Hong Kong";
+
 const names = {
   AEL: t("Airport Express", "機場快綫"),
   EAL: t("East Rail", "東鐵綫"),
@@ -101,7 +119,7 @@ const links = {
   ],
 };
 const mins = (n) => n + t(" min", " 分鐘");
-export function journeys(origin, plan) {
+function fromStation(origin, plan) {
   const routes = rail(origin);
   const via = (station, extra, cost, tail, km) => {
     const { legs, min } = routes[station];
@@ -197,6 +215,7 @@ export function journeys(origin, plan) {
   );
 }
 export function summary(route) {
+  if (route.local) return names.walk + " · ≈ " + mins(route.min);
   return (
     "≈ " +
     mins(route.min) +
@@ -218,40 +237,190 @@ export function itinerary(route) {
     "</section>"
   );
 }
+// Local walks start at the landmark in the picker. Avoid sending residents
+// off the island to a rail station and back to reach their own court.
+const walks = {
+  "ma-wan": ["mw", 8],
+  "park-island": ["mw", 25],
+  "discovery-bay": ["db", 6],
+  "db-north": ["db", 38],
+  "sai-kung": ["sk", 12],
+  "taikoo-shing": ["tp", 6],
+  "san-po-kong": ["pm", 14],
+};
+export function journeys(origin, plan) {
+  if (!areas[origin]) return fromStation(origin, plan);
+  const [, , , , , station, service, wait, ride, fare, walk] = areas[origin];
+  const start = name(origin) + " · " + landmark(origin);
+  const ferry = service.startsWith("Pier");
+  const label = ferry
+    ? t("Ferry to Central ", "渡輪往中環 ") +
+      service.replace("Pier ", t("Pier ", "碼頭 "))
+    : service;
+  const connection = label
+    ? label +
+      " (" +
+      mins(wait) +
+      t(" wait + ", " 等候 + ") +
+      mins(ride) +
+      ") · "
+    : "";
+  const prefix =
+    start + " · " + connection + names.walk + " " + mins(walk) + " → ";
+  const result = fromStation(station, plan);
+  for (const route of Object.values(result)) {
+    route.min += wait + ride + walk;
+    route.fare =
+      fare == null || route.fare == null
+        ? null
+        : +(route.fare + fare).toFixed(1);
+    route.steps = prefix + route.steps;
+  }
+  if (walks[origin]) {
+    const [id, min] = walks[origin];
+    result[id] = {
+      min,
+      local: true,
+      fare: 0,
+      steps: start + " · " + names.walk + " " + mins(min),
+    };
+  }
+  if (["science-park", "pak-shek-kok"].includes(origin)) {
+    const ride = origin === "science-park" ? 21 : 25;
+    result.gp = {
+      min: ride + 14,
+      fare: 12.3,
+      steps:
+        start +
+        " · 582 (" +
+        mins(10) +
+        t(" wait + ", " 等候 + ") +
+        mins(ride) +
+        ") → GO PARK · " +
+        names.walk +
+        " " +
+        mins(4),
+    };
+  }
+  if (origin === "sai-kung") {
+    result.gp = {
+      min: 51,
+      fare: 11.6,
+      steps:
+        start +
+        " · " +
+        names.walk +
+        " " +
+        mins(6) +
+        " → " +
+        t("Sai Kung bus terminus", "西貢巴士總站") +
+        " · 99 → " +
+        name("WKS") +
+        " · 581 → GO PARK · " +
+        names.walk +
+        " " +
+        mins(4),
+    };
+  }
+  // Compare departures towards Central with the bus link for island residents.
+  if (plan && ["ma-wan", "park-island", "discovery-bay"].includes(origin)) {
+    const mw = origin !== "discovery-bay",
+      pierWalk = origin === "ma-wan" ? 20 : origin === "park-island" ? 0 : 4;
+    const {
+      back,
+      ride,
+      start: game,
+    } = crossings({ id: mw ? "mw" : "db" }, plan);
+    const connections = fromStation("HOK", plan);
+    for (const [id, route] of Object.entries(connections)) {
+      if (id === "db" || id === "mw") continue;
+      const sailing = back
+        .filter((m) => m >= 300 && m + ride + 10 + route.min <= game - 15)
+        .at(-1);
+      if (sailing == null) continue;
+      const min = game - 15 - sailing + 5 + pierWalk;
+      if (min < result[id].min)
+        result[id] = {
+          ...route,
+          min,
+          fare: +(route.fare + (mw ? 36 : 55.8)).toFixed(1),
+          steps:
+            start +
+            " · " +
+            (pierWalk ? names.walk + " " + mins(pierWalk) + " → " : "") +
+            clock(sailing) +
+            t(" ferry to Central", " 渡輪往中環") +
+            " · " +
+            names.walk +
+            " " +
+            mins(10) +
+            " → " +
+            route.steps,
+        };
+    }
+  }
+  return result;
+}
+const normalize = (s) =>
+  s
+    .toLowerCase()
+    .replace(/\b(and|district)\b/g, "")
+    .replace(/[\s.’'&-]/g, "");
+export function matches(text, district = "") {
+  const term = normalize(text);
+  const rank = (k) =>
+    origins[k].some((v) => normalize(v) === term) ||
+    k.toLowerCase() === term ||
+    (areas[k]?.[11] && normalize(areas[k][11]) === term)
+      ? 0
+      : origins[k].some((v) => normalize(v).startsWith(term))
+        ? 1
+        : 2;
+  return Object.keys(origins)
+    .filter((k) => {
+      const a = areas[k],
+        d = a?.[0] || districtFor[k];
+      if (district && district !== d) return false;
+      return [
+        k,
+        ...origins[k],
+        ...(a ? [a[3], a[4], a[11] || ""] : []),
+        ...districts[d].slice(0, 2),
+      ].some((v) => normalize(v).includes(term));
+    })
+    .sort(
+      (a, b) =>
+        rank(a) - rank(b) ||
+        name(a).localeCompare(name(b), zh ? "zh-HK" : "en"),
+    );
+}
 export function picker(root, choose) {
   const input = root.querySelector("input"),
-    list = root.querySelector(".stops");
-  const normalize = (s) => s.toLowerCase().replace(/[\s.-]/g, "");
-  input.oninput = () => {
-    const term = normalize(input.value);
-    const codes = Object.keys(stations)
-      .filter((k) =>
-        [k, ...stations[k]].some((v) => normalize(v).includes(term)),
-      )
-      .sort(
-        (a, b) =>
-          Number(normalize(name(b)).startsWith(term)) -
-            Number(normalize(name(a)).startsWith(term)) ||
-          name(a).localeCompare(name(b), zh ? "zh-HK" : "en"),
-      );
+    list = root.querySelector(".stops"),
+    select = root.querySelector("select");
+  for (const [k, d] of Object.entries(districts))
+    select.add(new Option(d[Number(zh)], k));
+  input.oninput = select.onchange = () => {
+    const codes = matches(input.value, select.value);
     list.innerHTML =
       codes
         .map(
           (k) =>
-            '<button data-code="' +
-            k +
-            '">' +
-            name(k) +
-            "<small>" +
-            stations[k][Number(!zh)] +
-            "</small></button>",
+            `<button data-code="${k}"><span>${name(k)}<small>${landmark(k) || t("MTR station", "港鐵站")}</small></span><small>${origins[k][Number(!zh)]}</small></button>`,
         )
-        .join("") || t("No stations found", "找不到車站");
+        .join("") ||
+      t(
+        "No matches. Try a different district or area.",
+        "沒有結果，請嘗試其他區域或地點。",
+      );
     list.scrollTop = 0;
   };
   input.oninput();
   input.onkeydown = (e) => {
-    if (e.key === "Enter") list.querySelector("button")?.click();
+    if (e.key === "Enter" && !e.isComposing) {
+      e.preventDefault();
+      list.querySelector("button")?.click();
+    }
     if (e.key === "ArrowDown") {
       e.preventDefault();
       list.querySelector("button")?.focus();

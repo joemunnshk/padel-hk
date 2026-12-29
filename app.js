@@ -1,6 +1,8 @@
-import { stations } from "./rail-data.js";
 import {
-  name as stationName,
+  origins,
+  landmark,
+  mapOrigin,
+  name as originName,
   journeys,
   summary,
   itinerary,
@@ -153,9 +155,7 @@ function localizedURL() {
   url.searchParams.set("lang", zh ? "en" : "zh");
   return url.href;
 }
-let origin = Object.hasOwn(stations, query.get("from"))
-    ? query.get("from")
-    : "",
+let origin = Object.hasOwn(origins, query.get("from")) ? query.get("from") : "",
   routes = {},
   active = false,
   plan = {
@@ -305,10 +305,7 @@ const directions = (c) =>
   encodeURIComponent(raw.find((r) => r.id === c.id).address + ", Hong Kong");
 const transport = (c) =>
   directions(c) +
-  (origin
-    ? "&origin=" +
-      encodeURIComponent(stations[origin][0] + " MTR Station, Hong Kong")
-    : "");
+  (origin ? "&origin=" + encodeURIComponent(mapOrigin(origin)) : "");
 const airBooking =
   "https://www.pickandmatch.hk/booking?venue=airside&step=basic-info&source=venue-page";
 const slots = (c) =>
@@ -362,8 +359,8 @@ function render() {
   routes = origin ? journeys(origin, active ? plan : null) : {};
   $("#near").setAttribute("aria-pressed", !!origin);
   $("#near").textContent = origin
-    ? t("From ", "由 ") + stationName(origin)
-    : t("Travelling from", "出發港鐵站");
+    ? t("From ", "由 ") + originName(origin)
+    : t("Travelling from", "出發地點");
   const sorting = $("[name=sort]");
   if (origin && !sorting.querySelector("[value=Quickest]"))
     sorting.add(new Option(t("Quickest", "最快"), "Quickest"), 0);
@@ -386,9 +383,10 @@ function render() {
       ),
     origin &&
       t(
-        "Estimated from the station, including typical waits and walking. Adult one-way fares. Select a game time to compare Central ferries.",
-        "由港鐵站出發，預計時間包括候車及步行。成人單程票價。選擇開場時間後亦會比較中環渡輪。",
+        "Estimated travel includes walking and typical waits. Adult one-way fares. Check service times before leaving.",
+        "預計時間包括候車及步行。成人單程票價，出發前請確認班次。",
       ),
+    landmark(origin) && t("Starting point · ", "出發點 · ") + landmark(origin),
     origin === "RAC" &&
       t(
         "Racecourse opens for selected events only.",
@@ -486,7 +484,7 @@ function compare() {
           ],
         ]
       : []),
-    ...(origin ? [[stationName(origin), (c) => itinerary(routes[c.id])]] : []),
+    ...(origin ? [[originName(origin), (c) => itinerary(routes[c.id])]] : []),
     [t("Rain cover", "遮雨設施"), cover],
     [t("Membership cost", "會費"), membership],
     [
@@ -550,8 +548,8 @@ ${page === "saved" ? "" : `<div class="upcoming"><h2>${t("Opening soon", "即將
   };
   $("#near").onclick = () => {
     sheet(
-      t("Travelling from", "出發港鐵站"),
-      `<div id="stations"><input type="search" aria-label="${t("Search MTR stations", "搜尋港鐵站")}" placeholder="${t("Station name or code", "站名或代碼")}">${origin ? `<button id="unset">${t("Clear station", "清除出發站")}</button>` : ""}<div class="stops"></div></div>`,
+      t("Travelling from", "出發地點"),
+      `<div id="stations"><input type="search" aria-label="${t("Search areas and MTR stations", "搜尋地區及港鐵站")}" placeholder="${t("Area, district or station", "地區、站名或代碼")}">${origin ? `<button id="unset">${t("Clear origin", "清除出發地點")}</button>` : ""}<select aria-label="${t("District", "地區")}"><option value="">${t("All 18 districts", "全部十八區")}</option></select><div class="stops"></div></div>`,
     );
     const choose = (code) => {
       origin = code;
@@ -682,8 +680,8 @@ function detail(c) {
       ),
     });
   dialog.innerHTML = `<div class="photo"><img src="assets/${c.id}.webp" alt="">${heart(c)}${closeBtn}</div><div class="body"><small>${tr(c.area)}</small><h2 id="venue">${c.name}</h2>${partner(c.id)}<strong class="hours">${opening(c)}</strong><p>${tr(c.type)} · ${tr(c.size)} · ${tr(c.access)}</p><h3>${t("Court hire", "場租")}</h3>${c.id === "mw" ? maWanRates(c) + `<p>${t("The price changes at 6pm on weekdays. Check Playbypoint to see if the offer applies on your date.", "平日晚上六時起按繁忙時段收費。請在 Playbypoint 確認優惠是否適用。")}</p>` : `<p>${rate(c)}${t(". ", "。")}${c.rate}</p>${tariff(c)}`}<small>${checked}</small>${active ? `<div class="sail">${plan.date} · ${plan.time} · ${plan.duration} min<br>${estimate(c, plan)}</div>` : ""}
-<h3>${t("Membership and booking", "會籍及預訂")}</h3><p>${c.book}</p>${c.id === "pm" ? `<details id="schedule"><summary>${t("Open AIRSIDE booking calendar", "開啟 AIRSIDE 預訂日曆")}</summary><p>${t("Select Padel to check dates with Pick & Match. If asked to sign in, use the club link below.", "請選 Padel 查閱日期。如需登入，請用下方連結前往場地網站。")}</p></details>` : ""}<h3>${t("Getting there", "交通")}</h3>${itinerary(routes[c.id])}<b>${c.transit}</b><p>${c.address}</p><p>${c.travel}</p>${external(t("Walking time from my location", "從我的位置步行所需時間"), directions(c) + "&travelmode=walking")}
-${visit(c, plan, transport(c))}<h3>${t("At the court", "場地資料")}</h3><p>${dims(c)} · ${c.id === "pm" ? t("Ceiling height unconfirmed", "樓底高度待確認") : c.type.includes("covered") ? t("Roof clearance unconfirmed", "上蓋高度待確認") : t("Open air", "露天")}</p><p>${features(c)}</p><p>${c.extra}</p>
+<h3>${t("Membership and booking", "會籍及預訂")}</h3><p>${c.book}</p>${c.id === "pm" ? `<details id="schedule"><summary>${t("Open AIRSIDE booking calendar", "開啟 AIRSIDE 預訂日曆")}</summary><p>${t("Select Padel to check dates with Pick & Match. If asked to sign in, use the club link below.", "請選 Padel 查閱日期。如需登入，請用下方連結前往場地網站。")}</p></details>` : ""}<h3>${t("Getting there", "交通")}</h3>${itinerary(routes[c.id])}${routes[c.id]?.local ? "" : `<b>${c.transit}</b>`}<p>${c.address}</p>${routes[c.id]?.local ? "" : `<p>${c.travel}</p>`}${external(t("Walking time from my location", "從我的位置步行所需時間"), directions(c) + "&travelmode=walking")}
+${visit(c, plan, transport(c), routes[c.id]?.local)}<h3>${t("At the court", "場地資料")}</h3><p>${dims(c)} · ${c.id === "pm" ? t("Ceiling height unconfirmed", "樓底高度待確認") : c.type.includes("covered") ? t("Roof clearance unconfirmed", "上蓋高度待確認") : t("Open air", "露天")}</p><p>${features(c)}</p><p>${c.extra}</p>
 <h3>${t("Equipment", "租借器材")}</h3><p>${c.gear}</p><h3>${t("Cancellations", "取消預約")}</h3><p>${c.policy}</p>
 ${c.phone ? `<a href="tel:+852${c.phone}">${icon("Phone")} +852 ${c.phone.slice(0, 4)} ${c.phone.slice(4)}</a>` : ""}
 <div class="links">${c.sources.map(([label, url]) => external(tr(label), url)).join(" ")} <a href="${zh ? "zh/" : ""}courts/${c.slug}/">${t("Full venue page", "場地專頁")}</a> ${external(t("Report incorrect information", "報告資料錯誤"), report)}</div></div>

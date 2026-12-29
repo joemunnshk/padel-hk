@@ -31,12 +31,12 @@ export function coach(c) {
     ? link(entry[1], entry[0] + " · " + t("Lessons & programmes", "課程及活動"))
     : t("Ask reception about lessons", "請向接待處查詢課程");
 }
-export function visit(c, p, url) {
+export function visit(c, p, url, local = false) {
   const db = c.id === "db";
   return `<h3>${t("Rain cover", "遮雨設施")}</h3><p>${cover(c)}</p>
  <div class="routes">${link(url + "&travelmode=transit", t("Transit", "公共交通"))} ${link((db ? "https://www.google.com/maps/dir/?api=1&destination=Auberge+Discovery+Bay+Hong+Kong" : url) + "&travelmode=driving", t("Taxi route", "的士路線"))}</div>
- ${db ? `<p>${t("Taxi drop-off by the Auberge at North Plaza. Transfer to DB Plaza for the club.", "的士於北廣場酒店附近下車，再轉車至愉景廣場。")}</p>` : ""}
- ${db || c.id === "mw" ? `<section class="sail">${sail(c, p)}<button id="changeTrip">${t("Change date & time", "更改日期時間")}</button></section>` : ""}
+ ${db && !local ? `<p>${t("Taxi drop-off by the Auberge at North Plaza. Transfer to DB Plaza for the club.", "的士於北廣場酒店附近下車，再轉車至愉景廣場。")}</p>` : ""}
+ ${!local && (db || c.id === "mw") ? `<section class="sail">${sail(c, p)}<button id="changeTrip">${t("Change date & time", "更改日期時間")}</button></section>` : ""}
  <details><summary>${t("Estimate an urban taxi fare", "估算市區的士車費")}</summary><p>${t("Use road distance from Google Maps. Add tolls and waiting time. Luggage extra.", "輸入 Google 地圖行車距離，另加隧道費及等候時間。行李另計。")}</p>
  <div class="fields" id="taxi">${field("km", t("Road km", "公里"), "", 0.1, 0.1)}${field("wait", t("Wait (min)", "等候分鐘"), 0)}${field("tolls", t("Tolls HK$", "隧道費"), 0, 0, 0.1)}<output></output></div>${link("https://www.td.gov.hk/en/transport_in_hong_kong/public_transport/taxi/taxi_fare_of_hong_kong/", t("Meter rates", "咪錶收費"))}</details>
  <h3>${t("Membership cost", "會費")}</h3><p>${membership(c)}</p>

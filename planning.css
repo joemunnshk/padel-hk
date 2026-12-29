@@ -486,3 +486,36 @@ dialog.sheet {
     min-width: fit-content;
   }
 }
+#stations select {
+  appearance: auto;
+  width: 100%;
+  font-size: 16px;
+  padding: 0 12px;
+  margin-top: 10px;
+  border-radius: 12px;
+  background: white;
+  color: var(--ink);
+}
+#stations .stops {
+  max-height: min(48dvh, 430px);
+}
+.stops button {
+  text-align: left;
+  gap: 10px;
+}
+.stops button span small {
+  display: block;
+  font-weight: 450;
+}
+.stops button > small {
+  max-width: 44%;
+  text-align: right;
+}
+@media (max-width: 680px) {
+  .switch #near {
+    min-width: 0;
+    flex: auto;
+    max-width: 100%;
+    padding-block: 6px;
+  }
+}
