@@ -14,7 +14,7 @@ export const clubs = [
     size: "7 full-size + 1 solo",
     access: "No membership",
     price: 300,
-    rate: "HK$300 off-peak or HK$450 at peak times. One hour minimum.",
+    rate: "Peak hours cost HK$450 per court per hour. One hour minimum.",
     hours: "08:00–23:00",
     travel:
       "From University MTR exit B, take bus 287 or 582. From Wu Kai Sha exit B, take 581. Get off at GO PARK Sai Sha.",
@@ -44,7 +44,7 @@ export const clubs = [
     size: "6 full-size",
     access: "Check guest access",
     price: 420,
-    rate: "From HK$420 for 60 minutes. A Club Pass is a separate charge.",
+    rate: "A Club Pass is a separate charge.",
     hours: "07:00–22:00",
     travel:
       "Take Tai Koo MTR exit A1. Drivers can park at Cityplaza or Taikoo Place.",
@@ -70,7 +70,7 @@ export const clubs = [
     size: "3 doubles courts",
     access: "No membership",
     price: 100,
-    rate: "A weekday slot has been listed at HK$100 per hour. Check the court total on Playbypoint, especially at weekends.",
+    rate: "This is an advertised weekday rate. Check the court total on Playbypoint, especially at weekends.",
     hours: "Approx. 09:00–22:00",
     travel:
       "On Ma Wan, head to Noah’s Stadium under the Tsing Ma Bridge. From Tsing Yi MTR exit C take NR330 to Beach Commercial Complex and follow signs to Noah’s Ark. From Central Pier 2 take the ferry to Park Island and allow time to walk.",
@@ -102,10 +102,10 @@ export const clubs = [
     minutes: 90,
     access: "Members book",
     hours: "08:00–23:00",
-    rate: "From HK$480 for 90 minutes. The Sai Kung Explorer membership costs HK$500 a year.",
+    rate: "The club bills in 90-minute slots.",
     travel:
       "Take minibus 1 from Choi Hung, 1A from Diamond Hill or 101M from Hang Hau. Bus 99 runs from Wu Kai Sha. Parking is free on site.",
-    book: "Use the Sai Kung Playbypoint website. Explorer and Club Pass members can reserve seven days ahead. Visiting once? Call about joining a class or a member’s game.",
+    book: "Use the Sai Kung Playbypoint website. Explorer membership costs HK$500 a year. Explorer and Club Pass members can reserve seven days ahead. Visiting once? Call about joining a class or a member’s game.",
     extra:
       "Four open-air courts, showers, café, cold plunge and racket shop. Padel Discovery covers the serve, grip and walls.",
     phone: "96662747",
@@ -128,7 +128,7 @@ export const clubs = [
     price: 680,
     access: "Members book",
     hours: "08:00–00:00",
-    rate: "HK$680 on weekdays before 17:00. HK$780 after 17:00, on weekends and on public holidays. The cheaper pickleball rate is for a different sport.",
+    rate: "The rate rises to HK$780 per court per hour from 17:00 on weekdays, on weekends and on public holidays. The cheaper pickleball rate is for a different sport.",
     travel:
       "From Kai Tak MTR follow signs to AIRSIDE. Take the lift to level 6.",
     book: "Choose Book Now on the AIRSIDE website. Padel bookings use Platinum or Black Elite member credits. Check your tier before topping up.",
@@ -154,10 +154,10 @@ export const clubs = [
     price: 200,
     access: "Members book",
     hours: "07:00–22:00",
-    rate: "HK$200 per hour on weekdays before 17:00. Weekday evenings cost HK$240. Weekends and public holidays cost HK$280. The usual guest entrance fee is HK$70 per day. An adult member must accompany guests.",
+    rate: "The weekday rate rises at 17:00 to HK$240 per court per hour. Weekends and public holidays cost HK$280 per court per hour.",
     travel:
       "From the Discovery Bay ferry pier head to DBRC near Discovery Bay Plaza. Check the club name on your directions as Club Siena has a separate reception.",
-    book: "Call reception with your membership number up to two days ahead. The member booking must play. Settle court and guest fees before the game. No app needed.",
+    book: "Call reception with your membership number up to two days ahead. The member booking must play. An adult member must accompany guests. The usual guest fee is HK$70 per day. Pay before playing. No app needed.",
     extra:
       "The last one-hour slot starts at 21:00. If the surface may be wet, call reception 30 minutes before your slot.",
     phone: "29877381",

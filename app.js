@@ -40,14 +40,15 @@ const filters = [
     "LayoutGrid",
     ["Full-size confirmed", "Solo practice"],
   ],
-  ["sort", "Sort by", "ArrowUpDown", ["Lowest hourly rate", "Name A–Z"]],
+  ["sort", "Lowest price", "ArrowUpDown", ["Highest price", "Name A–Z"]],
 ];
 function select([key, title, ico, values]) {
-  return `<label class="select">${icon(ico)}<select aria-label="${title}" name="${key}"><option value="">${title}</option>${values.map((v) => `<option ${state[key] === v ? "selected" : ""}>${v}</option>`).join("")}</select>${icon("ChevronDown")}</label>`;
+  return `<label class="select">${icon(ico)}<select aria-label="${key === "sort" ? "Sort by" : title}" name="${key}"><option value="">${title}</option>${values.map((v) => `<option ${state[key] === v ? "selected" : ""}>${v}</option>`).join("")}</select>${icon("ChevronDown")}</label>`;
 }
 const heart = (c) =>
   `<button class="heart" aria-label="Save ${c.name}" data-save="${c.id}" aria-pressed="${saved.has(c.id)}">${icon("Heart")}</button>`;
-const rate = (c) => `<b>HK$${c.price}</b> / ${c.minutes ? "90 min" : "hour"}`;
+const hourly = (c) => (c.price * 60) / (c.minutes || 60);
+const rate = (c) => `<b>HK$${hourly(c)}</b> per court per hour`;
 const card = (
   c,
 ) => `<article><a href="#club/${c.id}"><div class="photo"><img src="assets/${c.id}.webp" alt="" width="920" height="560"><span>${icon(c.type === "Indoor" ? "Warehouse" : c.type === "Outdoor" ? "Sun" : "CloudSun")}${c.type}</span></div>
@@ -68,13 +69,12 @@ function render() {
           [c.name, c.area, c.region, c.aliases, c.address].join(" "),
         ).includes(normal(q))),
   );
-  const hourly = (c) => (c.price * 60) / (c.minutes || 60);
-  if (sort)
-    list.sort((a, b) =>
-      sort.startsWith("Name")
-        ? a.name.localeCompare(b.name)
-        : hourly(a) - hourly(b),
-    );
+
+  list.sort((a, b) =>
+    sort === "Name A–Z"
+      ? a.name.localeCompare(b.name)
+      : (hourly(a) - hourly(b)) * (sort === "Highest price" ? -1 : 1),
+  );
   $("#count").textContent =
     list.length + " venue" + (list.length === 1 ? "" : "s");
   $("#reset").hidden = !Object.values(state).some(Boolean);
@@ -115,7 +115,7 @@ function directory() {
   render();
 }
 function detail(c) {
-  dialog.innerHTML = `<div class="photo"><img src="assets/${c.id}.webp" alt="">${heart(c)}<button class="close" aria-label="Close details" autofocus>${icon("X")}</button></div><div class="body"><small>${c.area} · ${c.hours}</small><h2 id="venue">${c.name}</h2><p>${c.type} · ${c.size} · ${c.access}</p><h3>Cost for four</h3><p>${c.rate} Split four ways, that starts at <b>HK$${c.price / 4} each</b> for ${c.minutes || 60} minutes, before extras.</p>
+  dialog.innerHTML = `<div class="photo"><img src="assets/${c.id}.webp" alt="">${heart(c)}<button class="close" aria-label="Close details" autofocus>${icon("X")}</button></div><div class="body"><small>${c.area} · ${c.hours}</small><h2 id="venue">${c.name}</h2><p>${c.type} · ${c.size} · ${c.access}</p><h3>Court hire</h3><p>From ${rate(c)}. ${c.rate}</p>
  <h3>How to book</h3><p>${c.book}</p><h3>Getting there</h3><p>${c.address}</p><p>${c.travel}</p>
  <h3>At the court</h3><p>${c.extra}</p><h3>Cancellations</h3><p>${c.policy}</p>
  ${c.phone ? `<a href="tel:+852${c.phone}">${icon("Phone")} +852 ${c.phone.slice(0, 4)} ${c.phone.slice(4)}</a>` : ""}
