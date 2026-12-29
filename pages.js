@@ -17,10 +17,11 @@ export const pages = {
   ratings: `<h1>Can a 2.0 play with a 5.0?</h1>
 <p>Yes. Book a private friendly together. For a public match, the host or booking platform may limit who can join. For a competition, check the entry rules first.</p>
 <h2>What does the number tell you?</h2>
-<p>Picture a deep shot that bounces towards the back glass. A Playtomic 2.0 might keep a rally going from the baseline but step in too early and get caught by the rebound. A 5.0 will usually read the bounce, choose between a low return and a lob, and move forward with their partner. These are examples. One shot won’t establish your level.</p>
+<p>Picture a deep shot that bounces towards the back glass. A 2.0 player might keep a rally going from the baseline but step in too early and get caught by the rebound. A 5.0 player will usually read the bounce, choose between a low return and a lob, and move forward with their partner. These are examples. One shot won’t establish your level.</p>
 <p>For a friendly with a wide gap, put one stronger player on each side. If you’re both learning, try a beginner social before entering a competitive match.</p>
-<h2>Getting your first number</h2>
-<p><b>Playbypoint.</b> If the club uses NPRP, fill in the skill questionnaire for your profile. Base it on what you can repeat in a match. This is a self-assessment. A win won’t automatically add points to that self-rating. A club may run a separate assessment for its socials.</p>
+<h2>Getting your first rating</h2>
+<p>Playbypoint and Playtomic are apps for booking courts and joining games. They measure skill differently, so check which app your group uses.</p>
+<p><b>Playbypoint.</b> If your club uses the National Padel Rating Program (NPRP), fill in the skill questionnaire for your profile. Base it on what you can repeat in a match. This is a self-assessment. A win won’t automatically add points to that self-rating. A club may run a separate assessment for its socials.</p>
 <p><b>Playtomic.</b> Choose padel and answer the experience and skill questions before joining your first match. Review the estimate before closing the screen. You can adjust the initial padel figure by up to half a point either way at this step.</p>
 <h2>Why did my level change?</h2>
 <p>On Playtomic, play a competitive match and enter the agreed score. A casual game leaves your level alone. Suppose you and your partner are both 2.0. Beating two 2.8s convincingly will usually move you up more than scraping past two 1.8s. Losing to the 1.8s can cost you more than losing to the 2.8s.</p>
@@ -29,17 +30,7 @@ export const pages = {
 <p>In a Playtomic open match, choose <b>Request a spot</b> if available. Everyone already in the game must agree. Wait for approval, then pay to secure the place. If this is a club event on another app, ask the organiser which scale they use. A 2.0 doesn’t automatically transfer between systems.</p>
 <div class="links"><a href="https://help.playbypoint.com/en/articles/11025215-understanding-nprp-national-padel-rating-program-self-rated-padel-skill-level">Playbypoint NPRP</a><a href="https://playerhelp.playtomic.com/hc/en-gb/articles/43310980754193-How-the-Playtomic-level-system-works">Playtomic levels</a><a href="https://playerhelp.playtomic.com/hc/en-gb/articles/19832027031569-How-to-request-a-spot-in-a-open-match">Joining outside your level</a><a href="https://playerhelp.playtomic.com/hc/en-gb/articles/19831974052625-Casual-vs-competitive-open-matches">Match types</a></div>`,
   events: `<h1>Competitions in Asia</h1><p>Selected 2027 tournaments from the International Padel Federation (FIP). Open an event for its entry list, deadlines and draws. The dates cover tournament weeks. Check the order of play before booking travel.</p>
-<h2>2027 calendar</h2>
-<a class="event" href="https://www.padelfip.com/events/fip-silver-dubai-2027/"><span>1–7 Feb</span>FIP Silver Dubai<b aria-hidden="true">↗</b></a>
-<a class="event" href="https://www.padelfip.com/events/fip-promises-one-hong-kong-2027/"><span>8–14 Mar</span>FIP Promises One Hong Kong<b aria-hidden="true">↗</b></a>
-<a class="event" href="https://www.padelfip.com/events/fip-beyond-b3-hong-kong-i/"><span>22–28 Mar</span>FIP Beyond B3 Hong Kong I<b aria-hidden="true">↗</b></a>
-<a class="event" href="https://www.padelfip.com/events/fip-beyond-b3-indonesia-2027/"><span>12–18 Apr</span>FIP Beyond B3 Indonesia<b aria-hidden="true">↗</b></a>
-<a class="event" href="https://www.padelfip.com/events/fip-silver-indonesia-2027/"><span>14–20 Jun</span>FIP Silver Indonesia<b aria-hidden="true">↗</b></a>
-<a class="event" href="https://www.padelfip.com/events/fip-beyond-b3-hong-kong-2027/"><span>8–14 Nov</span>FIP Beyond B3 Hong Kong<b aria-hidden="true">↗</b></a>
-<a class="event" href="https://www.padelfip.com/events/fip-bronze-phuket-2027/"><span>8–14 Nov</span>FIP Bronze Phuket<b aria-hidden="true">↗</b></a>
-<a class="event" href="https://www.padelfip.com/events/dubai-p1-2027/"><span>8–14 Nov</span>Dubai P1<b aria-hidden="true">↗</b></a>
-<a class="event" href="https://www.padelfip.com/events/fip-bronze-hong-kong-2027/"><span>15–21 Nov</span>FIP Bronze Hong Kong<b aria-hidden="true">↗</b></a>
-<a class="event" href="https://www.padelfip.com/events/fip-silver-bangkok-2027/"><span>15–21 Nov</span>FIP Silver Bangkok<b aria-hidden="true">↗</b></a>
+<!--calendar-->
 <p>The Indonesian host cities are still to be confirmed. Promises is for juniors. For Beyond events, check the age category on the entry form. Bronze and Silver refer to tournament tiers, separate from club levels.</p>
 <h2>Looking for a local game?</h2><p>Check the <a href="https://padelplus.com.hk/en/locations/hong-kong/">PADEL+ Series and League</a> in Sai Kung, or look for an Americano under <a href="https://mawansports.playbypoint.com/">Ma Wan Sports programmes</a>. Ask about entry as a single player before finding a partner.</p>`,
   history: `<h1>The garden that couldn’t fit a tennis court</h1>

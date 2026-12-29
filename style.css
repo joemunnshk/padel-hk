@@ -531,23 +531,6 @@ td:last-child,
 th:last-child {
   text-align: right;
 }
-.event {
-  display: grid;
-  grid-template-columns: 28% 1fr auto;
-  gap: 10px;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--line);
-  text-decoration: none;
-  align-items: center;
-}
-.event span {
-  font-weight: 500;
-  color: var(--muted);
-  font-size: 15px;
-}
-.event:hover {
-  text-decoration: underline;
-}
 @media (max-width: 1100px) {
   .hero {
     background-size: 90% 100%;
@@ -707,12 +690,6 @@ th:last-child {
   }
   table {
     font-size: 14px;
-  }
-  .event {
-    grid-template-columns: 1fr auto;
-  }
-  .event span {
-    grid-column: 1/-1;
   }
   footer .wrap {
     flex-direction: column;
@@ -1071,5 +1048,44 @@ article > a {
   }
   .hero input::placeholder {
     font-size: 14px;
+  }
+}
+.schedule :is(th, td) {
+  text-align: left;
+  padding: 16px 6px;
+}
+.schedule td:first-child {
+  width: 21%;
+  color: var(--muted);
+}
+.schedule td:last-child {
+  width: 26%;
+}
+.schedule small {
+  display: block;
+  font-weight: 500;
+  font-size: 13px;
+}
+.schedule .open {
+  color: var(--green);
+  font-weight: 750;
+}
+.schedule .event {
+  text-decoration: none;
+}
+.schedule .event:hover {
+  text-decoration: underline;
+}
+@media (max-width: 560px) {
+  .schedule :is(th, td) {
+    font-size: 14px;
+    padding: 13px 3px;
+    vertical-align: top;
+  }
+  .schedule td:last-child {
+    width: 30%;
+  }
+  .schedule th:last-child {
+    overflow-wrap: anywhere;
   }
 }
