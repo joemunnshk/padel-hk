@@ -26,6 +26,10 @@ export const clubs = [
     policy,
     url: "https://goparksports.playbypoint.com/",
     sources: [
+      [
+        "GO PARK · annual pass",
+        "https://form.jotform.com/sdgoparksports/HKpadelclubOA",
+      ],
       ["GO PARK", "https://www.goparksaisha.hk/en/sport/padel/"],
       [
         "Bus routes",

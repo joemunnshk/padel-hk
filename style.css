@@ -1028,3 +1028,24 @@ article > a {
 #schedule summary {
   color: var(--green);
 }
+.pricingHelp {
+  font-size: 14px;
+  color: var(--muted);
+  margin: -5px 0 17px;
+}
+.tariff div {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 9px 0;
+  font-size: 14px;
+}
+.tariff dd {
+  margin: 0;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.cost small {
+  margin-top: 5px;
+}
