@@ -1155,11 +1155,6 @@ dialog .body details > summary {
   .listing .tools select {
     font-size: 14px;
   }
-  #language {
-    width: 88px;
-    padding: 0 4px;
-    font-size: 13px;
-  }
 }
 @media (max-width: 680px) {
   .listing .switch {
@@ -1268,10 +1263,6 @@ dialog .body details > summary {
   }
   .bar {
     gap: 4px;
-  }
-  #language {
-    width: 72px;
-    font-size: 12px;
   }
   .listing .switch #quickAccess {
     font-size: 12px;
@@ -1390,4 +1381,20 @@ select.languages:has(option:checked) {
   width: 18px;
   height: 18px;
   accent-color: var(--green);
+}
+@media (min-width: 951px) and (max-width: 1100px) {
+  header .bar {
+    width: 96%;
+    gap: 6px;
+  }
+  header .brand {
+    font-size: 22px;
+  }
+  header nav {
+    gap: 10px;
+    white-space: nowrap;
+  }
+  header .saved {
+    padding-inline: 10px;
+  }
 }

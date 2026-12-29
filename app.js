@@ -136,16 +136,24 @@ function enhance(page) {
       };
   }
 }
+const languages = [...document.querySelectorAll("#language button")];
+for (const button of languages) {
+  button.onclick = () => {
+    if (button.value !== locale) changeLanguage(button.value);
+  };
+}
 const languageOptions = () =>
-  ["en", "zh", "zh-CN", "ja"]
+  languages
     .map(
-      (v, i) =>
-        `<option value="${v}" ${locale === v ? "selected" : ""}>${["English", "繁體中文", "简体中文", "日本語"][i]}</option>`,
+      ({ value, lang, textContent }) =>
+        `<option lang="${lang}" value="${value}" ${locale === value ? "selected" : ""}>${textContent}</option>`,
     )
     .join("");
 const switcher = () =>
   `<select class="languages" aria-label="Language">${languageOptions()}</select>`;
 function navigation() {
+  for (const button of languages)
+    button.setAttribute("aria-pressed", button.value === locale);
   document.documentElement.lang = locale === "zh" ? "zh-Hant-HK" : locale;
   document
     .querySelectorAll(".languages")
