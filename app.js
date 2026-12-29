@@ -68,7 +68,7 @@ const filters = [
     "access",
     "Membership",
     "Users",
-    ["No membership", "Members book", "Check guest access"],
+    ["No membership required", "Member must book", "Check with club"],
   ],
   [
     "size",
@@ -126,7 +126,7 @@ function band(c, key = period) {
 }
 function tariff(c) {
   if (!windows[c.id])
-    return `<p>${c.id === "gp" ? t("GO PARK lists off-peak vouchers at HK$350 each. Voucher values differ from the HK$300 court rate reported by local guides. Check your selected slot before paying.", "GO PARK 非繁忙時段使用券每張面值 HK$350，與本地指南所列 HK$300 場租不同。付款前請確認。") : t("PADEL+ publishes a starting price only. Check the date and start time in the booking system.", "PADEL+ 只公布起價，請在預訂系統按日期及開場時間查詢。")}</p>`;
+    return `<p>${c.id === "gp" ? t("Public sources don’t establish GO PARK’s exact rates or peak hours. Its HK$350 off-peak voucher is not a published court fee.", "公開資料未能確認 GO PARK 的確實場租及繁忙時段。HK$350 是非繁忙時段使用券的面值。") : t("PADEL+ publishes starting prices only. We couldn’t verify peak hours or weekend and holiday rates from public sources.", "PADEL+ 只公布起價，公開資料未能確認繁忙時段、週末及公眾假期收費。")}</p>`;
   return `<dl class="tariff">${Object.keys(periods)
     .map((k) => `<div><dt>${band(c, k)}</dt><dd>${money(c, k)}</dd></div>`)
     .join("")}</dl>`;
@@ -194,6 +194,7 @@ function render() {
   $("#count").textContent = zh
     ? list.length + " 個場地"
     : list.length + " venue" + (list.length === 1 ? "" : "s");
+  $("#accessNote").hidden = access !== "No membership required";
   $("#reset").hidden = !Object.values(state).some(Boolean);
   $("#grid").innerHTML =
     list.map(card).join("") ||
@@ -294,7 +295,7 @@ function directory() {
     .join(
       "",
     )}</div><a href="#guide">${t("Visiting Hong Kong?", "首次來港打球？")} ${icon("ArrowRight")}</a><button id="mapToggle" aria-pressed="${showMap}">${icon("MapPin")} ${t("Map", "地圖")}</button></div>
-<p class="pricingHelp">${t("Peak hours start at 17:00 at AIRSIDE and Discovery Bay, and 18:00 at Ma Wan. All three charge peak rates all day on weekends and public holidays.", "AIRSIDE 及愉景灣平日 17:00 起、馬灣 18:00 起為繁忙時段。三個場地於週末及公眾假期全日收取繁忙時段費用。")}</p><div class="tools">${filters.map(select).join("")}</div>
+<p class="pricingHelp">${t("Peak hours start at 17:00 at AIRSIDE and Discovery Bay, and 18:00 at Ma Wan. All three charge peak rates all day on weekends and public holidays.", "AIRSIDE 及愉景灣平日 17:00 起、馬灣 18:00 起為繁忙時段。三個場地於週末及公眾假期全日收取繁忙時段費用。")}</p><div class="tools">${filters.map(select).join("")}</div><p id="accessNote" class="caption" hidden>${t("No membership required means you can book without paying a club membership fee. You may still need a booking account and must pay for court hire.", "毋須入會即無需支付會費即可訂場。仍須支付場租，亦可能需要註冊預訂帳戶。")}</p>
 <div id="map" hidden></div><div class="results"><h2 id="count" aria-live="polite"></h2><button id="reset">${t("Clear filters", "清除篩選")}</button><div id="weather"></div></div>
 <div id="grid"></div><div id="choices" hidden></div><p class="caption">${t("Times and cancellations are managed by each club. Availability opens on their site or by phone. Only confirmed facilities appear in filters.", "請到場地網站或致電查詢即時空檔及取消安排。篩選只列已確認設施。")}</p>
 ${page === "saved" ? "" : `<div class="upcoming"><h2>${t("Opening soon", "即將開幕")}</h2><h3>Padel Land · ${t("Sha Tin", "沙田")}</h3><p>${t("Six outdoor doubles courts · Belair Gardens, 52 Tai Chung Kiu Road. Playtomic lists the club as coming soon. Opening date and construction progress unconfirmed.", "沙田大涌橋路52號富豪花園，計劃設六個戶外雙打場。Playtomic 顯示即將開幕，工程進度及日期待公布。")}</p>${external(t("Check Playtomic", "查看 Playtomic"), "https://playtomic.com/clubs/padel-land-hong-kong")}<details><summary>${t("Other listings we’re checking", "其他待確認場地")}</summary><p>${external("X7 Padel", "https://court-sync.app/en/padel-club/x7-padel-hong-kong")} ${t("on Shui Mei Road in Yuen Long has no confirmed hours or booking details.", "位於元朗水尾路，開放時間及預訂方式待確認。")}</p></details></div>`}</section>`;
@@ -392,7 +393,7 @@ function detail(c) {
       ),
     });
   dialog.innerHTML = `<div class="photo"><img src="assets/${c.id}.webp" alt="">${heart(c)}${closeBtn}</div><div class="body"><small>${tr(c.area)} · ${tr(c.hours)}</small><h2 id="venue">${c.name}</h2><p>${tr(c.type)} · ${tr(c.size)} · ${tr(c.access)}</p><h3>${t("Court hire", "場租")}</h3><p>${rate(c)}${t(". ", "。")}${c.rate}</p>${tariff(c)}<small>${checked}</small>
-<h3>${t("How to book", "預訂方式")}</h3><p>${c.book}</p>${c.id === "pm" ? `<details id="schedule"><summary>${t("Open AIRSIDE booking calendar", "開啟 AIRSIDE 預訂日曆")}</summary><p>${t("Select Padel to check dates with Pick & Match. If asked to sign in, use the club link below.", "請選 Padel 查閱日期。如需登入，請用下方連結前往場地網站。")}</p></details>` : ""}<h3>${t("Getting there", "交通")}</h3><b>${c.transit}</b><p>${c.address}</p><p>${c.travel}</p>${external(t("Walking time from my location", "從我的位置步行所需時間"), directions(c) + "&travelmode=walking")}
+<h3>${t("Membership and booking", "會籍及預訂")}</h3><p>${c.book}</p>${c.id === "pm" ? `<details id="schedule"><summary>${t("Open AIRSIDE booking calendar", "開啟 AIRSIDE 預訂日曆")}</summary><p>${t("Select Padel to check dates with Pick & Match. If asked to sign in, use the club link below.", "請選 Padel 查閱日期。如需登入，請用下方連結前往場地網站。")}</p></details>` : ""}<h3>${t("Getting there", "交通")}</h3><b>${c.transit}</b><p>${c.address}</p><p>${c.travel}</p>${external(t("Walking time from my location", "從我的位置步行所需時間"), directions(c) + "&travelmode=walking")}
 <h3>${t("At the court", "場地資料")}</h3><p>${dims(c)} · ${c.id === "pm" ? t("Ceiling height unconfirmed", "樓底高度待確認") : c.type.includes("covered") ? t("Roof clearance unconfirmed", "上蓋高度待確認") : t("Open air", "露天")}</p><p>${features(c)}</p><p>${c.extra}</p>
 <h3>${t("Equipment", "租借器材")}</h3><p>${c.gear}</p><h3>${t("Cancellations", "取消預約")}</h3><p>${c.policy}</p>
 ${c.phone ? `<a href="tel:+852${c.phone}">${icon("Phone")} +852 ${c.phone.slice(0, 4)} ${c.phone.slice(4)}</a>` : ""}

@@ -161,15 +161,15 @@ nav a:hover {
   display: none;
 }
 .hero {
-  background: var(--cream) url(assets/harbour.webp) right center/auto 100%
-    no-repeat;
+  background: var(--cream) url(assets/harbour.webp) right
+    center/min(89%, 1530px) 100% no-repeat;
 }
 .hero .wrap {
-  height: clamp(330px, 30vw, 460px);
+  padding-block: 24px 28px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: clamp(20px, 2.4vw, 38px);
+  gap: 20px;
 }
 h1,
 h2,
@@ -228,12 +228,12 @@ form button:hover,
   color: var(--ink);
 }
 .listing {
-  padding: 32px 0 65px;
+  padding: 20px 0 65px;
 }
 .tools {
   gap: 12px;
   flex-wrap: wrap;
-  padding-bottom: 25px;
+  padding-bottom: 17px;
   border-bottom: 1px solid var(--line);
 }
 .select {
@@ -271,7 +271,7 @@ select:has(option:checked:not([value=""])) {
   border-color: var(--green);
 }
 .results {
-  margin: 24px 0 18px;
+  margin: 16px 0;
   gap: 16px;
 }
 .results a {
@@ -605,7 +605,7 @@ th:last-child {
     margin-left: 0;
   }
   .hero .wrap {
-    height: 290px;
+    padding-block: 20px 24px;
   }
   form {
     width: 46vw;
@@ -635,14 +635,12 @@ th:last-child {
     font-size: 23px;
   }
   .hero {
-    background-size: auto 50%;
     background-position: right bottom;
+    background-size: 175% clamp(148px, 43vw, 200px);
   }
   .hero .wrap {
-    height: clamp(448px, 114vw, 512px);
-    justify-content: flex-start;
-    padding-top: 29px;
-    gap: 20px;
+    padding-block: 16px clamp(110px, 31vw, 149px);
+    gap: 14px;
   }
   h1 {
     font-size: clamp(40px, 11.7vw, 57px);
@@ -1048,4 +1046,30 @@ article > a {
 }
 .cost small {
   margin-top: 5px;
+}
+
+@media (max-width: 680px) {
+  .select:has(select[name="access"] option:checked:not([value=""])) {
+    grid-column: 1/-1;
+  }
+}
+@media (min-width: 681px) and (max-width: 950px) {
+  .hero form {
+    width: 43vw;
+  }
+}
+@media (max-width: 360px) {
+  .select svg:first-child {
+    display: none;
+  }
+  .select select {
+    padding-left: 11px;
+  }
+  .hero form {
+    gap: 6px;
+    padding-left: 11px;
+  }
+  .hero input::placeholder {
+    font-size: 14px;
+  }
 }

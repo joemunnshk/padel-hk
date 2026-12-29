@@ -3,8 +3,8 @@ const table = (rows) =>
 export const pages = {
   guide: `<h1>Your first game in Hong Kong</h1>
 <h2>Here for a few days?</h2>
-<p>Start with <a href="#club/gp">GO PARK Sai Sha</a> for a full-size court without a paid membership. Off-peak hire costs HK$300 per court per hour. Create a Playbypoint account in your browser and check the total before paying.</p>
-<p>On Ma Wan, go straight to <a href="#club/mw">Noah’s Ark</a>. Skip the park ticket. If you’re staying on Hong Kong Island, <a href="#club/tp">Taikoo Place</a> is close to the MTR. Check guest access first.</p>
+<p>Start with <a href="#club/gp">GO PARK Sai Sha</a> for a full-size court without a paid membership. Local guides estimate HK$300 per court per hour off-peak. Create a Playbypoint account in your browser and check the total before paying.</p>
+<p>On Ma Wan, go straight to <a href="#club/mw">Noah’s Ark</a>. No paid membership or park ticket is required. You may need a Playbypoint account. If you’re staying on Hong Kong Island, <a href="#club/tp">Taikoo Place</a> is close to the MTR. Check guest access first.</p>
 <h2>How many people are coming?</h2>
 <p><b>Just you.</b> Look for a social session under Programs. In an Americano you rotate partners. Check the <a href="#ratings">level range</a> and whether the price covers one player.</p>
 <p><b>Two people.</b> Join an open game or ask a coach for a shared lesson. A solo practice court is for drills. A standard doubles court measures 20 × 10 metres.</p>
