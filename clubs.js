@@ -77,7 +77,7 @@ export const clubs = [
     price: 100,
     priceNote: "Opening offer · check your date",
     rate: "Noah’s Ark advertises an opening offer of HK$100 per court per hour on weekdays from 08:00 to 18:00. It lists HK$200 per court per hour from 18:00 to 22:00 on weekdays and all day on weekends and public holidays. Check your date in Playbypoint to see whether the offer still applies.",
-    hours: "Check times in Playbypoint",
+    hours: "08:00–22:00",
     travel:
       "On Ma Wan, head to Noah’s Stadium under the Tsing Ma Bridge. From Tsing Yi MTR exit C take NR330 to Beach Commercial Complex and follow signs to Noah’s Ark. From Central Pier 2 take the ferry to Park Island and allow time to walk.",
     book: "No theme park ticket needed. You don’t need a paid club membership. You may need to create a Playbypoint account. Choose padel in the Playbypoint app and show your booking confirmation in the app on arrival. Check that you selected one of the three padel courts. The other two are for pickleball.",
@@ -95,6 +95,10 @@ export const clubs = [
       [
         "Opening offer & terms",
         "https://www.noahsark.com.hk/eng/images/padelfun_poster.jpg",
+      ],
+      [
+        "Sports hours",
+        "https://padelworldmap.com/hong-kong/ma-wan/ma-wan-sports-noahs-ark-hong-kong-padel-club/",
       ],
       ["Photo", ground + "ma-wan-sports-noahs-ark"],
     ],

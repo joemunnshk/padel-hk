@@ -107,6 +107,9 @@ function band(c, key = period) {
     if (key === "weekend")
       return t("All day · weekends & public holidays", "週末及公眾假期全日");
     return (
+      (key === "base"
+        ? t("Off-peak · ", "非繁忙 · ")
+        : t("Peak · ", "繁忙 · ")) +
       t("Mon–Fri ", "星期一至五 ") +
       hours[key === "base" ? 0 : 1] +
       t(" · except holidays", "（公眾假期除外）")
@@ -156,10 +159,14 @@ const note = (c) =>
   [tr(c.priceNote), c.minutes ? t("90-minute booking", "每節90分鐘") : null]
     .filter(Boolean)
     .join(" · ");
+const opening = (c) =>
+  (c.id === "mw" ? t("Open daily", "每日開放") : t("Hours", "開放時間")) +
+  " " +
+  c.hours;
 const card = (
   c,
 ) => `<article><a href="#club/${c.id}"><div class="photo"><img src="assets/${c.id}.webp" alt="" width="960" height="560"><span>${icon(c.type === "Indoor" ? "Warehouse" : c.type === "Outdoor" ? "Sun" : "CloudSun")}${tr(c.type)}</span></div>
-<div class="copy"><small>${icon("MapPin")}${tr(c.area)} · ${tr(c.region)}</small><h3>${c.name} ${icon("ArrowUpRight")}</h3><p>${tr(c.size)} · ${tr(c.access)}</p><div class="cost">${rate(c)}<small>${band(c)}</small><small>${c.id === "gp" ? "" : note(c)}</small></div><small class="wx" data-id="${c.id}"></small></div></a>${heart(c)}<div class="pair"><button data-pick="${c.id}" aria-pressed="${selected.has(c.id)}">${selected.has(c.id) ? "✓ " : "+ "}${t("Compare", "比較")}</button>${slots(c)}</div></article>`;
+<div class="copy"><small>${icon("MapPin")}${tr(c.area)} · ${tr(c.region)}</small><h3>${c.name} ${icon("ArrowUpRight")}</h3><p>${tr(c.size)} · ${tr(c.access)}</p><small class="hours">${icon("Clock")}${opening(c)}</small><div class="cost">${rate(c)}<small>${band(c)}</small><small>${c.id === "gp" ? "" : note(c)}</small></div></div></a>${heart(c)}<div class="pair"><button data-pick="${c.id}" aria-pressed="${selected.has(c.id)}">${selected.has(c.id) ? "✓ " : "+ "}${t("Compare", "比較")}</button>${slots(c)}</div></article>`;
 const normal = (s) => s.toLowerCase().replace(/[’'\s+.-]/g, "");
 function render() {
   const { area, type, access, size, facility, q, sort } = state;
@@ -294,9 +301,9 @@ function directory() {
     )
     .join(
       "",
-    )}</div><a href="#guide">${t("Visiting Hong Kong?", "首次來港打球？")} ${icon("ArrowRight")}</a><button id="mapToggle" aria-pressed="${showMap}">${icon("MapPin")} ${t("Map", "地圖")}</button></div>
-<p class="pricingHelp">${t("Peak hours start at 17:00 at AIRSIDE and Discovery Bay, and 18:00 at Ma Wan. All three charge peak rates all day on weekends and public holidays.", "AIRSIDE 及愉景灣平日 17:00 起、馬灣 18:00 起為繁忙時段。三個場地於週末及公眾假期全日收取繁忙時段費用。")}</p><div class="tools">${filters.map(select).join("")}</div><p id="accessNote" class="caption" hidden>${t("No membership required means you can book without paying a club membership fee. You may still need a booking account and must pay for court hire.", "毋須入會即無需支付會費即可訂場。仍須支付場租，亦可能需要註冊預訂帳戶。")}</p>
-<div id="map" hidden></div><div class="results"><h2 id="count" aria-live="polite"></h2><button id="reset">${t("Clear filters", "清除篩選")}</button><div id="weather"></div></div>
+    )}</div><div class="results"><h2 id="count" aria-live="polite"></h2><button id="reset">${t("Clear filters", "清除篩選")}</button><button id="weather" aria-controls="conditions" aria-expanded="false">${icon("CloudSun")}${t("Weather", "天氣")}</button></div><a href="#guide">${t("Visiting Hong Kong?", "首次來港打球？")} ${icon("ArrowRight")}</a><button id="mapToggle" aria-pressed="${showMap}">${icon("MapPin")} ${t("Map", "地圖")}</button></div>
+<div class="tools">${filters.map(select).join("")}<details class="pricingHelp"><summary>${t("Peak hours", "繁忙時段")}</summary><p>${t("Peak hours start at 17:00 at AIRSIDE and Discovery Bay, and 18:00 at Ma Wan. All three charge peak rates all day on weekends and public holidays.", "AIRSIDE 及愉景灣平日 17:00 起、馬灣 18:00 起為繁忙時段。三個場地於週末及公眾假期全日收取繁忙時段費用。")}</p></details></div><p id="accessNote" class="caption" hidden>${t("No membership required means you can book without paying a club membership fee. You may still need a booking account and must pay for court hire.", "毋須入會即無需支付會費即可訂場。仍須支付場租，亦可能需要註冊預訂帳戶。")}</p>
+<section id="conditions" hidden></section><div id="map" hidden></div>
 <div id="grid"></div><div id="choices" hidden></div><p class="caption">${t("Times and cancellations are managed by each club. Availability opens on their site or by phone. Only confirmed facilities appear in filters.", "請到場地網站或致電查詢即時空檔及取消安排。篩選只列已確認設施。")}</p>
 ${page === "saved" ? "" : `<div class="upcoming"><h2>${t("Opening soon", "即將開幕")}</h2><h3>Padel Land · ${t("Sha Tin", "沙田")}</h3><p>${t("Six outdoor doubles courts · Belair Gardens, 52 Tai Chung Kiu Road. Playtomic lists the club as coming soon. Opening date and construction progress unconfirmed.", "沙田大涌橋路52號富豪花園，計劃設六個戶外雙打場。Playtomic 顯示即將開幕，工程進度及日期待公布。")}</p>${external(t("Check Playtomic", "查看 Playtomic"), "https://playtomic.com/clubs/padel-land-hong-kong")}<details><summary>${t("Other listings we’re checking", "其他待確認場地")}</summary><p>${external("X7 Padel", "https://court-sync.app/en/padel-club/x7-padel-hong-kong")} ${t("on Shui Mei Road in Yuen Long has no confirmed hours or booking details.", "位於元朗水尾路，開放時間及預訂方式待確認。")}</p></details></div>`}</section>`;
   if ($("input")) {
@@ -328,6 +335,11 @@ ${page === "saved" ? "" : `<div class="upcoming"><h2>${t("Opening soon", "即將
         render();
       }),
   );
+  $("#weather").onclick = () => {
+    const section = $("#conditions");
+    section.hidden = !section.hidden;
+    $("#weather").setAttribute("aria-expanded", !section.hidden);
+  };
   $("#mapToggle").onclick = () => {
     showMap = !showMap;
     $("#mapToggle").setAttribute("aria-pressed", showMap);
@@ -351,26 +363,28 @@ function paintWeather() {
       timeZone: "Asia/Hong_Kong",
     });
   const fresh = stamp && Math.abs(Date.now() - Date.parse(stamp)) < 7200000;
-  $("#weather").innerHTML = external(
+  $("#conditions").innerHTML = external(
     fresh
       ? t("HKO · " + time(stamp), "天文台 · " + time(stamp))
       : t("Check HKO weather", "查看天文台天氣"),
     "https://www.hko.gov.hk/" + t("en", "tc") + "/index.html",
   );
-  document.querySelectorAll(".wx").forEach((el) => {
-    const c = clubs.find((c) => c.id === el.dataset.id),
-      temp = weather?.temperature?.data.find(
+  if (!fresh) return;
+  const observations = clubs
+    .map((c) => {
+      const temp = weather.temperature.data.find(
         (x) => x.place === c.station,
-      )?.value,
-      rain = weather?.rainfall?.data.find((x) => x.place === c.district)?.max;
-    el.textContent =
-      fresh && Number.isFinite(temp)
-        ? `${temp}°C · ${t("District rain (1h)", "區內一小時雨量")} ${Number.isFinite(rain) ? rain + " mm" : "—"}`
-        : "";
-    el.title = fresh
-      ? `${c.station} · ${c.district} ${time(weather.rainfall?.startTime)}–${time(weather.rainfall?.endTime)}`
-      : "";
-  });
+      )?.value;
+      const rain = weather.rainfall?.data.find(
+        (x) => x.place === c.district,
+      )?.max;
+      return `<tr><td>${tr(c.area)}</td><td>${Number.isFinite(temp) ? temp + "°C" : "—"}</td><td>${Number.isFinite(rain) ? rain + " mm" : "—"}</td></tr>`;
+    })
+    .join("");
+  $("#conditions").insertAdjacentHTML(
+    "beforeend",
+    `<table><thead><tr><th>${t("Area", "地區")}</th><th>${t("Nearby station", "鄰近測站")}</th><th>${t("District rain (1h)", "區內一小時雨量")}</th></tr></thead><tbody>${observations}</tbody></table>`,
+  );
 }
 async function updateWeather() {
   try {
@@ -392,7 +406,7 @@ function detail(c) {
         "請提供更正資料、來源及日期。內容將公開。",
       ),
     });
-  dialog.innerHTML = `<div class="photo"><img src="assets/${c.id}.webp" alt="">${heart(c)}${closeBtn}</div><div class="body"><small>${tr(c.area)} · ${tr(c.hours)}</small><h2 id="venue">${c.name}</h2><p>${tr(c.type)} · ${tr(c.size)} · ${tr(c.access)}</p><h3>${t("Court hire", "場租")}</h3><p>${rate(c)}${t(". ", "。")}${c.rate}</p>${tariff(c)}<small>${checked}</small>
+  dialog.innerHTML = `<div class="photo"><img src="assets/${c.id}.webp" alt="">${heart(c)}${closeBtn}</div><div class="body"><small>${tr(c.area)} · ${opening(c)}</small><h2 id="venue">${c.name}</h2><p>${tr(c.type)} · ${tr(c.size)} · ${tr(c.access)}</p><h3>${t("Court hire", "場租")}</h3><p>${rate(c)}${t(". ", "。")}${c.rate}</p>${tariff(c)}<small>${checked}</small>
 <h3>${t("Membership and booking", "會籍及預訂")}</h3><p>${c.book}</p>${c.id === "pm" ? `<details id="schedule"><summary>${t("Open AIRSIDE booking calendar", "開啟 AIRSIDE 預訂日曆")}</summary><p>${t("Select Padel to check dates with Pick & Match. If asked to sign in, use the club link below.", "請選 Padel 查閱日期。如需登入，請用下方連結前往場地網站。")}</p></details>` : ""}<h3>${t("Getting there", "交通")}</h3><b>${c.transit}</b><p>${c.address}</p><p>${c.travel}</p>${external(t("Walking time from my location", "從我的位置步行所需時間"), directions(c) + "&travelmode=walking")}
 <h3>${t("At the court", "場地資料")}</h3><p>${dims(c)} · ${c.id === "pm" ? t("Ceiling height unconfirmed", "樓底高度待確認") : c.type.includes("covered") ? t("Roof clearance unconfirmed", "上蓋高度待確認") : t("Open air", "露天")}</p><p>${features(c)}</p><p>${c.extra}</p>
 <h3>${t("Equipment", "租借器材")}</h3><p>${c.gear}</p><h3>${t("Cancellations", "取消預約")}</h3><p>${c.policy}</p>

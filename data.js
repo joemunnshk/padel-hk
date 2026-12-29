@@ -36,7 +36,7 @@ const terms = {
   "Size unconfirmed": "尺寸待確認",
   "Estimated rate": "估計收費",
   "Opening offer · check your date": "開幕優惠，請確認日期",
-  "Check times in Playbypoint": "請於 Playbypoint 查閱時段",
+  "Sports hours": "球場開放時間",
   Showers: "淋浴",
   Lockers: "儲物櫃",
   Parking: "泊車",
