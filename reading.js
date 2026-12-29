@@ -57,9 +57,14 @@ export function reading(page, pages) {
         "Select a player for their 2026 partner, playing side and signature racket.",
         "按球手姓名查看2026年拍檔、站位及代言球拍。",
       );
-    if (!zh) return out.replace("<h2>", `<p>${hint}</p><h2>`);
+    const mensRanking = (table) =>
+      `<div class="mensRanking">${table}<aside><strong>${t("Spain + Argentina", "西班牙 × 阿根廷")}</strong><p>${t("All three top men’s pairs in December 2026 had one Spanish and one Argentine player. Tour partners can also come from the same country.", "2026年12月排名最高的三對男子組合，全部由一名西班牙球手和一名阿根廷球手組成。巡迴賽也容許同一國家的球手配對。")}</p></aside></div>`;
+    if (!zh)
+      return out
+        .replace("<h2>", `<p>${hint}</p><h2>`)
+        .replace(/<table>.*?<\/table>/s, mensRanking);
     const tables = out.match(/<table>.*?<\/table>/gs);
-    return `<h1>誰是世界第一？</h1><p>Lebrón 和 Augsburger 在2026年總決賽擊敗 Coello 和 Tapia，但後兩人仍並列年終第一。排名計算全年成績。</p><p>${hint}</p><h2>男子 · 2026年12月28日</h2>${tables[0]}<h2>女子 · 2026年12月28日</h2>${tables[1]}<a href="https://www.padelfip.com/fip-rankings/">最新世界排名</a><h2>積分屬於誰？</h2><p>2026年 FIP 個人排名計算過去52週最佳22項成績，舊成績到期可令排名下跌。年度競賽則由一月開始計算。種子排名把兩人的積分相加，Triay 和 Brea 合共29,570分。更換拍檔後各自保留個人積分，與 ATP 雙打相似。羽毛球則按組合排名，新組合另有規則。</p><h2>拍檔須來自同一國家嗎？</h2><p>巡迴賽可跨國配對，例如西班牙的 Coello 和阿根廷的 Tapia。國家隊賽事則各自代表所屬國家。</p>${refs}`;
+    return `<h1>誰是世界第一？</h1><p>Lebrón 和 Augsburger 在2026年總決賽擊敗 Coello 和 Tapia，但後兩人仍並列年終第一。排名計算全年成績。</p><p>${hint}</p><h2>男子 · 2026年12月28日</h2>${mensRanking(tables[0])}<h2>女子 · 2026年12月28日</h2>${tables[1]}<a href="https://www.padelfip.com/fip-rankings/">最新世界排名</a><h2>積分屬於誰？</h2><p>2026年 FIP 個人排名計算過去52週最佳22項成績，舊成績到期可令排名下跌。年度競賽則由一月開始計算。種子排名把兩人的積分相加，Triay 和 Brea 合共29,570分。更換拍檔後各自保留個人積分，與 ATP 雙打相似。羽毛球則按組合排名，新組合另有規則。</p><h2>拍檔須來自同一國家嗎？</h2><p>巡迴賽可跨國配對，例如西班牙的 Coello 和阿根廷的 Tapia。國家隊賽事則各自代表所屬國家。</p>${refs}`;
   }
   if (!zh)
     return page === "events"

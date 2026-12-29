@@ -1345,3 +1345,57 @@ article > a {
     min-height: 44px;
   }
 }
+.mensRanking {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 202px;
+  gap: 28px;
+  align-items: start;
+}
+.mensRanking aside {
+  padding: 18px;
+  background: var(--pale);
+  border-radius: var(--radius);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.mensRanking aside p {
+  margin: 6px 0 0;
+}
+@media (max-width: 850px) {
+  .mensRanking {
+    display: block;
+  }
+  .mensRanking aside {
+    margin-top: 16px;
+  }
+}
+.hours,
+.copy .hours {
+  font-weight: 740;
+  font-size: 14px;
+}
+.mwRates > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.mwRates .activeRate {
+  font-weight: 750;
+  color: var(--green);
+}
+.mwRates small {
+  margin: 0 0 3px;
+}
+.mwRates b {
+  font-size: 14px;
+  white-space: nowrap;
+}
+@media (min-width: 951px) and (max-height: 780px) {
+  .mwRates > div {
+    font-size: 13px;
+    line-height: 1.32;
+  }
+}

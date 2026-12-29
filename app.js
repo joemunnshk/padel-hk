@@ -160,13 +160,31 @@ const note = (c) =>
     .filter(Boolean)
     .join(" · ");
 const opening = (c) =>
-  (c.id === "mw" ? t("Open daily", "每日開放") : t("Hours", "開放時間")) +
-  " " +
-  c.hours;
+  c.id === "mw"
+    ? t("Open daily 8am–10pm", "每日開放 08:00–22:00")
+    : t("Hours ", "開放時間 ") + c.hours;
+function maWanRates(c) {
+  const labels = {
+    base: t("Off-peak · weekdays before 6pm", "非繁忙 · 平日 18:00 前"),
+    peak: t("Peak · weekdays from 6pm", "繁忙 · 平日 18:00 起"),
+    weekend: t(
+      "Peak · weekends & holidays all day",
+      "繁忙 · 週末及公眾假期全日",
+    ),
+  };
+  return `<div class="mwRates"><small>${t("Opening offer · per court per hour", "開幕優惠 · 每場每小時")}</small>${Object.entries(
+    labels,
+  )
+    .map(
+      ([k, label]) =>
+        `<div class="${k === period ? "activeRate" : ""}"><span>${label}</span><b>${money(c, k)}</b></div>`,
+    )
+    .join("")}</div>`;
+}
 const card = (
   c,
 ) => `<article><a href="#club/${c.id}"><div class="photo"><img src="assets/${c.id}.webp" alt="" width="960" height="560"><span>${icon(c.type === "Indoor" ? "Warehouse" : c.type === "Outdoor" ? "Sun" : "CloudSun")}${tr(c.type)}</span></div>
-<div class="copy"><small>${icon("MapPin")}${tr(c.area)} · ${tr(c.region)}</small><h3>${c.name} ${icon("ArrowUpRight")}</h3><p>${tr(c.size)} · ${tr(c.access)}</p><small class="hours">${icon("Clock")}${opening(c)}</small><div class="cost">${rate(c)}<small>${band(c)}</small><small>${c.id === "gp" ? "" : note(c)}</small></div></div></a>${heart(c)}<div class="pair"><button data-pick="${c.id}" aria-pressed="${selected.has(c.id)}">${selected.has(c.id) ? "✓ " : "+ "}${t("Compare", "比較")}</button>${slots(c)}</div></article>`;
+<div class="copy"><small>${icon("MapPin")}${tr(c.area)} · ${tr(c.region)}</small><h3>${c.name} ${icon("ArrowUpRight")}</h3><p>${tr(c.size)} · ${tr(c.access)}</p><small class="hours">${icon("Clock")}${opening(c)}</small><div class="cost">${c.id === "mw" ? maWanRates(c) : `${rate(c)}<small>${band(c)}</small><small>${c.id === "gp" ? "" : note(c)}</small>`}</div></div></a>${heart(c)}<div class="pair"><button data-pick="${c.id}" aria-pressed="${selected.has(c.id)}">${selected.has(c.id) ? "✓ " : "+ "}${t("Compare", "比較")}</button>${slots(c)}</div></article>`;
 const normal = (s) => s.toLowerCase().replace(/[’'\s+.-]/g, "");
 function render() {
   const { area, type, access, size, facility, q, sort } = state;
@@ -271,6 +289,7 @@ const closeBtn = `<button class="close" aria-label="${t("Close details", "關閉
 function compare() {
   const list = clubs.filter((c) => selected.has(c.id));
   const rows = [
+    [t("Opening hours", "開放時間"), opening],
     ...Object.entries(periods).map(([k, label]) => [
       label,
       (c) => money(c, k) + "<small>" + band(c, k) + "</small>",
@@ -282,7 +301,7 @@ function compare() {
     [t("Transit", "交通"), (c) => c.transit],
     [t("Facilities", "設施"), features],
     [t("Equipment", "器材"), (c) => c.gear],
-    [t("Hours", "時間"), (c) => tr(c.hours)],
+
     [t("Booking", "預約"), slots],
   ];
   dialog.classList.add("compare");
@@ -406,7 +425,7 @@ function detail(c) {
         "請提供更正資料、來源及日期。內容將公開。",
       ),
     });
-  dialog.innerHTML = `<div class="photo"><img src="assets/${c.id}.webp" alt="">${heart(c)}${closeBtn}</div><div class="body"><small>${tr(c.area)} · ${opening(c)}</small><h2 id="venue">${c.name}</h2><p>${tr(c.type)} · ${tr(c.size)} · ${tr(c.access)}</p><h3>${t("Court hire", "場租")}</h3><p>${rate(c)}${t(". ", "。")}${c.rate}</p>${tariff(c)}<small>${checked}</small>
+  dialog.innerHTML = `<div class="photo"><img src="assets/${c.id}.webp" alt="">${heart(c)}${closeBtn}</div><div class="body"><small>${tr(c.area)}</small><h2 id="venue">${c.name}</h2><strong class="hours">${opening(c)}</strong><p>${tr(c.type)} · ${tr(c.size)} · ${tr(c.access)}</p><h3>${t("Court hire", "場租")}</h3>${c.id === "mw" ? maWanRates(c) + `<p>${t("The price changes at 6pm on weekdays. Check Playbypoint to see if the offer applies on your date.", "平日晚上六時起按繁忙時段收費。請在 Playbypoint 確認優惠是否適用。")}</p>` : `<p>${rate(c)}${t(". ", "。")}${c.rate}</p>${tariff(c)}`}<small>${checked}</small>
 <h3>${t("Membership and booking", "會籍及預訂")}</h3><p>${c.book}</p>${c.id === "pm" ? `<details id="schedule"><summary>${t("Open AIRSIDE booking calendar", "開啟 AIRSIDE 預訂日曆")}</summary><p>${t("Select Padel to check dates with Pick & Match. If asked to sign in, use the club link below.", "請選 Padel 查閱日期。如需登入，請用下方連結前往場地網站。")}</p></details>` : ""}<h3>${t("Getting there", "交通")}</h3><b>${c.transit}</b><p>${c.address}</p><p>${c.travel}</p>${external(t("Walking time from my location", "從我的位置步行所需時間"), directions(c) + "&travelmode=walking")}
 <h3>${t("At the court", "場地資料")}</h3><p>${dims(c)} · ${c.id === "pm" ? t("Ceiling height unconfirmed", "樓底高度待確認") : c.type.includes("covered") ? t("Roof clearance unconfirmed", "上蓋高度待確認") : t("Open air", "露天")}</p><p>${features(c)}</p><p>${c.extra}</p>
 <h3>${t("Equipment", "租借器材")}</h3><p>${c.gear}</p><h3>${t("Cancellations", "取消預約")}</h3><p>${c.policy}</p>
