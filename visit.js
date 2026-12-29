@@ -4,17 +4,19 @@ const link = (url, title) =>
   `<a href="${url}" target="_blank" rel="noopener">${title} ↗</a>`;
 const field = (name, title, value = "", min = 0, step = 1) =>
   `<label>${title}<input type="number" name="${name}" min="${min}" step="${step}" value="${value}" required></label>`;
-export function planFields(p) {
+export function planFields(p, group = "") {
+  const range = (max, min = 0) =>
+    Array.from({ length: max - min + 1 }, (_, i) => i + min);
   const choice = (key, label, values) =>
     `<label>${label}<select name="${key}">${values.map((v) => `<option ${p[key] === v ? "selected" : ""}>${v}</option>`).join("")}</select></label>`;
   return `<form id="plan" class="fields">
  <label>${t("Date in Hong Kong", "香港日期")}<input name="date" type="date" value="${p.date}" min="${today()}" max="2027-12-31" required></label>
  <label>${t("Start (HKT)", "開始時間")}<input type="time" name="time" step="1800" value="${p.time}" min="07:00" max="23:00" required></label>
- ${choice("duration", t("Minutes", "分鐘"), [60, 90, 120])}${choice("players", t("Split between", "分攤人數"), [1, 2, 3, 4])}
- ${choice("rackets", t("Rackets to rent", "租用球拍"), [0, 1, 2, 3, 4])}${choice("balls", t("Ball packs", "球筒"), [0, 1, 2])}
- ${choice("guests", t("DBRC guests", "愉景灣訪客"), [0, 1, 2, 3])}
- <p>${t("Estimates split the session evenly. Annual fees excluded. Mixed rates assume half-hour billing. Confirm slots and promotions with the club.", "按人數平分估價，不含年費。跨時段按半小時計算，請確認場次及優惠。")} ${link("https://www.1823.gov.hk/common/ical/en.json", t("HK holidays through 2027", "香港公眾假期至2027年"))}</p>
- <button class="primary">${t("See session prices", "比較費用")}</button></form>`;
+ ${choice("duration", t("Minutes", "分鐘"), [60, 90, 120])}${choice("players", t("Players", "人數"), range(32, 1))}
+ ${choice("courts", t("Courts", "球場數"), range(7, 1))}${choice("rackets", t("Rackets to rent", "租用球拍"), range(32))}${choice("balls", t("Ball packs", "球筒"), range(12))}
+ ${choice("guests", t("DBRC guests", "愉景灣訪客"), range(31))}
+ ${group}<p>${t("Estimates split the session evenly. Annual fees excluded. Mixed rates assume half-hour billing. Confirm slots and promotions with the club.", "按人數平分估價，不含年費。跨時段按半小時計算，請確認場次及優惠。")} ${link("https://www.1823.gov.hk/common/ical/en.json", t("HK holidays through 2027", "香港公眾假期至2027年"))}</p>
+ <button class="primary">${t("Find courts & save plan", "比較並儲存計劃")}</button></form>`;
 }
 const coaches = {
   gp: ["The One Padel Academy", "https://www.goparksaisha.hk/en/sport/padel/"],
@@ -44,8 +46,7 @@ export function visit(c, p, url, local = false) {
  <p>${t("Compare two options you can book. Enter the extra annual fee and your actual saving per visit. Priority alone gives no cash saving.", "比較兩個可用方案。輸入額外年費及每次實際節省的費用，優先訂場本身沒有折扣。")}</p>
  <div class="fields" id="dues">${field("annual", t("Extra HK$/year", "額外年費"), c.id === "sk" ? 300 : "")}${field("saving", t("Saved HK$/visit", "每次節省"))}<output></output></div></details>
  <h3>${t("Coaching", "教練")}</h3>${coach(c)}
- <h3>${t("Court reviews", "球場評價")}</h3>${link("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(c.name + " Hong Kong"), t("Read or write reviews on Google Maps", "在 Google 地圖查看或撰寫評價"))}
- <details><summary>${t("My private review", "我的私人評價")}</summary><div class="fields" id="review"><label>${t("My rating", "評分")}<select><option value="">—</option>${[5, 4, 3, 2, 1].map((n) => `<option value="${n}">${n} / 5</option>`).join("")}</select></label><label>${t("Notes on this device", "此裝置上的筆記")}<textarea maxlength="1500"></textarea></label><output></output></div></details>`;
+`;
 }
 export function bindVisit(c) {
   const $ = (id) => document.getElementById(id);
@@ -67,24 +68,4 @@ export function bindVisit(c) {
         : "";
     };
   }
-  const el = $("review"),
-    rating = el.querySelector("select"),
-    text = el.querySelector("textarea"),
-    key = "padel-review-" + c.id;
-  try {
-    [rating.value, text.value] = JSON.parse(
-      localStorage.getItem(key) || '["",""]',
-    );
-  } catch {}
-  el.oninput = () => {
-    const out = el.querySelector("output");
-    try {
-      if (!rating.value && !text.value) localStorage.removeItem(key);
-      else
-        localStorage.setItem(key, JSON.stringify([rating.value, text.value]));
-      out.value = t("Saved on this device", "已儲存於此裝置");
-    } catch {
-      out.value = t("Storage unavailable", "無法儲存");
-    }
-  };
 }

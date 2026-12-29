@@ -25,10 +25,15 @@ const links = list
       `<li><a href="${base + path(venue(c))}">${esc(c.name)}</a> · ${tr(c.area)}</li>`,
   )
   .join("");
-const topics = ["guide", "ratings", "history"];
+const { guides: extra, arrival } = await import("../play.js");
+const additional = extra(list);
+const topics = ["guide", "ratings", "history", "local", "coaching"];
 const home = base + (zh ? "?lang=zh" : "");
 const title = t("Hong Kong padel courts", "香港板式網球場地");
-const guides = topics.map((key) => [key, reading(key, pages)]);
+const guides = topics.map((key) => [
+  key,
+  additional[key] || reading(key, pages),
+]);
 const contents =
   `<ul>${links}</ul>` +
   guides
@@ -47,7 +52,7 @@ function write(slug, name, desc, html, schema, photo = "harbour") {
     `<!doctype html>
 <html lang="${t("en-HK", "zh-Hant-HK")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(name)} | Padel HK</title>
-<meta name="description" content="${esc(desc.replace(/\s+/g," ").trim())}">
+<meta name="description" content="${esc(desc.replace(/\s+/g, " ").trim())}">
 <link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="en-HK" href="${base + path(slug, false)}">
 <link rel="alternate" hreflang="zh-Hant-HK" href="${base + path(slug, true)}">
@@ -97,7 +102,7 @@ for (const c of list) {
  <figure class="game"><img src="${prefixFor(c)}assets/${c.id}.webp" alt="${esc(c.name)}"></figure>
  <h2>${t("Court hire", "場租")}</h2><p>${t("From ", "低至 ")}${rate} ${t("per court per hour", "每場每小時")} · ${c.rate}</p>
 ${c.id === "sk" ? "<p>HK$480 / 90 min</p>" : ""}
- <p>${membership(c)}</p><p>${c.book}</p><p>${c.policy}</p>
+ <p>${arrival(c)}</p><p>${membership(c)}</p><p>${c.book}</p><p>${c.policy}</p>
  <h2>${t("Getting there", "交通")}</h2><p>${c.address} · ${c.travel}</p>
  <h2>${t("Facilities and equipment", "設施及器材")}</h2><p>${cover(c)}</p><p>${c.gear}</p><p>${c.extra}</p><p>${coach(c)}</p>
  <h2>${t("Sources · 29 Dec 2026", "資料來源 · 2026年12月29日")}</h2><ul>${c.sources.map(([label, url]) => `<li><a href="${esc(url)}">${tr(label)}</a></li>`).join("")}</ul>`;

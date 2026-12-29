@@ -61,6 +61,14 @@ export const membership = (c) =>
     ),
   })[c.id];
 export function quote(c, p) {
+  const count = p.courts || 1;
+  if (count > { gp: 7, tp: 6, mw: 3, sk: 4, db: 1, pm: 1 }[c.id])
+    return {
+      hint: t(
+        "Multi-court capacity unconfirmed · check with club",
+        "請向場地確認可同時租用的球場數目",
+      ),
+    };
   const start = minutes(p.time),
     end = start + p.duration;
   const [open, close] = c.hours.split("–").map(minutes);
@@ -81,13 +89,16 @@ export function quote(c, p) {
         c.id === "gp"
           ? t("Guide only · HK$300–450/h", "參考價每小時 HK$300–450")
           : t("From ", "低至 ") + "HK$" + base + "/h",
-      floor: (base * p.duration) / 60 + (c.id === "sk" ? 30 * p.rackets : 0),
+      floor:
+        (base * p.duration * count) / 60 + (c.id === "sk" ? 30 * p.rackets : 0),
     };
-  const court = (base * off + high * peak) / 60;
+  const court = ((base * off + high * peak) * count) / 60;
   const hire = c.id === "mw" ? 50 * p.rackets + 55 * p.balls : 0;
   const guests = c.id === "db" ? p.guests * 70 : 0;
   const total = court + hire + guests;
   const breakdown = [
+    count > 1 &&
+      count + t(" courts · hire ", " 個球場 · 場租 ") + "HK$" + court,
     off && t("Off-peak ", "非繁忙 ") + off + " min × HK$" + base + "/h",
     peak &&
       (day(p.date) ? t("Weekend/PH ", "週末／假期 ") : t("Peak ", "繁忙 ")) +
