@@ -1,4 +1,6 @@
 export const japanese = {
+  "Why the 90-point gap?": "90ポイント差の理由は？",
+  "Triay and Brea entered the Barcelona Finals tied on 14,740 points. Brea withdrew injured. Triay played with Alejandra Salazar and gained 90 points in the individual rankings.": "バルセロナでのファイナル前はトリアイとブレアが14,740点で同率首位。ブレアがけがで欠場し、トリアイはアレハンドラ・サラサールと出場。個人ランキングで90点を加えました。",
   "Booked · confirmed by organiser": "主催者が予約済みと確認",
   "Court already booked": "コート予約済み",
   "Venue photos": "施設の写真",

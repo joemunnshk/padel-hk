@@ -1344,27 +1344,27 @@ article > a {
     min-height: 44px;
   }
 }
-.mensRanking {
+.rankingNote {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 202px;
   gap: 28px;
   align-items: start;
 }
-.mensRanking aside {
+.rankingNote aside {
   padding: 18px;
   background: var(--pale);
   border-radius: var(--radius);
   font-size: 15px;
   line-height: 1.5;
 }
-.mensRanking aside p {
+.rankingNote aside p {
   margin: 6px 0 0;
 }
 @media (max-width: 850px) {
-  .mensRanking {
+  .rankingNote {
     display: block;
   }
-  .mensRanking aside {
+  .rankingNote aside {
     margin-top: 16px;
   }
 }

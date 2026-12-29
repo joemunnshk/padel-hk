@@ -81,17 +81,25 @@ export function reading(page, pages) {
         "按球手姓名查看2026年拍檔、站位及代言球拍。",
       );
     const mensRanking = (table) =>
-      `<div class="mensRanking">${table}<aside><strong>${t("Spain + Argentina", "西班牙 × 阿根廷")}</strong><p>${t("All three top men’s pairs in December 2026 had one Spanish and one Argentine player. Tour partners can also come from the same country.", "2026年12月排名最高的三對男子組合，全部由一名西班牙球手和一名阿根廷球手組成。巡迴賽也容許同一國家的球手配對。")}</p></aside></div>`;
+      `<div class="rankingNote">${table}<aside><strong>${t("Spain + Argentina", "西班牙 × 阿根廷")}</strong><p>${t("All three top men’s pairs in December 2026 had one Spanish and one Argentine player. Tour partners can also come from the same country.", "2026年12月排名最高的三對男子組合，全部由一名西班牙球手和一名阿根廷球手組成。巡迴賽也容許同一國家的球手配對。")}</p></aside></div>`;
+    const womensRanking = (table) => {
+      const title = t("Why the 90-point gap?", "為何相差90分？");
+      const explanation = t(
+        "Triay and Brea entered the Barcelona Finals tied on 14,740 points. Brea withdrew injured. Triay played with Alejandra Salazar and gained 90 points in the individual rankings.",
+        "巴塞隆拿總決賽前，Triay 和 Brea 同得14,740分。Brea 因傷退賽，Triay 改與 Alejandra Salazar 拍檔，個人排名積分增加90分。",
+      );
+      return `<div class="rankingNote">${table}<aside><strong>${title}</strong><p>${explanation}</p><p><a href="https://www.padelfip.com/2026/12/triay-and-salazar-reunite-as-triazar-for-the-finals-fate-has-brought-them-back-together-giving-them-a-second-chance/">FIP</a> · <a href="https://padelwire.co.uk/es/news/fip-rankings-14-december-2026">Padel Wire</a></p></aside></div>`;
+    };
+    const tables = out.match(/<table>.*?<\/table>/gs);
     if (locale === "ja") {
-      const tables = out.match(/<table>.*?<\/table>/gs);
-      return `<h1>世界ランキング1位は？</h1><p>2026年のファイナルではレブロンとアウグスブルガーが優勝。年間成績ではコエジョとタピアが同率首位です。</p><p>${hint}</p><h2>男子 · 2026年12月28日</h2>${mensRanking(tables[0])}<h2>女子 · 2026年12月28日</h2>${tables[1]}<a href="https://www.padelfip.com/fip-rankings/">最新ランキング</a><h2>ポイントは誰のもの？</h2><p>2026年のFIP個人順位は過去52週の上位22成績で決まります。シードは2人の合計点。ペアを変えても個人の得点は残ります。同じ大会で組み続ければ同点になることもあります。</p><h2>国籍の制限は？</h2><p>ツアーでは同国同士でも異なる国同士でも組めます。国別対抗戦ではそれぞれの代表として出場します。</p>${refs}`;
+      return `<h1>世界ランキング1位は？</h1><p>2026年のファイナルではレブロンとアウグスブルガーが優勝。年間成績ではコエジョとタピアが同率首位です。</p><p>${hint}</p><h2>男子 · 2026年12月28日</h2>${mensRanking(tables[0])}<h2>女子 · 2026年12月28日</h2>${womensRanking(tables[1])}<a href="https://www.padelfip.com/fip-rankings/">最新ランキング</a><h2>ポイントは誰のもの？</h2><p>2026年のFIP個人順位は過去52週の上位22成績で決まります。シードは2人の合計点。ペアを変えても個人の得点は残ります。同じ大会で組み続ければ同点になることもあります。</p><h2>国籍の制限は？</h2><p>ツアーでは同国同士でも異なる国同士でも組めます。国別対抗戦ではそれぞれの代表として出場します。</p>${refs}`;
     }
     if (!zh)
       return out
         .replace("<h2>", `<p>${hint}</p><h2>`)
-        .replace(/<table>.*?<\/table>/s, mensRanking);
-    const tables = out.match(/<table>.*?<\/table>/gs);
-    return `<h1>誰是世界第一？</h1><p>Lebrón 和 Augsburger 在2026年總決賽擊敗 Coello 和 Tapia，但後兩人仍並列年終第一。排名計算全年成績。</p><p>${hint}</p><h2>男子 · 2026年12月28日</h2>${mensRanking(tables[0])}<h2>女子 · 2026年12月28日</h2>${tables[1]}<a href="https://www.padelfip.com/fip-rankings/">最新世界排名</a><h2>積分屬於誰？</h2><p>2026年 FIP 個人排名計算過去52週最佳22項成績，舊成績到期可令排名下跌。年度競賽則由一月開始計算。種子排名把兩人的積分相加，Triay 和 Brea 合共29,570分。更換拍檔後各自保留個人積分，與 ATP 雙打相似。羽毛球則按組合排名，新組合另有規則。</p><h2>拍檔須來自同一國家嗎？</h2><p>巡迴賽可跨國配對，例如西班牙的 Coello 和阿根廷的 Tapia。國家隊賽事則各自代表所屬國家。</p>${refs}`;
+        .replace(tables[0], () => mensRanking(tables[0]))
+        .replace(tables[1], () => womensRanking(tables[1]));
+    return `<h1>誰是世界第一？</h1><p>Lebrón 和 Augsburger 在2026年總決賽擊敗 Coello 和 Tapia，但後兩人仍並列年終第一。排名計算全年成績。</p><p>${hint}</p><h2>男子 · 2026年12月28日</h2>${mensRanking(tables[0])}<h2>女子 · 2026年12月28日</h2>${womensRanking(tables[1])}<a href="https://www.padelfip.com/fip-rankings/">最新世界排名</a><h2>積分屬於誰？</h2><p>2026年 FIP 個人排名計算過去52週最佳22項成績，舊成績到期可令排名下跌。年度競賽則由一月開始計算。種子排名把兩人的積分相加，Triay 和 Brea 合共29,570分。更換拍檔後各自保留個人積分，與 ATP 雙打相似。羽毛球則按組合排名，新組合另有規則。</p><h2>拍檔須來自同一國家嗎？</h2><p>巡迴賽可跨國配對，例如西班牙的 Coello 和阿根廷的 Tapia。國家隊賽事則各自代表所屬國家。</p>${refs}`;
   }
   if (!zh)
     return page === "events"
