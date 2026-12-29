@@ -1,5 +1,24 @@
-export const zh = new URLSearchParams(location.search).get("lang") === "zh";
-export const t = (en, cn) => (zh ? cn : en);
+import { japanese } from "./ja.js";
+import { simplified } from "./simplified.js";
+export let locale, zh;
+export function setLocale(value) {
+  locale = ["en", "zh", "zh-CN", "ja"].includes(value) ? value : "en";
+  zh = locale.startsWith("zh");
+}
+let stored;
+try {
+  stored = localStorage.padelLanguage;
+} catch {}
+setLocale(new URLSearchParams(location.search).get("lang") || stored);
+export const simplify = (s) =>
+  s.replace(/[一-鿿]/gu, (c) => simplified[c] || c);
+export const convert = (s) => (locale === "zh-CN" && s ? simplify(s) : s);
+export const t = (en, cn) =>
+  zh
+    ? convert(cn)
+    : locale === "ja" && Object.hasOwn(japanese, en)
+      ? japanese[en]
+      : en;
 const terms = {
   "All areas": "全部地區",
   "Hong Kong Island": "香港島",
@@ -53,7 +72,26 @@ const terms = {
   "DBRC fees & terms": "會所收費及條款",
   "Photo · UNIPADEL": "相片 · UNIPADEL",
 };
-export const tr = (x) => (zh ? terms[x] || x : x);
+export const tr = (x) => t(x, terms[x] || x);
+export function searchTerms(c) {
+  const words = [
+    c.area,
+    c.region,
+    c.type,
+    c.address,
+    c.aliases,
+    terms[c.area],
+    terms[c.region],
+    terms[c.type],
+    copy[c.id][0],
+    japanese[c.area],
+    japanese[c.region],
+    japanese[c.type],
+    info[c.id][6],
+    info[c.id][7],
+  ].join(" ");
+  return words + " " + simplify(words);
+}
 export const amenities = ["Showers", "Lockers", "Parking", "Air conditioning"];
 const info = {
   gp: [
@@ -223,7 +261,11 @@ export function enrich(c) {
         ],
       }[c.id] || []),
     ],
-    ...(zh ? { address, rate, book, travel, extra, policy } : {}),
+    ...Object.fromEntries(
+      Object.entries({ address, rate, book, travel, extra, policy }).map(
+        ([key, value]) => [key, t(c[key], value)],
+      ),
+    ),
     coords,
     peak,
     weekend,

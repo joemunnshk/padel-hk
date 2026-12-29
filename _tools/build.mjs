@@ -47,6 +47,16 @@ function write(slug, name, desc, html, schema, photo = "harbour") {
   mkdirSync(current, { recursive: true });
   const prefix = "../".repeat(current.split("/").length - 1);
   const url = base + current;
+  const shell = readFileSync("index.html", "utf8");
+  const header = shell
+    .slice(shell.indexOf('<a href="#content"'), shell.indexOf("<main"))
+    .trim()
+    .replaceAll("assets/", prefix + "assets/");
+  const footer = shell
+    .slice(shell.indexOf("<dialog"), shell.indexOf("</body>"))
+    .trim();
+  const route =
+    photo !== "harbour" ? "club/" + photo : slug.slice(0, -1) || "courts";
   writeFileSync(
     current + "index.html",
     `<!doctype html>
@@ -56,11 +66,18 @@ function write(slug, name, desc, html, schema, photo = "harbour") {
 <link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="en-HK" href="${base + path(slug, false)}">
 <link rel="alternate" hreflang="zh-Hant-HK" href="${base + path(slug, true)}">
-<meta property="og:image" content="${base}assets/${photo}.webp"><meta property="og:title" content="${esc(name)} | Padel HK">
+<meta property="og:description" content="${esc(desc.replace(/\s+/g, " ").trim())}"><meta property="og:image" content="${base}assets/${photo}.webp"><meta property="og:title" content="${esc(name)} | Padel HK">
 <link rel="stylesheet" href="${prefix}style.css"><link rel="stylesheet" href="${prefix}planning.css">
 <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", name, url, ...schema })}</script></head>
-<body><header><div class="bar wrap"><a class="brand" href="${home}"><img src="${prefix}assets/mark.svg" width="40" height="40" alt="">Padel HK</a><a href="${base + path(slug, !zh)}">${t("繁中", "English")}</a></div></header>
-<main class="reading wrap"><h1>${esc(name)}</h1>${html}<hr><a href="${home}">${t("Compare prices and plan a game", "比較場租及計劃訂場")}</a> · <a href="${base + dir}">${title}</a></main></body></html>`,
+<body>${header}
+<main id="content" tabindex="-1"><div class="reading wrap"><h1>${esc(name)}</h1>${html}<hr><a href="${home}">${t("Compare prices and plan a game", "比較場租及計劃訂場")}</a> · <a href="${base + dir}">${title}</a></div></main>${footer}
+<script>
+const root=new URL("${prefix}",location.href);
+root.search=location.search;
+if(${zh}&&!root.searchParams.has("lang"))root.searchParams.set("lang","zh");
+root.hash=location.hash||"${route}";
+history.replaceState(null,"",root);
+import(new URL("app.js",root));</script></body></html>`,
   );
 }
 write(

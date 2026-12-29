@@ -1,5 +1,5 @@
 import { stations, paths, fares } from "./rail-data.js";
-import { t, zh } from "./data.js";
+import { t, zh, convert, locale, simplify } from "./data.js";
 import { clock, crossings, taxi } from "./planner.js";
 import { areas, districts } from "./areas.js";
 export const origins = {
@@ -13,25 +13,47 @@ const districtFor = Object.fromEntries(
     d[2].split(" ").map((k) => [k, id]),
   ),
 );
-export const name = (k) => origins[k][Number(zh)];
-export const landmark = (k) => areas[k]?.[3 + Number(zh)];
+export const name = (k) => convert(origins[k][Number(zh)]);
+export const landmark = (k) => convert(areas[k]?.[3 + Number(zh)]);
 export const mapOrigin = (k) =>
   origins[k][0] +
   (areas[k] ? ", " + areas[k][3] : " MTR Station") +
   ", Hong Kong";
 
 const names = {
-  AEL: t("Airport Express", "機場快綫"),
-  EAL: t("East Rail", "東鐵綫"),
-  TCL: t("Tung Chung", "東涌綫"),
-  TKL: t("Tseung Kwan O", "將軍澳綫"),
-  TML: t("Tuen Ma", "屯馬綫"),
-  ISL: t("Island", "港島綫"),
-  KTL: t("Kwun Tong", "觀塘綫"),
-  TWL: t("Tsuen Wan", "荃灣綫"),
-  SIL: t("South Island", "南港島綫"),
-  DRL: t("Disneyland Resort", "迪士尼綫"),
-  walk: t("Walk", "步行"),
+  get AEL() {
+    return t("Airport Express", "機場快綫");
+  },
+  get EAL() {
+    return t("East Rail", "東鐵綫");
+  },
+  get TCL() {
+    return t("Tung Chung", "東涌綫");
+  },
+  get TKL() {
+    return t("Tseung Kwan O", "將軍澳綫");
+  },
+  get TML() {
+    return t("Tuen Ma", "屯馬綫");
+  },
+  get ISL() {
+    return t("Island", "港島綫");
+  },
+  get KTL() {
+    return t("Kwun Tong", "觀塘綫");
+  },
+  get TWL() {
+    return t("Tsuen Wan", "荃灣綫");
+  },
+  get SIL() {
+    return t("South Island", "南港島綫");
+  },
+  get DRL() {
+    return t("Disneyland Resort", "迪士尼綫");
+  },
+  get walk() {
+    return t("Walk", "步行");
+  },
 };
 // Approximate minutes between successive stations in rail-data.js order.
 const times = {
@@ -135,7 +157,9 @@ function fromStation(origin, plan) {
       ...legs.map(
         (l) =>
           names[l.line] +
-          (!zh && !["walk", "AEL"].includes(l.line) ? " Line" : "") +
+          (locale === "en" && !["walk", "AEL"].includes(l.line)
+            ? " Line"
+            : "") +
           " → " +
           name(l.to),
       ),
@@ -386,7 +410,10 @@ export function matches(text, district = "") {
         ...origins[k],
         ...(a ? [a[3], a[4], a[11] || ""] : []),
         ...districts[d].slice(0, 2),
-      ].some((v) => normalize(v).includes(term));
+      ].some(
+        (v) =>
+          normalize(v).includes(term) || normalize(simplify(v)).includes(term),
+      );
     })
     .sort(
       (a, b) =>
@@ -399,7 +426,7 @@ export function picker(root, choose) {
     list = root.querySelector(".stops"),
     select = root.querySelector("select");
   for (const [k, d] of Object.entries(districts))
-    select.add(new Option(d[Number(zh)], k));
+    select.add(new Option(convert(d[Number(zh)]), k));
   input.oninput = select.onchange = () => {
     const codes = matches(input.value, select.value);
     list.innerHTML =

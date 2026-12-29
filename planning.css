@@ -894,3 +894,500 @@ dialog.sheet {
   display: inline-block;
   padding-block: 6px;
 }
+
+.languages {
+  border: 1px solid var(--control);
+  background: white;
+  color: var(--ink);
+  font:
+    600 14px DM,
+    sans-serif;
+  border-radius: 22px;
+  min-height: 40px;
+  padding: 0 8px;
+  max-width: 108px;
+  cursor: pointer;
+  appearance: auto;
+}
+#floating {
+  position: fixed;
+  right: 14px;
+  bottom: 18px;
+  z-index: 4;
+  filter: drop-shadow(0 2px 8px #08282022);
+}
+dialog .languages {
+  position: absolute;
+  z-index: 3;
+  top: 14px;
+  left: 14px;
+}
+dialog.sheet .languages,
+dialog.compare .languages {
+  position: static;
+  margin: 14px 16px 0;
+}
+dialog.sheet .body,
+dialog.compare .body {
+  padding-top: 8px;
+}
+nav details {
+  position: relative;
+}
+nav summary,
+#navPlan {
+  font: inherit;
+  cursor: pointer;
+  min-height: 42px;
+  align-content: center;
+}
+nav details > div {
+  position: absolute;
+  top: 100%;
+  background: white;
+  padding: 8px 18px;
+  min-width: 165px;
+  border-radius: 14px;
+  box-shadow: 0 6px 20px #14342526;
+  z-index: 6;
+  display: grid;
+}
+.dock [data-current] {
+  box-shadow: inset 0 -3px var(--green);
+}
+:lang(ja) :is(h1, h2, h3),
+:lang(zh) :is(h1, h2, h3) {
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+.access {
+  display: block;
+  font-size: 15px;
+  line-height: 1.35;
+  color: #82460b;
+  margin: 4px 0;
+  font-weight: 750;
+}
+.access.public {
+  color: var(--green);
+}
+.access:before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  margin-right: 6px;
+  border-radius: 50%;
+}
+#grid .copy .cost {
+  padding: 7px 0;
+  margin: 5px 0;
+  border-block: 1px solid var(--line);
+}
+#grid .copy small {
+  display: block;
+  line-height: 1.4;
+}
+#grid .copy small svg {
+  vertical-align: middle;
+  margin-right: 4px;
+}
+#grid .cost b {
+  font-size: 20px;
+}
+#grid .photo {
+  max-height: 156px;
+}
+#grid .copy {
+  padding-block: 10px;
+}
+#grid .copy h3 {
+  margin-block: 4px;
+}
+#grid .photo span {
+  font-weight: 600;
+}
+.listing .tools {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 10px;
+  padding: 0;
+}
+.listing .tools .select:not(:has([name="access"], [name="sort"])) {
+  display: none;
+}
+#filter,
+#quickAccess,
+#expandCompare,
+.quick button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--control);
+  border-radius: 24px;
+  padding: 6px 12px;
+  font-weight: 650;
+  min-height: 36px;
+}
+.listing .switch {
+  gap: 7px;
+  margin-bottom: 8px;
+}
+.switch #near {
+  order: -5;
+  background: var(--pale);
+}
+.switch #near[aria-pressed="true"] {
+  background: var(--ink);
+}
+.switch #trip {
+  order: -4;
+  margin: 0;
+}
+.switch #editPlayers {
+  order: -3;
+}
+.switch .tabs {
+  order: -2;
+}
+.switch .results {
+  margin-left: auto;
+}
+.switch #quickAccess,
+.switch #rain {
+  font-size: 14px;
+}
+#picks:not(:empty),
+.gameInvite {
+  padding: 12px;
+  background: var(--pale);
+  border-radius: 14px;
+  margin: 10px 0 14px;
+}
+#picks > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+#picks a {
+  flex: 1 1 220px;
+  background: white;
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--ink);
+  padding: 10px;
+  font-size: 14px;
+}
+#picks a:hover {
+  outline: 2px solid var(--green);
+}
+.gameInvite button {
+  color: var(--green);
+  font-weight: bold;
+  text-decoration: underline;
+}
+#plan > .wide {
+  grid-column: 1/-1;
+}
+#plan summary,
+dialog .body details > summary {
+  font-weight: 650;
+  cursor: pointer;
+  padding: 10px 0;
+}
+#plan > .wide details {
+  margin-block: 0;
+}
+#plan[data-manual="false"] #auto {
+  display: none;
+}
+#plan .quick {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#plan .quick button {
+  font-size: 13px;
+}
+#plan > .roster {
+  padding: 10px 12px;
+}
+#plan #rotation {
+  line-height: 1.5;
+}
+#plan #personal {
+  margin-block: 0;
+}
+#plan .primary {
+  bottom: 0;
+}
+.compare .scroll table:not(.expanded) tr.extra {
+  display: none;
+}
+@media (max-width: 950px) {
+  nav details > div {
+    position: static;
+    box-shadow: none;
+    padding: 0 12px;
+  }
+  #nav.show {
+    max-height: 80dvh;
+    overflow: auto;
+  }
+  #navPlan {
+    text-align: left;
+  }
+  #floating {
+    bottom: calc(64px + env(safe-area-inset-bottom));
+    right: 8px;
+  }
+  body:has(#choices:not([hidden])) #floating {
+    bottom: 130px;
+  }
+  .listing .tools .select {
+    flex: 1;
+    min-width: 0;
+  }
+  .listing .tools select {
+    font-size: 14px;
+  }
+  #language {
+    width: 88px;
+    padding: 0 4px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 680px) {
+  .listing .switch {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .listing .switch :is(#near, #trip, #editPlayers) {
+    grid-column: span 2;
+    min-width: 0;
+    padding-inline: 4px;
+    overflow-wrap: anywhere;
+  }
+  .listing .switch #quickAccess {
+    grid-column: span 4;
+  }
+  .listing .switch #rain {
+    grid-column: span 2;
+  }
+  .listing .switch .results {
+    grid-column: 1/-1;
+    margin: 0;
+    justify-content: space-between;
+  }
+  .listing .tabs button {
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  .listing .switch .tabs {
+    grid-column: 1/-1;
+  }
+  #grid .copy {
+    padding-block: 0;
+  }
+  #grid .copy .access {
+    font-size: 14px;
+  }
+  #grid .copy .cost {
+    font-size: 13px;
+  }
+  .compare:not(.sheet) .scroll {
+    max-height: 60dvh;
+    overflow: auto;
+    margin-top: 12px;
+  }
+  .compare .scroll table {
+    display: table;
+    width: max-content;
+  }
+  .compare .scroll thead {
+    display: table-header-group;
+  }
+  .compare .scroll tbody {
+    display: table-row-group;
+  }
+  .compare .scroll tr {
+    display: table-row;
+  }
+  .compare .scroll :is(th, td) {
+    display: table-cell;
+    max-width: 145px;
+    min-width: 128px;
+    font-size: 14px;
+    vertical-align: top;
+    padding: 10px 8px;
+  }
+  .compare .scroll td:before {
+    display: none;
+  }
+  .compare .scroll tr th:first-child {
+    position: sticky;
+    left: 0;
+    min-width: 88px;
+    max-width: 88px;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    padding: 6px;
+  }
+  .compare .scroll thead th {
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 2;
+  }
+  .compare .scroll thead th:first-child {
+    z-index: 3;
+  }
+  #share,
+  #expandCompare {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  .dock {
+    gap: 3px;
+  }
+  .dock > * {
+    font-size: 12px;
+  }
+}
+@media (max-width: 370px) {
+  .bar .brand {
+    font-size: 18px;
+  }
+  .bar .brand img {
+    width: 28px;
+    height: 28px;
+  }
+  .bar {
+    gap: 4px;
+  }
+  #language {
+    width: 72px;
+    font-size: 12px;
+  }
+  .listing .switch #quickAccess {
+    font-size: 12px;
+  }
+  .listing .tools select {
+    padding-left: 6px;
+    font-size: 12px;
+  }
+}
+
+dialog .photo .languages {
+  left: 66px;
+  top: 11px;
+}
+nav details,
+#plan details,
+dialog .body details {
+  margin: 0;
+  padding: 0;
+}
+nav details {
+  border: 0;
+}
+#nav summary,
+#navPlan {
+  font-weight: 650;
+}
+#nav summary {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  list-style: none;
+}
+#nav summary::-webkit-details-marker {
+  display: none;
+}
+#nav summary:after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+  margin-top: -3px;
+}
+select.languages:has(option:checked) {
+  border: 1px solid var(--control);
+  background: white;
+  border-radius: 24px;
+}
+@media (min-width: 951px) {
+  .listing .tools {
+    margin: 0 0 10px;
+  }
+  #grid:not(.listMode) .photo img {
+    height: clamp(100px, 14vh, 145px);
+  }
+  #grid .copy .hours {
+    font-weight: 550;
+  }
+  #grid .copy small:last-child {
+    margin-top: 2px;
+  }
+}
+.listing .tools :is(#quickAccess, #rain) {
+  font-size: 14px;
+}
+.tools button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+@media (min-width: 951px) {
+  .listing .switch {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .switch :is(#trip, #editPlayers, #near) {
+    padding-inline: 15px;
+  }
+  .listing .switch .results {
+    margin-left: auto;
+  }
+}
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+.jump a {
+  padding: 8px 12px;
+  border-radius: 22px;
+  background: var(--pale);
+  font-size: 14px;
+  text-decoration: none;
+}
+.swipe {
+  display: none;
+}
+@media (max-width: 680px) {
+  .swipe {
+    display: block;
+    margin-top: 10px;
+  }
+}
+
+.gameInvite label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  font-size: 14px;
+}
+.gameInvite input {
+  appearance: auto;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--green);
+}

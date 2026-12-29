@@ -79,13 +79,21 @@ export function saveGame(data) {
   }
 }
 export const goals = {
-  total: t("Shortest combined travel", "總車程最短"),
-  fair: t("Minimise the longest trip", "最遠一程最短"),
-  cost: t("Lowest group cost", "全組費用最低"),
-  balance: t("Balance time & cost", "平衡時間和費用"),
+  get total() {
+    return t("Shortest combined travel", "總車程最短");
+  },
+  get fair() {
+    return t("Minimise the longest trip", "最遠一程最短");
+  },
+  get cost() {
+    return t("Lowest group cost", "全組費用最低");
+  },
+  get balance() {
+    return t("Balance time & cost", "平衡時間和費用");
+  },
 };
 export function groupFields(p, people, origin, goal) {
-  return `<section class="roster"><b>${t("Who’s playing?", "參加者")}</b><output id="rotation"></output>
+  return `<section class="roster"><b>${t("Who’s playing?", "參加者")}</b><output id="rotation"></output><button id="auto" type="button">${t("Auto-select courts", "自動選擇球場數")}</button>
  <details id="friends" ${people.some((x) => x.from || x.label) ? "open" : ""}><summary>${t("Add names & starting points", "姓名及出發地點")}</summary>
  <small>${t("Leave a place blank to use ", "留空即使用 ")}${origin ? name(origin) : t("no travel estimate", "不計交通")}. ${t("Names stay on this device.", "姓名只儲存在此裝置。")}</small>
  <datalist id="places">${Object.keys(origins)
@@ -120,11 +128,14 @@ export function bindGroup(form, people) {
     const place = row.children[1];
     place.oninput = () => {
       const s = place.value.trim().toLowerCase();
-      const code = Object.keys(origins).find(
-        (k) =>
-          k.toLowerCase() === s ||
-          origins[k].some((x) => x.toLowerCase() === s),
-      );
+      const code =
+        s &&
+        Object.keys(origins).find(
+          (k) =>
+            name(k).toLowerCase() === s ||
+            k.toLowerCase() === s ||
+            origins[k].some((x) => x.toLowerCase() === s),
+        );
       place.dataset.code = code || "";
       place.setCustomValidity(
         s && !code
@@ -139,7 +150,13 @@ export function bindGroup(form, people) {
     };
     rows.append(row);
   }
+  let manual = +f.courts.value !== suggested();
+  function suggested() {
+    return Math.max(1, Math.min(7, Math.floor(+f.players.value / 4)));
+  }
   function resize() {
+    if (!manual) f.courts.value = suggested();
+    form.dataset.manual = String(manual);
     const n = +f.players.value;
     while (rows.children.length > n) rows.lastChild.remove();
     while (rows.children.length < n) add();
@@ -162,27 +179,30 @@ export function bindGroup(form, people) {
     get("rotation").textContent =
       n < 4
         ? t("Fewer than four players · practice only", "少於四人，適合練習")
-        : t(
-            n +
-              " players · " +
-              Math.min(n, capacity) +
-              " on court · " +
-              rest +
-              " resting",
-            n +
-              " 人 · " +
-              Math.min(n, capacity) +
-              " 人上場 · " +
-              rest +
-              " 人輪休",
-          ) +
+        : n +
+          t(" players · ", " 人 · ") +
+          capacity +
+          t(" playing · ", " 人上場 · ") +
+          rest +
+          t(" resting", " 人輪休") +
+          " · ≈ " +
+          Math.round((+f.duration.value * capacity) / n) +
+          t(" min each", " 分鐘／人") +
           (4 * Number(f.courts.value) > n
             ? t(" · short of full doubles", " · 人數不足雙打")
             : "");
   }
   people.slice(0, +f.players.value).forEach(add);
   resize();
-  f.players.onchange = f.courts.onchange = resize;
+  f.players.onchange = f.duration.onchange = resize;
+  f.courts.onchange = () => {
+    manual = true;
+    resize();
+  };
+  get("auto").onclick = () => {
+    manual = false;
+    resize();
+  };
   get("plus").onclick = () => {
     f.players.value = +f.players.value + 1;
     resize();
@@ -240,10 +260,10 @@ export function calculate(clubs, p, people, origin) {
   }
   return results;
 }
-const money = (n) => "HK$" + Number(n.toFixed(2));
+const money = (n) => "HK$" + (Number.isInteger(n) ? n : n.toFixed(2));
 export function breakdown(c, p, r, full = false) {
   if (!r || !isFinite(r.cost)) return estimate(c, p);
-  const cost = `<b>${r.from ? t("From ", "低至 ") : "≈ "}${money(r.cost / p.players)} ${t("each", "每人")}</b> · ${money(r.cost)} ${t("group", "全組")}<small>${t("Session ", "場費及附加費 ")}${money(r.session)} + ${t("return fares ", "來回車費 ")}${money(r.fares)}${r.gearExtra ? t(" · gear extra", " · 器材另計") : ""}${r.missing ? t(" · missing fares for ", " · 欠車費人數 ") + r.missing : ""}</small>${r.total ? `<small>${t("Travel ", "交通 ")}${r.total} min · ${t("longest ", "最遠 ")}${r.max} min</small>` : ""}`;
+  const cost = `<b>${r.from ? t("From ", "低至 ") : "≈ "}${money(r.cost / p.players)} ${t("each", "每人")}</b> · ${money(r.cost)} ${t("group", "全組")}<small>${t("Session ", "場費及附加費 ")}${money(r.session)}${r.missing === p.players ? t(" · Travel excluded", " · 未計交通") : " + " + t("return fares ", "來回車費 ") + money(r.fares)}${r.gearExtra ? t(" · gear extra", " · 器材另計") : ""}${r.missing && r.missing < p.players ? t(" · missing fares for ", " · 欠車費人數 ") + r.missing : ""}</small>${r.total ? `<small>${t("Average ", "平均 ")}${Math.round(r.total / r.trips.filter((x) => x.r).length)} min · ${t("longest ", "最遠 ")}${r.max} min</small>` : ""}`;
   if (!full) return cost;
   return (
     cost +

@@ -63,7 +63,7 @@ export function guides(clubs) {
  <h2>${t("Where’s cheapest?", "哪裏場租最低？")}</h2><p>${t("Starting rates in HKD for one court per hour. Ma Wan’s opening offer and GO PARK’s estimated rates need a check at booking. A 90-minute slot in Sai Kung starts at HK$480.", "每場每小時港幣起價。馬灣開幕優惠及西沙參考價請在預約時確認。西貢每節90分鐘 HK$480 起。")}</p><table><thead><tr><th>${t("Venue", "場地")}</th><th>${t("From", "起價")}</th><th>${t("Booking", "預約")}</th></tr></thead><tbody>${costs}</tbody></table>
  <h2>${t("A weekend visit without a membership", "旅客免會籍之選")}</h2><p>${link("mw")} · ${t("Four players on a weekend pay HK$50 each for one hour under the offer. With four rental rackets and a pack of balls, budget HK$113.75 each before travel.", "週末優惠一小時四人每位 HK$50，加租四支球拍及一筒球後每位 HK$113.75，另計車費。")}</p><p>${link("gp")} · ${t("Choose a full-size court and register a booking account. Ask about rental before taking the bus.", "選擇標準場，先註冊帳戶，乘車前確認租拍。")}</p>
  <h2>${t("Rainy days and short MTR walks", "雨天及港鐵沿線")}</h2><p>${link("pm")} · ${t("Indoors at Kai Tak. A member needs eligible credits.", "啟德室內場，須合資格會員積分。")} ${link("tp")} · ${t("Near Tai Koo A1. Check that your booking is for one of the three roofed courts.", "近太古 A1，請確認已訂三個有蓋場之一。")}</p>
- <h2>${t("Who needs a pass?", "會費比較")}</h2>${clubs.map((c) => `<p>${link(c.id)} · ${membership(c)}</p>`).join("")}<p><a href="#tools">${t("Calculate a monthly budget", "計算每月預算")}</a></p>`,
+ <h2>${t("Who needs a pass?", "會費比較")}</h2>${clubs.map((c) => `<p>${link(c.id)} · ${membership(c)}</p>`).join("")}<p><a href="#tools/budget">${t("Calculate a monthly budget", "計算每月預算")}</a></p>`,
     coaching: `<h1>${t("Padel coaching in Hong Kong", "香港板式網球教練及課程")}</h1><p>${t("For a first lesson ask about group size, equipment, court hire and the language used on court. Confirm the price per student.", "首次上課前，確認人數、器材、場租、教學語言及每位收費。")}</p>
 <h2>The One Padel Academy</h2>
 <p><strong>Rayco Ramsés</strong> · ${t("Hong Kong head coach. Certified by the Spanish Padel Federation.", "香港總教練，持西班牙板式網球總會認證。")}</p>
@@ -172,6 +172,7 @@ export function interactive(people, plan) {
       paint();
     };
   }
+  el("score").translateGame = paint;
   paint();
   el("names").value = Array.from(
     { length: Math.max(4, plan.players) },
@@ -209,8 +210,23 @@ export function interactive(people, plan) {
     let round = 0;
     function next() {
       const { teams, rest } = draw(roster, n, ranked && round > 0, history);
+      round++;
+      box.translateGame = () => {
+        const wait = box.querySelector(".rest");
+        if (wait)
+          wait.textContent =
+            t("Rest · ", "輪休 · ") + rest.map((x) => x.name).join(", ");
+        box.querySelector("h3").textContent = t("Round ", "第 ") + round;
+        box
+          .querySelectorAll("p")
+          .forEach((p, i) => (p.textContent = t("Court ", "球場 ") + (i + 1)));
+        box.querySelector("button").textContent = t(
+          "Record & continue",
+          "記錄並繼續",
+        );
+      };
       box.innerHTML =
-        `<h3>${t("Round ", "第 ")}${++round}</h3>` +
+        `<h3>${t("Round ", "第 ")}${round}</h3>` +
         teams
           .map(
             (team, i) =>
@@ -224,7 +240,10 @@ export function interactive(people, plan) {
           )
           .join("") +
         (rest.length
-          ? t("Rest · ", "輪休 · ") + rest.map((x) => x.name).join(", ")
+          ? '<span class="rest">' +
+            t("Rest · ", "輪休 · ") +
+            rest.map((x) => x.name).join(", ") +
+            "</span>"
           : "") +
         `<button>${t("Record & continue", "記錄並繼續")}</button><ol>${roster
           .slice()

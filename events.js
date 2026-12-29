@@ -1,4 +1,4 @@
-import { t, zh } from "./data.js";
+import { t, zh, locale } from "./data.js";
 const events = [
   {
     slug: "fip-silver-dubai-2027",
@@ -71,11 +71,12 @@ const events = [
     closes: null,
   },
 ];
-const format = new Intl.DateTimeFormat(zh ? "zh-HK" : "en-GB", {
-  day: "numeric",
-  month: "short",
-  timeZone: "Asia/Hong_Kong",
-});
+const format = () =>
+  new Intl.DateTimeFormat(locale === "ja" ? "ja" : zh ? "zh-HK" : "en-GB", {
+    day: "numeric",
+    month: "short",
+    timeZone: "Asia/Hong_Kong",
+  });
 const country = (e) =>
   e.slug.includes("hong-kong")
     ? t("Hong Kong", "香港")
@@ -125,17 +126,23 @@ function row(event, now) {
     : deadline
       ? t("Open now", "接受報名")
       : t("Pending", "尚未開放");
-  const dates = format.formatRange(new Date(event.start), new Date(event.end));
+  const dates = format().formatRange(
+    new Date(event.start),
+    new Date(event.end),
+  );
   const cutoff =
     deadline && !isClosed
-      ? new Intl.DateTimeFormat(zh ? "zh-HK" : "en-GB", {
-          day: "numeric",
-          month: "short",
-          hour: "2-digit",
-          minute: "2-digit",
-          hourCycle: "h23",
-          timeZone: "Asia/Hong_Kong",
-        }).format(deadline)
+      ? new Intl.DateTimeFormat(
+          locale === "ja" ? "ja" : zh ? "zh-HK" : "en-GB",
+          {
+            day: "numeric",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23",
+            timeZone: "Asia/Hong_Kong",
+          },
+        ).format(deadline)
       : "";
   return `<tr data-country="${country(event)}" data-status="${status}"><td>${dates}<small><a download="${event.slug}.ics" href="${reminder(event, now)}">${t("+ Calendar", "加入日曆")}</a></small></td><td><a class="event" href="https://www.padelfip.com/events/${event.slug}/">${event.name} <span aria-hidden="true">↗</span></a></td><td class="${cutoff ? "open" : ""}">${status}${cutoff ? `<small>${t("Closes ", "截止 ")}${cutoff} HKT</small>` : ""}</td></tr>`;
 }

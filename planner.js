@@ -101,7 +101,9 @@ export function quote(c, p) {
       count + t(" courts · hire ", " 個球場 · 場租 ") + "HK$" + court,
     off && t("Off-peak ", "非繁忙 ") + off + " min × HK$" + base + "/h",
     peak &&
-      (day(p.date) ? t("Weekend/PH ", "週末／假期 ") : t("Peak ", "繁忙 ")) +
+      (day(p.date)
+        ? t("Weekend/holiday ", "週末／假期 ")
+        : t("Peak ", "繁忙 ")) +
         peak +
         " min × HK$" +
         high +
@@ -145,7 +147,7 @@ export function sail(c, p) {
   const { out, back, ride, walk, last, next, mw } = crossings(c, p);
   return `<h3>${t("Central Pier ", "中環碼頭 ")}${mw ? 2 : 3} · ${p.date}</h3>
  <p>${mw ? t("Park Island · HK$36 unregistered adult · about 22 min on board. Allow 25 min to walk.", "珀麗灣非登記成人票價 HK$36，航程約22分鐘，預留25分鐘步行。") : t("Discovery Bay · HK$55.80 cash fare · about 25 min on board. Allow 10 min to walk.", "愉景灣現金票價 HK$55.80，航程約25分鐘，預留10分鐘步行。")}</p>
- <p>${t("For ", "開場 ")}${p.time} (${p.duration} min) · ${t("Leave Central", "中環出發")} <b>${clock(last)}</b> · ${t("Return", "回程")} <b>${clock(next)}</b></p>
+ <p>${t("For ", "開場 ")}${p.time} (${p.duration} min) · ${t("Leave Central", "中環出發")} <b>${clock(last)}</b> · ${t("Return", "回程")} <b>${clock(next)}</b> · ${t("Last return today", "今日尾班回程")} ${clock(back.at(-1))}</p>
  <details><summary>${t("All sailings and assumptions", "全部班次及預算時間")}</summary><p>${t("Allow 15 min before play and 10 min afterwards. Same-day departures only. Check service notices before leaving.", "開場前預留15分鐘，完場後10分鐘。只列當天班次，出發前請查閱通告。")}</p>
  ${[out, back].map((row, i) => `<b>${i ? t("To Central", "往中環") : t("From Central", "中環開出")}</b><p>${row.map(clock).join(" · ")}</p>`).join("")}</details>
  ${mw ? `<p><a href="https://www.pitcl.com.hk/en/" target="_blank" rel="noopener">NR338S</a> ${t("temporarily replaces weekday ferries at 17:30 and 20:00 from Central and 17:00 and 19:30 from Ma Wan, except holidays. Those sailings are omitted.", "暫代平日中環17:30、20:00及馬灣17:00、19:30的渡輪，假日除外，以上已扣除。")}</p>` : ""}

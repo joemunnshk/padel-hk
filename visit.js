@@ -10,12 +10,15 @@ export function planFields(p, group = "") {
   const choice = (key, label, values) =>
     `<label>${label}<select name="${key}">${values.map((v) => `<option ${p[key] === v ? "selected" : ""}>${v}</option>`).join("")}</select></label>`;
   return `<form id="plan" class="fields">
+ <b class="wide">${t("Game details", "場次資料")}</b>
+ <div class="wide quick"><button type="button" id="now">${t("Next slot today", "今日下一時段")}</button><button type="button" id="weekend">${t("Next Saturday", "下個星期六")}</button></div>
  <label>${t("Date in Hong Kong", "香港日期")}<input name="date" type="date" value="${p.date}" min="${today()}" max="2027-12-31" required></label>
  <label>${t("Start (HKT)", "開始時間")}<input type="time" name="time" step="1800" value="${p.time}" min="07:00" max="23:00" required></label>
  ${choice("duration", t("Minutes", "分鐘"), [60, 90, 120])}${choice("players", t("Players", "人數"), range(32, 1))}
- ${choice("courts", t("Courts", "球場數"), range(7, 1))}${choice("rackets", t("Rackets to rent", "租用球拍"), range(32))}${choice("balls", t("Ball packs", "球筒"), range(12))}
+ ${choice("courts", t("Courts", "球場數"), range(7, 1))}${group}
+ <details class="wide"><summary>${t("Equipment & guest fees", "器材及訪客費")}</summary><div class="fields">${choice("rackets", t("Rackets to rent", "租用球拍"), range(32))}${choice("balls", t("Ball packs", "球筒"), range(12))}
  ${choice("guests", t("DBRC guests", "愉景灣訪客"), range(31))}
- ${group}<p>${t("Estimates split the session evenly. Annual fees excluded. Mixed rates assume half-hour billing. Confirm slots and promotions with the club.", "按人數平分估價，不含年費。跨時段按半小時計算，請確認場次及優惠。")} ${link("https://www.1823.gov.hk/common/ical/en.json", t("HK holidays through 2027", "香港公眾假期至2027年"))}</p>
+ </div></details><details class="wide"><summary>${t("How estimates work", "估算方法")}</summary><p>${t("Estimates split the session evenly. Annual fees excluded. Mixed rates assume half-hour billing. Confirm slots and promotions with the club.", "按人數平分估價，不含年費。跨時段按半小時計算，請確認場次及優惠。")} ${link("https://www.1823.gov.hk/common/ical/en.json", t("HK holidays through 2027", "香港公眾假期至2027年"))}</p></details>
  <button class="primary">${t("Find courts & save plan", "比較並儲存計劃")}</button></form>`;
 }
 const coaches = {
@@ -44,8 +47,8 @@ export function visit(c, p, url, local = false) {
  <h3>${t("Membership cost", "會費")}</h3><p>${membership(c)}</p>
  <details><summary>${t("When does a pass pay off?", "何時回本？")}</summary>
  <p>${t("Compare two options you can book. Enter the extra annual fee and your actual saving per visit. Priority alone gives no cash saving.", "比較兩個可用方案。輸入額外年費及每次實際節省的費用，優先訂場本身沒有折扣。")}</p>
- <div class="fields" id="dues">${field("annual", t("Extra HK$/year", "額外年費"), c.id === "sk" ? 300 : "")}${field("saving", t("Saved HK$/visit", "每次節省"))}<output></output></div></details>
- <h3>${t("Coaching", "教練")}</h3>${coach(c)}
+ <div class="fields" id="dues">${field("annual", t("Extra HK$/year", "額外年費"), c.id === "sk" ? 500 : c.id === "tp" ? 800 : "")}${field("saving", t("Saved HK$/visit incl. travel", "每次節省連車費"), "", 0, 0.01)}<output></output></div></details>
+ <details><summary>${t("Coaching", "教練")}</summary>${coach(c)}</details>
 `;
 }
 export function bindVisit(c) {
