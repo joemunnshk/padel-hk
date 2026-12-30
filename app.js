@@ -190,14 +190,19 @@ const languageOptions = () =>
     )
     .join("");
 const switcher = () =>
-  `<select class="languages" aria-label="Language">${languageOptions()}</select>`;
+  `<select class="languages" aria-label="${locale === "es" ? "Idioma" : "Language"}">${languageOptions()}</select>`;
 function navigation() {
   for (const button of languages)
     button.setAttribute("aria-pressed", button.value === locale);
+  $("#language").setAttribute(
+    "aria-label",
+    locale === "es" ? "Idioma" : "Language",
+  );
   document.documentElement.lang = locale === "zh" ? "zh-Hant-HK" : locale;
-  document
-    .querySelectorAll(".languages")
-    .forEach((el) => (el.innerHTML = languageOptions()));
+  document.querySelectorAll(".languages").forEach((el) => {
+    el.setAttribute("aria-label", $("#language").getAttribute("aria-label"));
+    el.innerHTML = languageOptions();
+  });
   $("#nav").innerHTML =
     `<a href="#courts">${t("Courts", "球場")}</a><button id="navPlan">${t("Plan a game", "計劃訂場")}</button>
  <details><summary>${t("Learn", "學習")}</summary><div><a href="#guide">${t("First game", "新手指南")}</a><a href="#local">${t("Guides", "指南")}</a><a href="#ratings">${t("Ratings", "級別")}</a><a href="#coaching">${t("Coaching", "教練")}</a></div></details>
@@ -1062,7 +1067,9 @@ function render() {
     ? list.length + " 個場地"
     : locale === "ja"
       ? list.length + " 施設"
-      : list.length + " venue" + (list.length === 1 ? "" : "s");
+      : locale === "es"
+        ? list.length + (list.length === 1 ? " club" : " clubes")
+        : list.length + " venue" + (list.length === 1 ? "" : "s");
   $("#all").disabled = list.length < 2;
   if (state.rain || !rangeMode || active) {
     const b = document.createElement("button");

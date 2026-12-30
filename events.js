@@ -72,7 +72,7 @@ const events = [
   },
 ];
 const format = () =>
-  new Intl.DateTimeFormat(locale === "ja" ? "ja" : zh ? "zh-HK" : "en-GB", {
+  new Intl.DateTimeFormat(zh ? "zh-HK" : locale === "en" ? "en-GB" : locale, {
     day: "numeric",
     month: "short",
     timeZone: "Asia/Hong_Kong",
@@ -133,7 +133,7 @@ function row(event, now) {
   const cutoff =
     deadline && !isClosed
       ? new Intl.DateTimeFormat(
-          locale === "ja" ? "ja" : zh ? "zh-HK" : "en-GB",
+          zh ? "zh-HK" : locale === "en" ? "en-GB" : locale,
           {
             day: "numeric",
             month: "short",

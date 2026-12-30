@@ -1,8 +1,9 @@
+import { spanish } from "./es.js";
 import { japanese } from "./ja.js";
 import { simplified } from "./simplified.js";
 export let locale, zh;
 export function setLocale(value) {
-  locale = ["en", "zh", "zh-CN", "ja"].includes(value) ? value : "en";
+  locale = ["en", "zh", "zh-CN", "ja", "es"].includes(value) ? value : "en";
   zh = locale.startsWith("zh");
 }
 let stored;
@@ -18,7 +19,9 @@ export const t = (en, cn) =>
     ? convert(cn)
     : locale === "ja" && Object.hasOwn(japanese, en)
       ? japanese[en]
-      : en;
+      : locale === "es" && Object.hasOwn(spanish, en)
+        ? spanish[en]
+        : en;
 const terms = {
   "All areas": "全部地區",
   "Hong Kong Island": "香港島",
@@ -84,6 +87,9 @@ export function searchTerms(c) {
     terms[c.region],
     terms[c.type],
     copy[c.id][0],
+    spanish[c.area],
+    spanish[c.region],
+    spanish[c.type],
     japanese[c.area],
     japanese[c.region],
     japanese[c.type],

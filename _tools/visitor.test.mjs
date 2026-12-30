@@ -21,6 +21,11 @@ test("Search recognises common needs and leaves place names alone", () => {
     ["平價", "price"],
     ["雨天", "rain"],
     ["ラケット", "rental"],
+    ["Alquiler de palas", "rental"],
+    ["Sin ser socio", "public"],
+    ["Clases", "beginner"],
+    ["Lluvia", "rain"],
+    ["Barato", "price"],
     ["Ma Wan", ""],
   ])
     assert.equal(searchKind(query), kind);

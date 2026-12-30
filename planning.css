@@ -2049,3 +2049,37 @@ dialog .actions .bookCourt strong {
     text-align: center;
   }
 }
+
+/* Keep all five language choices visible when the header runs out of room. */
+header .wrap.bar {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 64px;
+}
+#language {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#language button {
+  min-height: 44px;
+}
+@media (min-width: 951px) and (max-width: 1150px) {
+  header .wrap.bar {
+    row-gap: 0;
+  }
+  header #language {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 380px) {
+  #language button {
+    flex: 1 1 28%;
+  }
+}
+html:lang(es) .dock {
+  flex-wrap: wrap;
+}
+html:lang(es) .dock > * {
+  flex: 1 0 auto;
+}

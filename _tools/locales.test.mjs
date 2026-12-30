@@ -14,6 +14,7 @@ test("switching languages updates venue access, journeys and guides in the same 
   for (const [lang, access, place] of [
     ["zh", "毋須入會", "馬灣"],
     ["zh-CN", "毋须入会", "马湾"],
+    ["es", "No hace falta ser socio", "Ma Wan"],
     ["ja", "入会不要", "Ma Wan"],
     ["en", "No membership required", "Ma Wan"],
   ]) {
@@ -39,4 +40,23 @@ test("unknown travel is excluded and distinct from a known free walk", () => {
   assert.match(result(""), /Travel excluded/);
   assert.doesNotMatch(result(""), /return fares HK\$0/);
   assert.match(result("ma-wan"), /return fares HK\$0/);
+});
+
+test("Spanish covers the directory, venue bookings and guides", async () => {
+  const { spanish } = await import("../es.js");
+  const { japanese } = await import("../ja.js");
+  for (const key of Object.keys(japanese)) assert.ok(spanish[key], key);
+  setLocale("es");
+  try {
+    for (const club of clubs) {
+      assert.notEqual(enrich(club).book, club.book);
+    }
+    assert.match(reading("guide", pages), /Tu primer partido/);
+    assert.match(reading("events", pages), /Inscripción/);
+    assert.match(reading("ratings", pages), /primer nivel/);
+    assert.match(reading("history", pages), /Acapulco/);
+    assert.match(reading("sources", pages), /Fuentes y créditos/);
+  } finally {
+    setLocale("en");
+  }
 });

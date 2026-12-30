@@ -1,3 +1,4 @@
+import { spanishPages } from "./es.js";
 import { calendar } from "./events.js";
 import { zh, t, locale } from "./data.js";
 const profiles = [
@@ -27,7 +28,7 @@ function players(html) {
       t(country, country === "Spain" ? "西班牙" : "阿根廷");
     r.cells[1].innerHTML = `<details class="player"><summary><img loading="lazy" src="assets/pro/${slug}.webp" alt="">${names[i]}</summary><small>${right ? t("Right side", "右區") : t("Left side", "左區")}<br>${t("2026 partner", "2026 年拍檔")} · ${names[i ^ 1]}<br>${racket}</small></details>`;
   });
-  if (zh || locale === "ja")
+  if (zh || locale === "ja" || locale === "es")
     root
       .querySelectorAll("th")
       .forEach(
@@ -35,7 +36,9 @@ function players(html) {
           (el.textContent = (
             locale === "ja"
               ? ["順位", "選手", "国", "ポイント"]
-              : ["排名", "球手", "國家", "積分"]
+              : locale === "es"
+                ? ["Puesto", "Jugador", "País", "Puntos"]
+                : ["排名", "球手", "國家", "積分"]
           )[i % 4]),
       );
   return root.innerHTML;
@@ -55,6 +58,16 @@ const cn = {
 export function reading(page, pages) {
   const html = pages[page],
     refs = html.slice(html.lastIndexOf('<div class="links">'));
+  if (locale === "es" && page === "events")
+    return (
+      spanishPages.events +
+      calendar() +
+      `<p>Las ciudades de Indonesia están por confirmar. Promises es para menores. En Beyond comprueba la edad de la categoría. Bronze y Silver indican la categoría del torneo.</p><h2>¿Quieres jugar en Hong Kong?</h2><p>Consulta la <a href="https://padelplus.com.hk/en/locations/hong-kong/">liga de PADEL+</a> en Sai Kung o busca un Americano en <a href="https://mawansports.playbypoint.com/">Ma Wan Sports</a>. Pregunta si puedes inscribirte sin pareja.</p>`
+    );
+  if (locale === "es" && page !== "sources" && spanishPages[page])
+    return (
+      spanishPages[page] + (html.includes('<div class="links">') ? refs : "")
+    );
   if (locale === "ja" && jaPages[page])
     return (
       jaPages[page] +
@@ -67,11 +80,13 @@ export function reading(page, pages) {
     );
   if (page === "sources")
     return (
-      (locale === "ja"
-        ? "<h1>出典とクレジット</h1><p>2026年12月29日確認。1面1時間の香港ドル料金です。会費、ゲスト料金、用具は別途。お気に入りはブラウザ内に保存されます。</p>"
-        : zh
-          ? "<h1>資料來源與鳴謝</h1><p>2026年12月29日核對。每場每小時港幣收費，會籍、訪客及器材費另計。標準場以營運方的專業或比賽級描述為準。收藏只儲存在此瀏覽器。</p>"
-          : html) +
+      (locale === "es"
+        ? spanishPages.sources
+        : locale === "ja"
+          ? "<h1>出典とクレジット</h1><p>2026年12月29日確認。1面1時間の香港ドル料金です。会費、ゲスト料金、用具は別途。お気に入りはブラウザ内に保存されます。</p>"
+          : zh
+            ? "<h1>資料來源與鳴謝</h1><p>2026年12月29日核對。每場每小時港幣收費，會籍、訪客及器材費另計。標準場以營運方的專業或比賽級描述為準。收藏只儲存在此瀏覽器。</p>"
+            : html) +
       `<p>${t("Weather · nearby station temperature and district maximum rainfall over the reported hour. Times are Hong Kong time.", "天氣：鄰近測站氣溫及區內一小時最高雨量，時間為香港時間。")} <a href="https://www.hko.gov.hk/">Hong Kong Observatory</a></p><p>${t("Venue photographs", "場地相片")} · <a href="https://courts.theground.io/">Courts</a> · UNIPADEL</p><p>${t("Journey estimates use MTR station sequences, adult Octopus fares and selected Transport Department connections. Allow 3 minutes for the first train and 5 per change. Train times, walking, waits and taxi distances are estimates. Check service hours and temporary changes before leaving. Light Rail and High Speed Rail are excluded.", "車程估算採用港鐵站序、成人八達通票價及部分運輸署接駁路線。首程候車約3分鐘，轉車約5分鐘。車程、步行、候車及的士距離均為估算。請於出發前確認服務時間及臨時改動。不包括輕鐵及高鐵。")} <a href="https://opendata.mtr.com.hk/data/mtr_lines_and_stations.csv">MTR</a> · <a href="https://opendata.mtr.com.hk/data/mtr_lines_fares.csv">${t("Fares", "車費")}</a> · <a href="https://data.gov.hk/en-data/dataset/hk-td-tis_11-pt-headway-en">${t("Transport Department", "運輸署")}</a></p><p>${t("Player photos and equipment", "球手相片及器材")} · <a href="https://padelusa.com/pages/pros">Padel USA</a> · <a href="https://www.padeladdict.com/en/?s=ustero">Padel Addict</a> · <a href="https://www.head.com/en_DK/athletes/padel/andrea-ustero">HEAD</a></p>`
     );
   if (page === "pros") {
@@ -91,6 +106,12 @@ export function reading(page, pages) {
       return `<div class="rankingNote">${table}<aside><strong>${title}</strong><p>${explanation}</p><p><a href="https://www.padelfip.com/2026/12/triay-and-salazar-reunite-as-triazar-for-the-finals-fate-has-brought-them-back-together-giving-them-a-second-chance/">FIP</a> · <a href="https://padelwire.co.uk/es/news/fip-rankings-14-december-2026">Padel Wire</a></p></aside></div>`;
     };
     const tables = out.match(/<table>.*?<\/table>/gs);
+    if (locale === "es")
+      return `<h1>¿Quién lidera el ranking mundial?</h1><p>Lebrón y Augsburger ganaron las Finales de 2026, pero Coello y Tapia acabaron el año empatados en el primer puesto.</p><p>${hint}</p>
+<h2>Masculino · 28 dic 2026</h2>${mensRanking(tables[0])}
+<h2>Femenino · 28 dic 2026</h2>${womensRanking(tables[1])}
+<h2>¿Cómo se cuentan los puntos?</h2><p>En 2026 la FIP contaba los 22 mejores resultados válidos de cada jugador en 52 semanas. Al caducar un buen resultado puedes bajar incluso sin jugar. La Race cuenta desde enero.</p><p>Para determinar los cabezas de serie se suman los puntos de ambos jugadores. Triay y Brea suman 29.570. Al cambiar de pareja cada una conserva sus puntos, como en la clasificación individual de dobles de la ATP. En bádminton la BWF clasifica a las parejas.</p>
+<h2>¿Pueden jugar juntos dos compatriotas?</h2><p>Sí. En el circuito también pueden formar pareja jugadores de distintos países. En los campeonatos de selecciones representan a su país.</p>${refs}`;
     if (locale === "ja") {
       return `<h1>世界ランキング1位は？</h1><p>2026年のファイナルではレブロンとアウグスブルガーが優勝。年間成績ではコエジョとタピアが同率首位です。</p><p>${hint}</p><h2>男子 · 2026年12月28日</h2>${mensRanking(tables[0])}<h2>女子 · 2026年12月28日</h2>${womensRanking(tables[1])}<a href="https://www.padelfip.com/fip-rankings/">最新ランキング</a><h2>ポイントは誰のもの？</h2><p>2026年のFIP個人順位は過去52週の上位22成績で決まります。シードは2人の合計点。ペアを変えても個人の得点は残ります。同じ大会で組み続ければ同点になることもあります。</p><h2>国籍の制限は？</h2><p>ツアーでは同国同士でも異なる国同士でも組めます。国別対抗戦ではそれぞれの代表として出場します。</p>${refs}`;
     }
