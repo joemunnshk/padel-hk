@@ -10,7 +10,7 @@ const { membership, cover } = await import("../planner.js");
 const { coach } = await import("../visit.js");
 const { pages } = await import("../pages.js");
 const { reading } = await import("../reading.js");
-const base = "https://joemunnshk.github.io/padel-hk/";
+const base = "https://playpadelhk.com/";
 const venue = (c) => "courts/" + c.slug + "/";
 const path = (slug, cn = zh) => (cn ? "zh/" + slug : slug || "courts/");
 const esc = (s) =>
