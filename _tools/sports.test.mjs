@@ -124,3 +124,22 @@ test("pickleball access filters only return confirmed public listings", () => {
     0,
   );
 });
+
+test("sport views share cards and never show the other sport on a shared venue", () => {
+  setLocale("en");
+  const mw = venues(all).find((c) => c.id === "mw");
+  for (const sport of ["padel", "pickleball", "both"]) {
+    const card = venueCard(mw, sport, () => "");
+    assert.match(card, /class="sportVenue"/);
+    assert.match(card, /Details & directions/);
+    assert.equal(card.includes("#club/mw"), sport !== "pickleball");
+    assert.equal(
+      card.includes("mawansports.playbypoint.com"),
+      sport !== "padel",
+    );
+    assert.equal(
+      card.match(/class="sportLine"/g).length,
+      sport === "both" ? 2 : 1,
+    );
+  }
+});

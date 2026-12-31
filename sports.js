@@ -56,7 +56,7 @@ const nativeDistricts = {
 export const districts = Object.keys(nativeDistricts);
 const districtName = (d) =>
   ["zh", "zh-CN"].includes(locale) ? tr(nativeDistricts[d] + "區") : d;
-const originalDistricts = {
+export const originalDistricts = {
   mw: "Tsuen Wan",
   gp: "Tai Po",
   db: "Islands",
@@ -288,8 +288,18 @@ export function venues(clubs) {
 export function matchesSport(c, sport) {
   return sport === "both" || (sport === "padel" ? !!c.padel : !!c.pickle);
 }
+function directoryControls() {
+  const all = label(
+    "All districts",
+    "全部地區",
+    "全部地区",
+    "全地区",
+    "Todos los distritos",
+  );
+  return `<select id="district" aria-label="${all}"><option value="">${all}</option>${districts.map((d) => `<option value="${d}">${districtName(d)}</option>`).join("")}</select><button id="refine" aria-expanded="false" aria-controls="sportFilters">${t("Filters", "篩選")}</button>`;
+}
 export function sportBar(sport, showMap) {
-  return `<div class="sportBar">${sportButtons(sport)}<button id="mapToggle" aria-pressed="${showMap}" aria-controls="courtMap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17M15 5v17"/></svg>${mapLabel()}</button></div>`;
+  return `<div class="sportBar">${sportButtons(sport)}${directoryControls()}<button id="mapToggle" aria-pressed="${showMap}" aria-controls="courtMap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17M15 5v17"/></svg>${mapLabel()}</button></div>`;
 }
 export const browse = {
   q: "",
@@ -301,15 +311,8 @@ export const browse = {
   sort: "",
 };
 export function browseControls(mapBox) {
-  const all = label(
-    "All districts",
-    "全部地區",
-    "全部地区",
-    "全地区",
-    "Todos los distritos",
-  );
-  return `<div class="browseControls"><select id="district" aria-label="${all}"><option value="">${all}</option>${districts.map((d) => `<option value="${d}">${districtName(d)}</option>`).join("")}</select><button id="refine" aria-expanded="false" aria-controls="sportFilters">${t("Filters", "篩選")}</button></div><div class="browseControls" id="sportFilters" hidden><select id="sportOrder" aria-label="${tr("Sort by")}">${["Recommended", "Lowest price", "Name A–Z"].map((v, i) => `<option value="${i ? v : ""}">${tr(v)}</option>`).join("")}</select><label><input type="checkbox" id="indoors"> ${tr("Indoor")}</label><label><input type="checkbox" id="publicOnly"> ${tr("No membership required")}</label><label><input type="checkbox" id="freeOnly"> ${free()}</label><label><input type="checkbox" id="shared"> ${label("Both sports here", "兩項皆有", "两项都有", "両方できる施設", "Ambos en el mismo club")}</label><button id="weather" aria-expanded="false" aria-controls="conditions">${t("Weather", "天氣")}</button><section class="wide" id="conditions" hidden></section><button id="comparePickle">${t("Compare all", "全部比較")} · ${sportNames().pickleball}</button></div><div class="matchSummary"><output id="sportCount" aria-live="polite"></output><button id="clearSports">${t("Clear filters", "清除篩選")}</button></div>
- ${mapBox}<div id="sportResults"></div><button id="moreCourts" hidden></button><div class="sportLinks"><a href="#guide">${t("First game", "新手指南")}</a>${sportLinks()}</div>
+  return `<div class="browseControls" id="sportFilters" hidden><select id="sportOrder" aria-label="${tr("Sort by")}">${["Recommended", "Lowest price", "Name A–Z"].map((v, i) => `<option value="${i ? v : ""}">${tr(v)}</option>`).join("")}</select><label><input type="checkbox" id="indoors"> ${tr("Indoor")}</label><label><input type="checkbox" id="publicOnly"> ${tr("No membership required")}</label><label><input type="checkbox" id="freeOnly"> ${free()}</label><label><input type="checkbox" id="shared"> ${label("Both sports here", "兩項皆有", "两项都有", "両方できる施設", "Ambos en el mismo club")}</label><button id="weather" aria-expanded="false" aria-controls="conditions">${t("Weather", "天氣")}</button><section class="wide" id="conditions" hidden></section><button id="comparePickle">${t("Compare all", "全部比較")} · ${sportNames().pickleball}</button></div><div class="matchSummary"><output id="sportCount" aria-live="polite"></output><button id="clearSports">${t("Clear filters", "清除篩選")}</button></div>
+ ${mapBox}<div id="sportResults"></div><div class="sportLinks"><a href="#guide">${t("First game", "新手指南")}</a>${sportLinks()}</div>
  <p class="publicLinks"><a href="https://pickle.hk/en/courts/map">${label("Venue data and approximate map pins from Pickle HK", "場地及概約位置資料來自 Pickle HK", "场地及大致位置资料来自 Pickle HK", "施設・概略位置情報提供 Pickle HK", "Datos y ubicaciones aproximadas de Pickle HK")}</a> · ${label("Public pickleball courts", "公共匹克球場", "公共匹克球场", "公共ピックルボールコート", "Pistas públicas de pickleball")} · <a href="${arena}">SmartPLAY</a> · <a href="${outdoor}">${label("Free outdoor courts", "免費戶外場", "免费户外场", "無料屋外コート", "Pistas gratuitas al aire libre")}</a></p>`;
 }
 export const padelPrice = (c) => (c.price * 60) / (c.minutes || 60);
@@ -374,9 +377,9 @@ export function results(clubs, sport, filters = browse) {
 export const directionsFor = (c) =>
   "https://www.google.com/maps/dir/?api=1&destination=" +
   encodeURIComponent(c.address + ", Hong Kong");
-export function venueCard(c, sport, heart) {
+export function venueCard(c, sport, heart, options = {}) {
   const names = sportNames(),
-    p = c.pickle;
+    p = sport === "padel" ? null : c.pickle;
   const rate = (n) =>
     n === 0
       ? free()
@@ -384,13 +387,13 @@ export function venueCard(c, sport, heart) {
         ? `${t("From ", "由 ")}HK$${n} <small>${t("per court per hour", "每場每小時")}</small>`
         : t("Check rate", "查詢價格");
   const line = (key, price, access, url) =>
-    `<div class="sportLine"><div><b>${sportIcon(key)}${names[key]}</b> · ${price}<small>${access}</small></div><a href="${url}">${key === "padel" ? t("More details", "更多資料") : p.action || label("Check & book ↗", "查詢及訂場 ↗", "查询和预订 ↗", "確認・予約 ↗", "Ver y reservar ↗")}</a></div>`;
-  const padel = sport === "both" && c.padel;
+    `<div class="sportLine"><div><b>${sportIcon(key)}${names[key]}</b> · ${price}<small>${access}</small></div>${key === "padel" && options.booking ? options.booking : `<a href="${url}">${key === "padel" ? t("More details", "更多資料") : p.action || label("Check & book ↗", "查詢及訂場 ↗", "查询和预订 ↗", "確認・予約 ↗", "Ver y reservar ↗")}</a>`}</div>`;
+  const padel = sport === "padel" || (sport === "both" && c.padel);
   return `<section class="sportVenue" id="place-${c.id}"><small>${tr(c.area)}</small><h2>${c.name}</h2>${heart(c)}
- ${padel ? line("padel", (c.id === "gp" ? "≈ " : "") + rate(padelPrice(c)), tr(c.access), "#club/" + c.id) : ""}
+ ${padel ? line("padel", options.price ?? (c.id === "gp" ? "≈ " : "") + rate(padelPrice(c)), tr(c.access), "#club/" + c.id) : ""}
  ${p ? line("pickleball", rate(p.price), tr(p.public ? "No membership required" : "Check with club"), p.url) : ""}
- <details><summary>${label("Details & directions", "詳情及路線", "详情及路线", "詳細・アクセス", "Detalles y ruta")}</summary>
- ${padel ? `<p>${names.padel} · ${tr(c.size)}</p>` : ""}
+ ${options.summary || ""}<details><summary>${label("Details & directions", "詳情及路線", "详情及路线", "詳細・アクセス", "Detalles y ruta")}</summary>
+ ${padel ? `<p>${names.padel} · ${tr(c.type)} · ${tr(c.size)}</p>${options.details || ""}` : ""}
  ${p ? `<p>${names.pickleball} · ${tr(p.type)}${p.count ? " × " + p.count : ""} · ${p.note}</p><button data-pbplan="${c.id}">${t("Plan a game", "計劃訂場")} · ${names.pickleball} →</button>` : ""}
  <a class="sportAddress" href="${directionsFor(c)}">${c.address} ↗</a></details></section>`;
 }

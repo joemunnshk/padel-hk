@@ -2278,7 +2278,7 @@ html:lang(es) .dock > * {
 /* Keep the primary search controls on one row when space allows. */
 .listing .sportBar {gap:8px;margin-bottom:8px;}
 .listing .sportBar .sports {margin-right:auto;}
-#refine,#district,#comparePickle,#moreCourts,.planOptions summary {
+#refine,#district,#comparePickle,.planOptions summary {
   border-radius:11px;border:1px solid var(--control);padding:0 14px;
   font-size:16px;min-height:44px;font-weight:650;color:var(--ink);background:white;
 }
@@ -2286,7 +2286,6 @@ html:lang(es) .dock > * {
 #refine[aria-expanded=true],#sportFilters {background:var(--pale);}
 #sportFilters {padding:10px 14px;border-radius:12px;gap:8px 20px;}
 .matchSummary {display:flex;align-items:center;justify-content:space-between;font-weight:650;margin:8px 0 14px;}
-#moreCourts {display:block;margin:22px auto;background:var(--ink);color:white;}
 .listing .sportLinks {display:flex;justify-content:center;flex-wrap:wrap;margin:20px auto;gap:4px 20px;}
 .sportVenue details {margin-top:auto;}
 .sportVenue summary,.planOptions summary {cursor:pointer;font-weight:650;color:var(--green);line-height:44px;}
@@ -2316,12 +2315,8 @@ html:lang(es) .dock > * {
 .sheet .sports button {flex:auto;}
 #pbLinks,#invitePB {line-height:1.6;}
 #plan select[name=start] {max-width:100%;}
-#sportResults .sportVenue:focus-visible {outline:3px solid var(--green);}
-#sportResults .sportLine a {font-weight:650;}
 #sportResults .sportLine a:hover {background:var(--ink);color:white;}
-#sportResults .sportLine b {white-space:nowrap;}
 #sportResults .sportVenue {contain-intrinsic-size:auto 210px;}
-#sportResults details summary {font-size:15px;}
 @media(max-width:420px){
  .listing .sportBar {gap:6px;}
  .listing .sportBar #district {font-size:16px;}
@@ -2330,4 +2325,30 @@ html:lang(es) .dock > * {
  .listing .sportBar .sports {min-width:0;}
  .listing .sportBar:has(#district) .sports {width:100%;}
  .listing .sportBar:not(:has(#district)) .sports {flex:1 1 auto;}
+}
+
+/* Both directories share the same card grid and toolbar. */
+.listing #grid:not(.listMode), .listing #sportResults {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,450px),1fr));
+  gap:16px;
+}
+.listing #grid.listMode {grid-template-columns:minmax(0,1fr);}
+.listing .sportVenue {min-width:0;overflow-wrap:anywhere;}
+.listing .sportLine a {font-weight:650;}
+.listing .sportLine b {white-space:nowrap;}
+.listing .sportVenue details summary {font-size:15px;}
+.listing .sportVenue .heart {width:44px;height:44px;}
+.listing .venuePhoto {display:block;margin:8px 0;}
+.listing .venuePhoto img {width:100%;height:155px;object-fit:cover;border-radius:10px;display:block;margin-bottom:8px;}
+.listing .sportTotal {margin-left:6px;font-size:.875em;font-weight:650;font-variant-numeric:tabular-nums;}
+.listing .sports button {gap:0;}
+#sportFilters .controls,#sportFilters .results {margin:0;flex-wrap:wrap;}
+#sportFilters .results {gap:16px;}
+.matchSummary #reset {font-size:16px;}
+@media(max-width:520px){
+  .listing .sportBar .sports {display:grid;grid-template-columns:1fr 1.4fr .85fr;width:100%;}
+  .listing .sports button {flex-wrap:wrap;align-content:center;row-gap:1px;line-height:1.3;padding:6px 1px;}
+  .listing .sportTotal {width:100%;margin:0;font-size:14px;}
+  .listing .sports .sportIcon {height:19px;width:19px;margin-right:2px;}
 }

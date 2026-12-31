@@ -8,6 +8,7 @@ import {
 } from "./sport-sections.js";
 import {
   districts,
+  originalDistricts,
   sportIcon,
   sportNames,
   sportButtons,
@@ -610,7 +611,7 @@ function sync() {
     map: mapped ? 1 : "",
     sport,
     find: sport !== "padel" && browse.q,
-    district: sport !== "padel" && browse.district,
+    district: browse.district,
     publicOnly: sport !== "padel" && browse.publicOnly ? 1 : "",
     free: sport !== "padel" && browse.free ? 1 : "",
     inside: sport !== "padel" && browse.indoor ? 1 : "",
@@ -882,7 +883,7 @@ const bookingPages = {
   tp: "https://book.padelplus.com.hk/book/padelplustaikoo",
   pm: airBooking,
 };
-function slots(c) {
+function slots(c, compact = false) {
   const call = c.id === "db";
   const label = call
     ? say("Call to book", "致電訂場", "電話予約")
@@ -914,6 +915,7 @@ function slots(c) {
   const link = call
     ? `href="tel:+852${c.phone}"`
     : `href="${bookingPages[c.id]}" target="_blank" rel="noopener"`;
+  if (compact) return `<a ${link}>${label} ↗</a>`;
   const when =
     active && !isPast(plan)
       ? `<span>${prettyDate(plan.date)} · ${plan.time} HKT</span>`
@@ -1026,11 +1028,16 @@ function pickLabel(c) {
   const label = { mw: "Budget pick", gp: "Group pick" }[c.id];
   return label ? `<strong class="venuePick">${tr(label)}</strong>` : "";
 }
-const card = (
-  c,
-  recommended,
-) => `<article><a href="#club/${c.id}"><div class="photo"><img src="assets/${c.id}.webp" alt="" width="960" height="560"><span>${tr(c.type)}</span></div>
-<div class="copy"><small>${recommended ? pickLabel(c) : ""}${icon("MapPin")}${tr(c.area)} · ${tr(c.region)}</small><h3>${c.name} ${icon("ArrowUpRight")}</h3>${accessLine(c)}<div class="cost">${cardPrice(c)}</div>${origin ? `<strong class="commute">${summary(routes[c.id])}</strong>` : ""}<small class="hours">${icon("Clock")}${opening(c)} · ${tr(c.size)}</small><small>${tr(c.type)} · ${c.id === "mw" ? t("Racket HK$50", "租拍 HK$50") : c.id === "sk" ? t("Racket HK$30 · verify", "租拍 HK$30 · 請確認") : t("Ask about rental", "租拍請查詢")}</small>${state.rain ? `<small>${cover(c)}</small>` : ""}</div></a>${heart(c)}<div class="pair"><button data-pick="${c.id}" aria-pressed="${selected.has(c.id)}">${selected.has(c.id) ? "✓ " : "+ "}${t("Compare", "比較")}</button>${slots(c)}</div></article>`;
+const card = (c, recommended) =>
+  venueCard(c, "padel", heart, {
+    price:
+      active || !rangeMode
+        ? cardPrice(c)
+        : `${hourlyLabel(c)} <small>${t("per court per hour", "每場每小時")}</small>`,
+    booking: slots(c, true),
+    summary: `${origin ? `<strong class="commute">${summary(routes[c.id])}</strong>` : ""}${state.rain ? `<small>${cover(c)}</small>` : ""}`,
+    details: `${recommended ? pickLabel(c) : ""}<a class="venuePhoto" href="#club/${c.id}"><img loading="lazy" src="assets/${c.id}.webp" alt=""/>${t("More details", "更多資料")} →</a><p>${opening(c)} · ${c.id === "mw" ? t("Racket HK$50", "租拍 HK$50") : c.id === "sk" ? t("Racket HK$30 · verify", "租拍 HK$30 · 請確認") : t("Ask about rental", "租拍請查詢")}</p>${!active && rangeMode ? cardPrice(c) : ""}<button data-pick="${c.id}" aria-pressed="${selected.has(c.id)}">${selected.has(c.id) ? "✓ " : "+ "}${t("Compare", "比較")}</button>`,
+  });
 const normal = (s) => s.toLowerCase().replace(/[’'\s+.-]/g, "");
 function render() {
   if ($("#sportResults")) return renderSports();
@@ -1068,8 +1075,14 @@ function render() {
       directory();
     }
   };
+  const applied =
+    Object.keys(state).filter((k) => k !== "q" && state[k]).length +
+    Number(!!origin) +
+    Number(active || !rangeMode);
+  $("#refine").textContent =
+    t("Filters", "篩選") + (applied ? " (" + applied + ")" : "");
   $("#filter").textContent =
-    t("Filters", "篩選") +
+    label("More filters", "更多篩選", "更多筛选", "詳細条件", "Más filtros") +
     (["area", "type", "size", "facility"].filter((k) => state[k]).length || "")
       .toString()
       .replace(/([1-4])/, " ($1)");
@@ -1154,6 +1167,7 @@ function render() {
   let list = clubs.filter(
     (c) =>
       (page !== "saved" || saved.has(c.id)) &&
+      (!browse.district || browse.district === originalDistricts[c.id]) &&
       (!state.rain || ["pm", "tp", "gp", "mw"].includes(c.id)) &&
       (!area || [c.area, c.region].includes(area)) &&
       (!type || c.type.toLowerCase().includes(type.toLowerCase())) &&
@@ -1245,7 +1259,11 @@ function render() {
   }
   $("#accessNote").hidden = access !== "No membership required";
   $("#reset").hidden =
-    !Object.values(state).some(Boolean) && !origin && !active && rangeMode;
+    !browse.district &&
+    !Object.values(state).some(Boolean) &&
+    !origin &&
+    !active &&
+    rangeMode;
   $("#picks").innerHTML = active && list.length ? picks(list) : "";
   if (mapped) showMap(list, "padel");
   $("#grid").innerHTML =
@@ -1261,7 +1279,9 @@ function render() {
       selected.has(id) ? selected.delete(id) : selected.add(id);
       refreshChoices();
       render();
-      $('[data-pick="' + id + '"]').focus({ preventScroll: true });
+      const pick = $('[data-pick="' + id + '"]');
+      pick.closest("details").open = true;
+      pick.focus({ preventScroll: true });
     };
   });
 
@@ -1428,12 +1448,7 @@ function setOrigin(code) {
   } catch {}
   if (active) saveGame({ plan, origin, people, goal });
 }
-let limit = 6,
-  lastSearch;
 function renderSports() {
-  const key = JSON.stringify([page, sport, browse]);
-  if (key !== lastSearch) limit = 6;
-  lastSearch = key;
   const applied = [
     browse.sort,
     browse.publicOnly,
@@ -1464,48 +1479,47 @@ function renderSports() {
   );
   $("#sportResults").innerHTML =
     list
-      .slice(0, limit)
-      .map((c) => venueCard(c, sport, heart))
+      .map((c) =>
+        venueCard(
+          c,
+          sport,
+          heart,
+          sport === "both" && c.padel
+            ? {
+                booking: slots(c, true),
+                details: `<a href="#club/${c.id}">${t("More details", "更多資料")} →</a>`,
+              }
+            : {},
+        ),
+      )
       .join("") ||
     `<p class="empty">${page === "saved" && !saved.size ? t("Tap a heart to save a court.", "按心形圖示收藏球場。") : t("No matches. Clear filters or try another area.", "沒有相符場地，請清除篩選或搜尋其他地區。")}</p>`;
   $("#comparePickle").disabled = !list.some((c) => c.pickle);
-  const more = $("#moreCourts");
-  function next() {
-    more.hidden = limit >= list.length;
-    more.textContent =
-      label(
-        "Show more venues",
-        "顯示更多場地",
-        "显示更多场地",
-        "もっと見る",
-        "Ver más clubes",
-      ) +
-      " (" +
-      Math.min(12, Math.max(0, list.length - limit)) +
-      ")";
-  }
-  next();
-  more.onclick = () => {
-    const batch = list.slice(limit, limit + 12);
-    limit += 12;
-    $("#sportResults").insertAdjacentHTML(
-      "beforeend",
-      batch.map((c) => venueCard(c, sport, heart)).join(""),
-    );
-    next();
-    const first = document.getElementById("place-" + batch[0].id);
-    first.tabIndex = -1;
-    first.focus({ preventScroll: true });
-    first.scrollIntoView({ block: "nearest" });
-  };
   if (mapped) showMap(list, sport);
   sync();
 }
 function bindSports() {
+  $("#district").value = browse.district;
+  $("#district").onchange = () => {
+    browse.district = $("#district").value;
+    render();
+  };
+  $("#refine").onclick = () => {
+    const panel = $("#sportFilters");
+    panel.hidden = !panel.hidden;
+    $("#refine").setAttribute("aria-expanded", !panel.hidden);
+    if (panel.hidden && $("#conditions")) {
+      $("#conditions").hidden = true;
+      $("#weather").setAttribute("aria-expanded", "false");
+    }
+  };
+
   for (const button of main.querySelectorAll("[data-sport]"))
     button.onclick = () => {
       resetSports();
+      if (sport === "padel") browse.q = state.q || "";
       sport = button.dataset.sport;
+      if (sport === "padel") state.q = browse.q;
       try {
         localStorage.padelSport = sport;
       } catch {}
@@ -1561,17 +1575,22 @@ function directory() {
   const mapBox = `<div id="courtMap" role="region" aria-label="${mapLabel()}" hidden></div><div class="pinLegend">${sport !== "pickleball" ? sportIcon("padel") + "P · " + sportNames().padel : ""} ${sport !== "padel" ? sportIcon("pickleball") + "PB · " + sportNames().pickleball : ""}</div>`;
   main.innerHTML = `${page === "saved" ? '<div class="wrap"><h1>' + t("Saved courts", "收藏球場") + "</h1></div>" : `<section class="hero"><div class="wrap"><h1>${heading}</h1><form role="search">${icon("Search")}<input type="search" aria-label="${t("Search by venue or area", "搜尋球場或地區")}" placeholder="${t("Search by venue or area", "搜尋球場或地區")}"><button aria-label="${t("Show results", "顯示結果")}">${icon("ArrowRight")}</button></form></div></section>`}
 <section class="wrap listing">${bar}</section>${page === "courts" && sport !== "pickleball" ? featuredTournament(true) : ""}`;
+  const available = results(clubs, "both", {}).filter(
+    (c) => page !== "saved" || saved.has(c.id),
+  );
+  for (const btn of main.querySelectorAll(".sports [data-sport]")) {
+    const key = btn.dataset.sport;
+    const total = available.filter(
+      (c) => key === "both" || (key === "padel" ? c.padel : c.pickle),
+    ).length;
+    btn.insertAdjacentHTML(
+      "beforeend",
+      `<span class="sportTotal">${total}</span>`,
+    );
+  }
   if (sport !== "padel") {
     $(".listing").insertAdjacentHTML("beforeend", browseControls(mapBox));
     bindSports();
-    $(".sportBar").insertBefore($("#district"), $("#mapToggle"));
-    $(".sportBar").insertBefore($("#refine"), $("#mapToggle"));
-    $(".browseControls").remove();
-    $("#refine").onclick = () => {
-      const panel = $("#sportFilters");
-      panel.hidden = !panel.hidden;
-      $("#refine").setAttribute("aria-expanded", !panel.hidden);
-    };
     $("#weather").onclick = () => {
       $("#conditions").hidden = !$("#conditions").hidden;
       $("#weather").setAttribute("aria-expanded", !$("#conditions").hidden);
@@ -1617,7 +1636,7 @@ function directory() {
       ["freeOnly", "free"],
       ["publicOnly", "publicOnly"],
       ["shared", "shared"],
-      ["district", "district"],
+
       ["sportOrder", "sort"],
     ]) {
       const el = $("#" + id),
@@ -1633,12 +1652,12 @@ function directory() {
   $(".listing").insertAdjacentHTML(
     "beforeend",
     `
-<div class="controls">
+<div id="sportFilters" class="browseControls" hidden><div class="controls">
 <div class="tools">${select(filters.at(-1))}<button id="quickAccess">${tr("No membership required")}</button><button id="filter"></button></div>
 <details class="planOptions" ${active || origin ? "open" : ""}><summary>${label("Travel, time & players", "交通、時間及人數", "交通、时间及人数", "移動・時間・人数", "Viaje, hora y jugadores")}</summary><div class="switch"><button id="near"></button><button id="trip"></button><button id="editPlayers"></button></div></details>
 </div>
-<div class="results"><h2 id="count" aria-live="polite"></h2><button id="reset">${t("Clear filters", "清除篩選")}</button><button id="view"></button><button id="all">${t("Compare all", "全部比較")}</button><button id="weather" aria-controls="conditions" aria-expanded="false">${icon("CloudSun")}${t("Weather", "天氣")}</button></div>
-<div id="suggestion" aria-live="polite"></div>
+<div class="results"><button id="view"></button><button id="all">${t("Compare all", "全部比較")}</button><button id="weather" aria-controls="conditions" aria-expanded="false">${icon("CloudSun")}${t("Weather", "天氣")}</button></div>
+</div><div class="matchSummary"><output id="count" aria-live="polite"></output><button id="reset">${t("Clear filters", "清除篩選")}</button></div><div id="suggestion" aria-live="polite"></div>
 <p id="tripNote" class="caption" hidden></p><p id="accessNote" class="caption" hidden>${say("No club fee. Court hire still applies and a free booking account may be needed.", "毋須付會費，仍須支付場租，可能須註冊帳戶。", "入会費は不要です。コート料金や予約用アカウントが必要な場合があります。")}</p>
 <div id="chips"></div><section id="conditions" hidden></section>
 <div id="picks"></div>${mapBox}<div id="grid"></div><div id="choices" hidden></div><div id="last"></div><div class="sportLinks"><a href="#guide">${startLink()} →</a><a href="#equipment">${kitLabel()}</a><a href="#coaching">${coachLabel()}</a></div><p class="caption">${t("Times and cancellations are managed by each club. Availability opens on their site or by phone. Only confirmed facilities appear in filters.", "請到場地網站或致電查詢即時空檔及取消安排。篩選只列已確認設施。")}</p>
@@ -1649,7 +1668,7 @@ ${page === "saved" ? "" : `<div class="upcoming"><h2>${t("Opening soon", "即將
   $("#quickAccess").onclick = () => {
     state.access =
       state.access === "No membership required" ? "" : "No membership required";
-    directory();
+    render();
   };
   $("#view").onclick = () => {
     view = view === "list" ? "grid" : "list";
@@ -1736,7 +1755,7 @@ ${page === "saved" ? "" : `<div class="upcoming"><h2>${t("Opening soon", "即將
         state[el.name] = el.value;
       close();
       directory();
-      $("#filter").focus();
+      $("#refine").focus();
     };
   };
   if ($(".hero input")) {
@@ -1768,13 +1787,14 @@ ${page === "saved" ? "" : `<div class="upcoming"><h2>${t("Opening soon", "即將
     $("#weather").setAttribute("aria-expanded", !section.hidden);
   };
   $("#reset").onclick = () => {
+    browse.district = "";
     state = {};
     active = false;
     setOrigin("");
     rangeMode = true;
     period = "base";
     directory();
-    $("#quickAccess").focus();
+    $("#refine").focus();
   };
   refreshChoices();
   render();
