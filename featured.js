@@ -1,10 +1,18 @@
 import { locale } from "./data.js";
 
 // HKCPA tournament 12198. All cutoffs are Hong Kong local time.
-const deadline = Date.parse("2027-01-05T18:00:00+08:00");
-const end = Date.parse("2027-01-17T19:00:00+08:00");
-const title = "Hong Kong Padel Open I 2027";
-const url = "https://www.hkcpadelassociation.com/tournament/12198";
+export const hongKongOpen = {
+  slug: "hong-kong-padel-open-i-2027",
+  name: "Hong Kong Padel Open I 2027",
+  venue: "Ma Wan Sports",
+  start: "2027-01-12",
+  end: "2027-01-17",
+  closes: "2027-01-05T18:00:00+08:00",
+  url: "https://www.hkcpadelassociation.com/tournament/12198",
+};
+const deadline = Date.parse(hongKongOpen.closes);
+const end = Date.parse(hongKongOpen.end + "T19:00:00+08:00");
+const { name: title, url } = hongKongOpen;
 const labels = {
   en: {
     dates: "12–17 Jan",
@@ -83,7 +91,7 @@ export function featuredTournament(compact, now = Date.now()) {
 }
 
 // Refresh only the promotion so an open calendar keeps its filters.
-export function scheduleFeatureUpdates() {
+export function scheduleFeatureUpdates(onChange) {
   let timer;
   let next = 0;
   function refresh() {
@@ -93,6 +101,7 @@ export function scheduleFeatureUpdates() {
     const banner = document.querySelector(".openStrip, .openFeature");
     if (banner && next)
       banner.outerHTML = featuredTournament(banner.matches(".openStrip"), now);
+    if (next) onChange();
     if (now >= end) {
       document.removeEventListener("visibilitychange", refresh);
       return;

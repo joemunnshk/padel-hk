@@ -1,4 +1,7 @@
 export const spanish = {
+  "Opens ": "Abre el ",
+  "All formats": "Todos los formatos",
+  "El Americano is a social competition with rotating partners. Check the organiser’s page for remaining places. FIP dates checked 29 Dec 2026, local events 31 Dec 2026.": "En el Americano se cambia de pareja en cada ronda. Consulta las plazas con el organizador. Fechas FIP revisadas el 29 dic 2026 y locales el 31 dic 2026.",
   Recommended: "Recomendados",
   "Budget pick": "Económico",
   "Group pick": "Para grupos",

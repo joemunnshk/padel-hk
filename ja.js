@@ -1,4 +1,7 @@
 export const japanese = {
+  "Opens ": "受付開始 ",
+  "All formats": "全形式",
+  "El Americano is a social competition with rotating partners. Check the organiser’s page for remaining places. FIP dates checked 29 Dec 2026, local events 31 Dec 2026.": "アメリカーノは毎回ペアを替える交流戦です。空き状況は主催者のページでご確認ください。FIPは2026年12月29日、地元の大会は12月31日に確認。",
   Recommended: "おすすめ順",
   "Budget pick": "お手頃",
   "Group pick": "グループ向け",

@@ -1,5 +1,67 @@
 import { t, zh, locale } from "./data.js";
+import { hongKongOpen } from "./featured.js";
+
+// Dates and booking windows published by each club on Playbypoint, 31 Dec 2026.
+// Only listed sessions, not a recurring rule (Ma Wan skips two January Sundays).
+function americanos(venue, url, sessions) {
+  return sessions.map(([day, opens]) => {
+    const start = "2027-" + day;
+    return {
+      slug: "hong-kong-americano-" + start,
+      name: "El Americano",
+      venue,
+      url,
+      start,
+      end: start,
+      begins: start + "T15:00:00+08:00",
+      finishes: start + "T18:00:00+08:00",
+      opens: opens ? "2027-" + opens + "T08:00:00+08:00" : null,
+    };
+  });
+}
 const events = [
+  hongKongOpen,
+  ...americanos(
+    "Ma Wan Sports",
+    "https://mawansports.playbypoint.com/programs/el-americano-high-bronze-level-copy-8eaed0",
+    [
+      ["01-03"],
+      ["01-10"],
+      ["02-07"],
+      ["02-14"],
+      ["02-21"],
+      ["02-28"],
+      ["03-07"],
+      ["03-14"],
+      ["03-21"],
+      ["03-28"],
+      ["04-04", "01-04"],
+      ["04-11", "01-11"],
+      ["04-18", "01-18"],
+      ["04-25", "01-25"],
+      ["05-02", "02-01"],
+      ["05-09", "02-08"],
+      ["05-16", "02-15"],
+      ["05-23", "02-22"],
+      ["05-30", "03-01"],
+      ["06-06", "03-08"],
+      ["06-13", "03-15"],
+      ["06-20", "03-22"],
+      ["06-27", "03-29"],
+    ],
+  ),
+  ...americanos(
+    "GO PARK Sai Sha",
+    "https://goparksports.playbypoint.com/programs/el-americano-silver-1-0-to-2-0-",
+    [
+      ["01-23"],
+      ["02-27", "01-28"],
+      ["03-27", "02-25"],
+      ["04-24", "03-25"],
+      ["05-22", "04-22"],
+      ["06-26", "05-27"],
+    ],
+  ),
   {
     slug: "fip-silver-dubai-2027",
     name: "FIP Silver Dubai",
@@ -70,7 +132,9 @@ const events = [
     end: "2027-11-21",
     closes: null,
   },
-];
+].sort((a, b) => a.start.localeCompare(b.start));
+const eventUrl = (e) =>
+  e.url || "https://www.padelfip.com/events/" + e.slug + "/";
 const format = () =>
   new Intl.DateTimeFormat(zh ? "zh-HK" : locale === "en" ? "en-GB" : locale, {
     day: "numeric",
@@ -98,12 +162,17 @@ function reminder(e, now) {
     "UID:" + e.slug + "@padel-hk",
     "DTSTAMP:" + stamp(now),
     "SUMMARY:" + e.name,
-    "DTSTART;VALUE=DATE:" + date(e.start),
-    "DTEND;VALUE=DATE:" + date(Date.parse(e.end) + 86400000),
-    "URL:https://www.padelfip.com/events/" + e.slug + "/",
+    ...(e.venue ? ["LOCATION:" + e.venue] : []),
+    e.begins
+      ? "DTSTART:" + stamp(e.begins)
+      : "DTSTART;VALUE=DATE:" + date(e.start),
+    e.finishes
+      ? "DTEND:" + stamp(e.finishes)
+      : "DTEND;VALUE=DATE:" + date(Date.parse(e.end) + 86400000),
+    "URL:" + eventUrl(e),
     "END:VEVENT",
   ];
-  if (e.closes)
+  if (e.closes && now < Date.parse(e.closes))
     fields.push(
       "BEGIN:VEVENT",
       "UID:entry-" + e.slug + "@padel-hk",
@@ -119,11 +188,14 @@ function reminder(e, now) {
 }
 function row(event, now) {
   const deadline = event.closes ? Date.parse(event.closes) : null;
+  const opens = event.opens && Date.parse(event.opens);
+  const pending = opens && now < opens;
   const isClosed =
-    now >= (deadline ?? Date.parse(event.start + "T00:00:00+08:00"));
+    now >=
+    (deadline ?? Date.parse(event.begins || event.start + "T00:00:00+08:00"));
   const status = isClosed
     ? t("Closed", "已截止")
-    : deadline
+    : deadline || (event.begins && !pending)
       ? t("Open now", "接受報名")
       : t("Pending", "尚未開放");
   const dates = format().formatRange(
@@ -131,7 +203,7 @@ function row(event, now) {
     new Date(event.end),
   );
   const cutoff =
-    deadline && !isClosed
+    (deadline || pending) && !isClosed
       ? new Intl.DateTimeFormat(
           zh ? "zh-HK" : locale === "en" ? "en-GB" : locale,
           {
@@ -142,18 +214,31 @@ function row(event, now) {
             hourCycle: "h23",
             timeZone: "Asia/Hong_Kong",
           },
-        ).format(deadline)
+        ).format(deadline || opens)
       : "";
-  return `<tr data-country="${country(event)}" data-status="${status}"><td>${dates}<small><a download="${event.slug}.ics" href="${reminder(event, now)}">${t("+ Calendar", "加入日曆")}</a></small></td><td><a class="event" href="https://www.padelfip.com/events/${event.slug}/">${event.name} <span aria-hidden="true">↗</span></a></td><td class="${cutoff ? "open" : ""}">${status}${cutoff ? `<small>${t("Closes ", "截止 ")}${cutoff} HKT</small>` : ""}</td></tr>`;
+  const info = event.begins
+    ? `<small>${event.venue} · 15:00–18:00 HKT</small><small>NPRP 2.0–3.0 · 18+ · HK$300</small>`
+    : event.venue
+      ? `<small>${event.venue} · HKCPA</small>`
+      : "";
+  return `<tr data-kind="${event.begins ? "El Americano" : t("Tournament", "賽事")}" data-country="${country(event)}" data-status="${status}"><td>${dates}<small><a download="${event.slug}.ics" href="${reminder(event, now)}">${t("+ Calendar", "加入日曆")}</a></small></td><td><a class="event" href="${eventUrl(event)}">${event.name} <span aria-hidden="true">↗</span></a>${info}</td><td class="${!isClosed && !pending && (deadline || event.begins) ? "open" : ""}">${status}${cutoff ? `<small>${pending ? t("Opens ", "開始報名 ") : t("Closes ", "截止 ")}${cutoff} HKT</small>` : ""}</td></tr>`;
+}
+export function calendarRows(now = Date.now()) {
+  return events.map((e) => row(e, now)).join("");
 }
 export function calendar(now = Date.now()) {
   return `<h2>${t("2027 calendar", "2027 年賽程")}</h2>
-<p class="caption">${t("Checked against FIP on 29 Dec 2026. Pending means entries had yet to open. Follow the tournament link for the latest status.", "2026年12月29日核對。「尚未開放」表示核對時仍未開始報名。最新情況請按賽事連結查看。")}</p>
+<p class="caption">${t("El Americano is a social competition with rotating partners. Check the organiser’s page for remaining places. FIP dates checked 29 Dec 2026, local events 31 Dec 2026.", "El Americano 是輪換拍檔的友誼賽。請到主辦方網頁查看剩餘名額。國際賽程於2026年12月29日核對，本地賽事於12月31日核對。")}</p>
 <div class="eventFilters fields">${[
     [
       "country",
       t("All locations", "全部地區"),
       [...new Set(events.map(country))],
+    ],
+    [
+      "kind",
+      t("All formats", "全部賽制"),
+      [t("Tournament", "賽事"), "El Americano"],
     ],
     [
       "status",
@@ -171,5 +256,5 @@ export function calendar(now = Date.now()) {
     )
     .join(
       "",
-    )}<output id="eventCount"></output></div><table class="schedule"><thead><tr><th>${t("Dates", "日期")}</th><th>${t("Tournament", "賽事")}</th><th>${t("Registration", "報名狀態")}</th></tr></thead><tbody>${events.map((e) => row(e, now)).join("")}</tbody></table>`;
+    )}<output id="eventCount"></output></div><table class="schedule"><thead><tr><th>${t("Dates", "日期")}</th><th>${t("Tournament", "賽事")}</th><th>${t("Registration", "報名狀態")}</th></tr></thead><tbody>${calendarRows(now)}</tbody></table>`;
 }

@@ -2168,3 +2168,17 @@ html:lang(es) .dock > * {
     background-image: linear-gradient(#083930c9, #083930 85%), url("assets/mw.webp");
   }
 }
+
+@media (min-width: 681px) {
+  .eventFilters.fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .eventFilters [name="status"] {
+    width: 100%;
+  }
+  .eventFilters label:last-of-type {
+    grid-column: 1 / -1;
+  }
+}

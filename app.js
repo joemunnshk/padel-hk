@@ -1,3 +1,4 @@
+import { calendarRows } from "./events.js";
 import { featuredTournament, scheduleFeatureUpdates } from "./featured.js";
 import {
   say,
@@ -1891,5 +1892,14 @@ total();
 document.documentElement.classList.remove("starting");
 route();
 updateWeather();
-scheduleFeatureUpdates();
+function refreshCalendar() {
+  const body = $(".schedule tbody");
+  if (!body) return;
+  body.innerHTML = calendarRows();
+  $(".eventFilters select").onchange();
+}
+scheduleFeatureUpdates(refreshCalendar);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refreshCalendar();
+});
 setInterval(updateWeather, 600000);
