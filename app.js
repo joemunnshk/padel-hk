@@ -1,4 +1,12 @@
 import {
+  gameTools,
+  players,
+  pickSport,
+  resetSports,
+} from "./sport-sections.js";
+import {
+  districts,
+  sportIcon,
   sportNames,
   sportBar,
   sportGuides,
@@ -23,8 +31,6 @@ import {
   beginner,
   searchKind,
   isPast,
-  formatTimes,
-  localTime,
 } from "./visitor.js";
 import { arrival, guides, interactive } from "./play.js";
 import {
@@ -83,11 +89,6 @@ let saved = new Set(),
   weather,
   period = "base",
   rangeMode = true;
-for (const key of ["size", "clock"]) {
-  try {
-    document.documentElement.dataset[key] = localStorage["padel-" + key] || "";
-  } catch {}
-}
 try {
   saved = new Set(JSON.parse(localStorage.padelHK || "[]"));
 } catch {}
@@ -116,6 +117,7 @@ function enhance(page) {
         scrollPositions.courts = 0;
       };
   }
+  if (page === "pros") players($(".reading"), sport);
   if (page === "tools") {
     const anchors = ["rules", "scoring", "rotation", "budget", "rackets"];
     const contents = document.createElement("div");
@@ -129,6 +131,7 @@ function enhance(page) {
     });
     $("h1").after(contents);
     interactive(people, plan);
+    gameTools($(".reading"), sport);
     if (profile.level > 0) {
       $("#racket").selectedIndex = profile.level - 1;
       $("#racket").onchange();
@@ -183,18 +186,62 @@ function enhance(page) {
       .querySelector("h1")
       .insertAdjacentHTML("afterend", featuredTournament(false));
     const selectors = [...main.querySelectorAll(".eventFilters select")];
+    const calendar = $(".schedule"),
+      root = $(".reading");
+    const intro = root.querySelector("h1 + .openFeature + p, h1 + p");
+    intro.textContent = label(
+      "Open a tournament to check entries and draws. Calendar dates are local to the venue.",
+      "按賽事查看報名及籤表。日期按當地時間顯示。",
+      "点击赛事查看报名及签表。日期按当地时间显示。",
+      "大会名からエントリーと組み合わせを確認。日付は開催地基準です。",
+      "Abre el torneo para consultar inscripciones y cuadros. Fechas locales.",
+    );
+    let game;
+    const padelDetails = [root.querySelector(".caption")];
+    for (
+      let n = calendar.nextElementSibling;
+      n && !n.matches(".backTop");
+      n = n.nextElementSibling
+    )
+      padelDetails.push(n);
+    calendar.insertAdjacentHTML(
+      "afterend",
+      '<p id="tourSource"><a href="https://www.ppatour-asia.com/pro-tour/">PPA Tour Asia ↗</a></p>',
+    );
+
     for (const select of selectors)
       select.onchange = () => {
         const rows = [...main.querySelectorAll(".schedule tbody tr")];
+        const matches = (row) => game === "both" || row.dataset.game === game;
+        const promo = root.querySelector(".openFeature");
+        if (promo) promo.hidden = game === "pickleball";
+        for (const el of padelDetails)
+          if (el) el.hidden = game === "pickleball";
+        $("#tourSource").hidden = game === "padel";
+        for (const el of selectors) {
+          for (const opt of el.options)
+            opt.hidden =
+              !!opt.value &&
+              !rows.some(
+                (row) => matches(row) && row.dataset[el.name] === opt.value,
+              );
+          if (el.selectedOptions[0]?.hidden) el.selectedIndex = 0;
+        }
         rows.forEach(
           (row) =>
-            (row.hidden = selectors.some(
-              (el) => el.value && el.value !== row.dataset[el.name],
-            )),
+            (row.hidden =
+              !matches(row) ||
+              selectors.some(
+                (el) => el.value && el.value !== row.dataset[el.name],
+              )),
         );
         $("#eventCount").textContent =
           rows.filter((row) => !row.hidden).length + t(" events", " 場賽事");
       };
+    pickSport(root, page, sport, (key) => {
+      game = key;
+      selectors[0].onchange();
+    });
   }
 }
 const languages = [...document.querySelectorAll("#language button")];
@@ -228,23 +275,7 @@ function navigation() {
     `<a href="#courts">${t("Courts", "球場")}</a><button id="navPlan">${t("Plan a game", "計劃訂場")}</button>
  <details><summary>${t("Learn", "學習")}</summary><div><a href="#guide">${t("First game", "新手指南")}</a><a href="#local">${t("Guides", "指南")}</a><a href="#ratings">${t("Ratings", "級別")}</a><a href="#coaching">${coachLabel()}</a><a href="#equipment">${kitLabel()}</a></div></details>
  <a href="#events">${t("Competitions", "賽事")}</a><a href="#tools">${t("Tools", "工具")}</a>
- <details><summary>${t("More", "更多")}</summary><div><a href="#pros">${t("Pro players", "職業球手")}</a><a href="#history">${t("History", "歷史")}</a><a href="#sources">${t("Sources & credits", "資料來源")}</a>
- <label>${say("Text size", "文字大小", "文字サイズ")}<select id="textSize"><option value="">${say("Standard", "標準", "標準")}</option><option value="large">${say("Large", "大", "大")}</option><option value="xl">${say("Extra large", "特大", "特大")}</option></select></label>
- <label>${say("Time display", "時間顯示", "時刻表示")}<select id="timeDisplay"><option value="">24 h</option><option value="12">12 h</option></select></label></div></details>`;
-  for (const [id, key] of [
-    ["textSize", "size"],
-    ["timeDisplay", "clock"],
-  ]) {
-    const el = $("#" + id);
-    el.value = document.documentElement.dataset[key] || "";
-    el.onchange = () => {
-      document.documentElement.dataset[key] = el.value;
-      try {
-        localStorage["padel-" + key] = el.value;
-      } catch {}
-      if (key === "clock") changeLanguage(locale);
-    };
-  }
+ <details><summary>${t("More", "更多")}</summary><div><a href="#pros">${t("Pro players", "職業球手")}</a><a href="#history">${t("History", "歷史")}</a><a href="#sources">${t("Sources & credits", "資料來源")}</a></div></details>`;
   $("#navPlan").onclick = () => {
     menu(false);
     changePlan();
@@ -327,9 +358,25 @@ if (
     sport = localStorage.padelSport;
   } catch {}
 }
-if (!Object.hasOwn(sportNames(), sport)) sport = "padel";
+if (!Object.hasOwn(sportNames(), sport))
+  sport = [
+    "date",
+    "invite",
+    "compare",
+    "booked",
+    "from",
+    "q",
+    "mine",
+    "sort",
+  ].some((k) => query.has(k))
+    ? "padel"
+    : "both";
 let mapped = query.has("map");
 browse.q = query.get("find") || "";
+browse.district = districts.includes(query.get("district"))
+  ? query.get("district")
+  : "";
+browse.free = query.has("free");
 browse.indoor = query.has("inside");
 browse.shared = query.has("shared");
 browse.sort = ["Lowest price", "Name A–Z"].includes(query.get("order"))
@@ -476,7 +523,7 @@ function gameLine(c) {
   return (
     prettyDate(plan.date) +
     " · " +
-    localTime(plan.time) +
+    plan.time +
     " HKT · " +
     plan.duration +
     " min · " +
@@ -507,7 +554,7 @@ function invitation(c) {
   const ics = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Padel HK//Game//EN",
+    "PRODID:-//Rally852//Game//EN",
     "BEGIN:VEVENT",
     "UID:" + c.id + stamp(start) + "@padel-hk",
     "DTSTAMP:" + stamp(Date.now()),
@@ -550,6 +597,8 @@ function sync() {
     map: mapped ? 1 : "",
     sport,
     find: sport !== "padel" && browse.q,
+    district: sport !== "padel" && browse.district,
+    free: sport !== "padel" && browse.free ? 1 : "",
     inside: sport !== "padel" && browse.indoor ? 1 : "",
     shared: sport !== "padel" && browse.shared ? 1 : "",
     order: sport !== "padel" && browse.sort,
@@ -572,7 +621,6 @@ function sheet(title, html) {
   dialog.classList.add("compare", "sheet");
   dialog.innerHTML =
     closeBtn() + `<div class="body"><h2 id="venue">${title}</h2>${html}</div>`;
-  formatTimes(dialog);
   dialog.showModal();
   dialog.scrollTop = 0;
   $(".close").onclick = close;
@@ -832,7 +880,7 @@ function slots(c) {
     : `href="${bookingPages[c.id]}" target="_blank" rel="noopener"`;
   const when =
     active && !isPast(plan)
-      ? `<span>${prettyDate(plan.date)} · ${localTime(plan.time)} HKT</span>`
+      ? `<span>${prettyDate(plan.date)} · ${plan.time} HKT</span>`
       : "";
   return `<a class="bookCourt" ${link}><strong>${label} ${icon(call ? "Phone" : "ArrowUpRight")}</strong><span>${hint}</span>${when}</a>`;
 }
@@ -1182,7 +1230,6 @@ function render() {
   });
 
   paintWeather();
-  formatTimes(main);
 }
 function price(c) {
   if (!active) return hourly(c);
@@ -1308,7 +1355,6 @@ function compare() {
   dialog.ontouchstart = dialog.ontouchend = null;
   dialog.classList.add("compare");
   dialog.innerHTML = `${closeBtn()}<div class="body"><h2 id="venue">${t("Compare courts", "比較球場")}</h2><p>${t("HK$ per court per hour · peak times vary by venue", "每場每小時港幣收費，繁忙時段因場地而異")}</p><button id="share" class="primary">${t("Copy comparison link", "複製比較連結")}</button> <button id="expandCompare" aria-expanded="false">${t("More details", "更多資料")}</button><small class="swipe">${t("Swipe to compare venues →", "左右滑動比較場地 →")}</small><div class="scroll"><table><thead><tr><th></th>${clubs.map((c) => `<th><a href="#club/${c.id}">${c.name}</a></th>`).join("")}</tr></thead><tbody>${rows.map(([label, value], i) => `<tr class="${i >= 5 + Number(!!origin) + Number(active) ? "extra" : ""}"><th>${label}</th>${clubs.map((c) => `<td data-name="${c.name}">${value(c) || "—"}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
-  formatTimes(dialog);
   dialog.showModal();
   setupComparison(list);
   $("#expandCompare").onclick = (e) => {
@@ -1352,6 +1398,8 @@ function renderSports() {
   );
   $("#clearSports").hidden = !(
     browse.q ||
+    browse.district ||
+    browse.free ||
     browse.indoor ||
     browse.shared ||
     browse.sort
@@ -1372,12 +1420,13 @@ function renderSports() {
 function bindSports() {
   for (const button of main.querySelectorAll("[data-sport]"))
     button.onclick = () => {
+      resetSports();
       sport = button.dataset.sport;
       try {
         localStorage.padelSport = sport;
       } catch {}
       directory();
-      document.title = $("h1").innerText.replace(/\n/g, " ") + " | Padel HK";
+      document.title = $("h1").innerText.replace(/\n/g, " ") + " | Rally852";
       main
         .querySelector('[data-sport="' + sport + '"]')
         .focus({ preventScroll: true });
@@ -1425,7 +1474,7 @@ function directory() {
     (otherSaved
       ? `<button class="otherSaved" data-sport="both">${label("Show saved venues from both sports", "顯示兩項運動的收藏", "显示两项运动的收藏", "両方のお気に入りを表示", "Ver favoritos de ambos deportes")} →</button>`
       : "");
-  const mapBox = `<div id="courtMap" role="region" aria-label="${mapLabel()}" hidden></div><div class="pinLegend">${sport !== "pickleball" ? "P · " + sportNames().padel : ""} ${sport !== "padel" ? "PB · " + sportNames().pickleball : ""}</div>`;
+  const mapBox = `<div id="courtMap" role="region" aria-label="${mapLabel()}" hidden></div><div class="pinLegend">${sport !== "pickleball" ? sportIcon("padel") + "P · " + sportNames().padel : ""} ${sport !== "padel" ? sportIcon("pickleball") + "PB · " + sportNames().pickleball : ""}</div>`;
   main.innerHTML = `${page === "saved" ? '<div class="wrap"><h1>' + t("Saved courts", "收藏球場") + "</h1></div>" : `<section class="hero"><div class="wrap"><h1>${heading}</h1><form role="search">${icon("Search")}<input type="search" aria-label="${t("Search by venue or area", "搜尋球場或地區")}" placeholder="${t("Search by venue or area", "搜尋球場或地區")}"><button aria-label="${t("Show results", "顯示結果")}">${icon("ArrowRight")}</button></form></div></section>`}
 ${page === "courts" && sport !== "pickleball" ? featuredTournament(true) : ""}
 <section class="wrap listing">${bar}`;
@@ -1433,7 +1482,14 @@ ${page === "courts" && sport !== "pickleball" ? featuredTournament(true) : ""}
     $(".listing").insertAdjacentHTML("beforeend", browseControls(mapBox));
     bindSports();
     $("#clearSports").onclick = () => {
-      Object.assign(browse, { q: "", indoor: false, shared: false, sort: "" });
+      Object.assign(browse, {
+        q: "",
+        district: "",
+        indoor: false,
+        free: false,
+        shared: false,
+        sort: "",
+      });
       directory();
       $("#sportOrder").focus({ preventScroll: true });
     };
@@ -1452,11 +1508,13 @@ ${page === "courts" && sport !== "pickleball" ? featuredTournament(true) : ""}
     }
     for (const [id, key] of [
       ["indoors", "indoor"],
+      ["freeOnly", "free"],
       ["shared", "shared"],
+      ["district", "district"],
       ["sportOrder", "sort"],
     ]) {
       const el = $("#" + id),
-        prop = key === "sort" ? "value" : "checked";
+        prop = el.tagName === "SELECT" ? "value" : "checked";
       el[prop] = browse[key];
       el.onchange = () => {
         browse[key] = el[prop];
@@ -1656,7 +1714,6 @@ async function updateWeather() {
     if (r.ok) weather = await r.json();
   } catch {}
   paintWeather();
-  formatTimes(main);
 }
 let recent = [];
 try {
@@ -1737,7 +1794,6 @@ ${c.phone ? `<a href="tel:+852${c.phone}">${icon("Phone")} +852 ${c.phone.slice(
         $(".gameInvite").outerHTML = invitation(c);
         $("#inviteLink").innerHTML = invite(c);
         $(".paper strong").textContent = statusFor(c);
-        formatTimes(dialog);
         wireInvite();
       };
   }
@@ -1766,7 +1822,6 @@ ${c.phone ? `<a href="tel:+852${c.phone}">${icon("Phone")} +852 ${c.phone.slice(
       frame.src = airBooking;
       schedule.append(frame);
     };
-  formatTimes(dialog);
   dialog.showModal();
   dialog.scrollTop = 0;
   $(".close").onclick = close;
@@ -1905,17 +1960,18 @@ function route() {
     if (page === "saved") render();
   }
   document.title =
-    (club?.name || $("h1").innerText.replace(/\n/g, " ")) + " | Padel HK";
+    (club?.name || $("h1").innerText.replace(/\n/g, " ")) + " | Rally852";
   document
     .querySelectorAll(".dock a")
     .forEach((a) => a.toggleAttribute("data-current", a.hash === "#" + page));
   if (page === "coaching" && ["padel", "pickleball"].includes(section) && !club)
     document.getElementById("coach-" + section)?.scrollIntoView();
   if (page === "tools" && !club) {
+    if (["rackets", "rules", "scoring"].includes(section))
+      main.querySelector('[data-sport="padel"][aria-pressed="false"]')?.click();
     if (section) document.getElementById("tool-" + section)?.scrollIntoView();
     else window.scrollTo(0, 0);
   }
-  formatTimes(main);
   if (club) detail(club);
   else if (hash === "compare" && selected.size >= 2) compare();
 }
@@ -2019,7 +2075,6 @@ function changeLanguage(value) {
     }
   }
   restoreMain();
-  formatTimes(main);
   $(".eventFilters select")?.onchange?.();
   $("#budget")?.oninput?.();
   $("#racket")?.onchange?.();
@@ -2050,7 +2105,7 @@ function changeLanguage(value) {
     $("#dues")?.oninput?.();
   }
   document.title =
-    (club?.name || $("h1").innerText.replace(/\n/g, " ")) + " | Padel HK";
+    (club?.name || $("h1").innerText.replace(/\n/g, " ")) + " | Rally852";
   window.scrollTo({ top: y, behavior: "instant" });
 }
 document.addEventListener("change", (e) => {

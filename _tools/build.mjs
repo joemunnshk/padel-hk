@@ -62,12 +62,12 @@ function write(slug, name, desc, html, schema, photo = "harbour") {
     current + "index.html",
     `<!doctype html>
 <html lang="${t("en-HK", "zh-Hant-HK")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(name)} | Padel HK</title>
+<title>${esc(name)} | Rally852</title>
 <meta name="description" content="${esc(desc.replace(/\s+/g, " ").trim())}">
 <link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="en-HK" href="${base + path(slug, false)}">
 <link rel="alternate" hreflang="zh-Hant-HK" href="${base + path(slug, true)}">
-<meta property="og:description" content="${esc(desc.replace(/\s+/g, " ").trim())}"><meta property="og:image" content="${base}assets/${photo}.webp"><meta property="og:title" content="${esc(name)} | Padel HK">
+<meta property="og:description" content="${esc(desc.replace(/\s+/g, " ").trim())}"><meta property="og:image" content="${base}assets/${photo}.webp"><meta property="og:title" content="${esc(name)} | Rally852">
 <link rel="stylesheet" href="${prefix}style.css"><link rel="stylesheet" href="${prefix}planning.css">
 <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", name, url, ...schema })}</script></head>
 <body>${header}

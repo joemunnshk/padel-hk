@@ -32,34 +32,85 @@ export async function showMap(list, sport) {
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(map);
     const names = sportNames();
-    for (const c of list) {
-      const padel = sport === "padel" || (sport === "both" && c.padel);
-      const pickle = sport === "pickleball" || (sport === "both" && c.pickle);
-      const key = padel && pickle ? "both" : padel ? "padel" : "pickleball";
-      const text = key === "both" ? "P + PB" : padel ? "P" : "PB";
-      const title =
-        c.name +
-        " · " +
-        (key === "both" ? names.padel + " + " + names.pickleball : names[key]);
-      const fee = (n) =>
-        n ? t("From ", "由 ") + "HK$" + n : t("Check rate", "查詢價格");
-      const marker = L.marker(c.coords, {
-        title,
-        alt: title,
-        icon: L.divIcon({
-          className: "pin pin-" + key,
-          html: text,
-          iconSize: [key === "both" ? 58 : 40, 38],
-        }),
-      }).addTo(map);
-      marker.bindPopup(
-        `<strong>${title}</strong><br>${padel ? `<a href="#club/${c.id}">${names.padel} · ${fee(padelPrice(c))} →</a><br>` : ""}${pickle ? `<a href="${c.pickle.url}">${names.pickleball} · ${fee(c.pickle.price)} ↗</a><br>` : ""}<a href="${directionsFor(c)}">${t("Directions", "路線")} ↗</a>`,
-      );
+    const pins = L.layerGroup().addTo(map);
+    function drawPins() {
+      pins.clearLayers();
+      const clusters = [];
+      for (const venue of list) {
+        const point = map.project(venue.coords);
+        const near = clusters.find(
+          (group) => group.point.distanceTo(point) < 54,
+        );
+        if (near) near.items.push(venue);
+        else clusters.push({ point, items: [venue] });
+      }
+      for (const { items } of clusters) {
+        const c = items[0];
+        if (items.length > 1) {
+          const title = items.map((x) => x.name).join(" · ");
+          const marker = L.marker(c.coords, {
+            title,
+            alt: title,
+            icon: L.divIcon({
+              className: "pin pin-group",
+              html: String(items.length),
+              iconSize: [44, 44],
+            }),
+          }).addTo(pins);
+          if (map.getZoom() < map.getMaxZoom())
+            marker.on("click", () =>
+              map.setView(
+                c.coords,
+                Math.min(map.getZoom() + 2, map.getMaxZoom()),
+              ),
+            );
+          else
+            marker.bindPopup(
+              items
+                .map(
+                  (x) =>
+                    `<a href="${x.pickle && sport !== "padel" ? x.pickle.url : "#club/" + x.id}">${x.name} ↗</a>`,
+                )
+                .join("<br>"),
+            );
+          continue;
+        }
+        const padel = sport === "padel" || (sport === "both" && c.padel);
+        const pickle = sport === "pickleball" || (sport === "both" && c.pickle);
+        const key = padel && pickle ? "both" : padel ? "padel" : "pickleball";
+        const text = key === "both" ? "P + PB" : padel ? "P" : "PB";
+        const title =
+          c.name +
+          " · " +
+          (key === "both"
+            ? names.padel + " + " + names.pickleball
+            : names[key]);
+        const fee = (n) =>
+          n === 0
+            ? label("Free", "免費", "免费", "無料", "Gratis")
+            : n
+              ? t("From ", "由 ") + "HK$" + n
+              : t("Check rate", "查詢價格");
+        const marker = L.marker(c.coords, {
+          title,
+          alt: title,
+          icon: L.divIcon({
+            className: "pin pin-" + key,
+            html: text,
+            iconSize: [key === "both" ? 58 : 40, 38],
+          }),
+        }).addTo(pins);
+        marker.bindPopup(
+          `<strong>${title}</strong><br>${padel ? `<a href="#club/${c.id}">${names.padel} · ${fee(padelPrice(c))} →</a><br>` : ""}${pickle ? `<a href="${c.pickle.url}">${names.pickleball} · ${fee(c.pickle.price)} ↗</a><br>` : ""}<a href="${directionsFor(c)}">${t("Directions", "路線")} ↗</a>`,
+        );
+      }
     }
     map.fitBounds(
       list.map((c) => c.coords),
       { padding: [38, 38], maxZoom: 15 },
     );
+    drawPins();
+    map.on("zoomend", drawPins);
   } catch {
     if (current === version)
       target.textContent = label(

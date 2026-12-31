@@ -1,3 +1,4 @@
+import { label, sportIcon, sportNames } from "./sports.js";
 import { t, zh, locale } from "./data.js";
 import { hongKongOpen } from "./featured.js";
 
@@ -19,7 +20,63 @@ function americanos(venue, url, sessions) {
     };
   });
 }
+// https://www.ppatour-asia.com/pro-tour/ · dates checked 31 Dec 2026
+const tour = [
+  [
+    "Bangkok Open",
+    "bangkok-open",
+    "01-27",
+    "01-31",
+    () => t("Thailand", "泰國"),
+  ],
+  [
+    "Helios Cup · Manila",
+    "ppa-asia-125-helios-cup",
+    "02-11",
+    "02-14",
+    () => label("Philippines", "菲律賓", "菲律宾", "フィリピン", "Filipinas"),
+  ],
+  [
+    "Gapyeong Korea Herald Challenge Cup",
+    "gapyeong-korea-herald-challenge-cup",
+    "02-19",
+    "02-21",
+    () => label("South Korea", "韓國", "韩国", "韓国", "Corea del Sur"),
+  ],
+  [
+    "Manila Open",
+    "manila-open",
+    "02-24",
+    "02-28",
+    () => label("Philippines", "菲律賓", "菲律宾", "フィリピン", "Filipinas"),
+  ],
+  [
+    "Penang Open",
+    "penang-open",
+    "03-16",
+    "03-20",
+    () => label("Malaysia", "馬來西亞", "马来西亚", "マレーシア", "Malasia"),
+  ],
+  [
+    "Ho Chi Minh City Open",
+    "ho-chi-minh-city-open",
+    "03-31",
+    "04-04",
+    () => label("Vietnam", "越南", "越南", "ベトナム", "Vietnam"),
+  ],
+].map(([name, slug, start, end, location]) => ({
+  name: "PPA Asia · " + name,
+  slug: slug + "-2027",
+  url: "https://www.ppatour-asia.com/tournament/2027/" + slug + "-2027/",
+  start: "2027-" + start,
+  end: "2027-" + end,
+  location,
+  game: "pickleball",
+}));
+const checkEntry = () =>
+  label("Check entry", "查看報名", "查看报名", "申込を確認", "Ver inscripción");
 const events = [
+  ...tour,
   hongKongOpen,
   ...americanos(
     "Ma Wan Sports",
@@ -142,13 +199,15 @@ const format = () =>
     timeZone: "Asia/Hong_Kong",
   });
 const country = (e) =>
-  e.slug.includes("hong-kong")
-    ? t("Hong Kong", "香港")
-    : e.slug.includes("dubai")
-      ? t("UAE", "阿聯酋")
-      : e.slug.includes("indonesia")
-        ? t("Indonesia", "印尼")
-        : t("Thailand", "泰國");
+  e.location
+    ? e.location()
+    : e.slug.includes("hong-kong")
+      ? t("Hong Kong", "香港")
+      : e.slug.includes("dubai")
+        ? t("UAE", "阿聯酋")
+        : e.slug.includes("indonesia")
+          ? t("Indonesia", "印尼")
+          : t("Thailand", "泰國");
 function reminder(e, now) {
   const date = (ms) =>
     new Date(ms).toISOString().slice(0, 10).replaceAll("-", "");
@@ -157,7 +216,7 @@ function reminder(e, now) {
   const fields = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Padel HK//Calendar//EN",
+    "PRODID:-//Rally852//Calendar//EN",
     "BEGIN:VEVENT",
     "UID:" + e.slug + "@padel-hk",
     "DTSTAMP:" + stamp(now),
@@ -193,11 +252,14 @@ function row(event, now) {
   const isClosed =
     now >=
     (deadline ?? Date.parse(event.begins || event.start + "T00:00:00+08:00"));
+  const game = event.game || "padel";
   const status = isClosed
     ? t("Closed", "已截止")
-    : deadline || (event.begins && !pending)
-      ? t("Open now", "接受報名")
-      : t("Pending", "尚未開放");
+    : event.game
+      ? checkEntry()
+      : deadline || (event.begins && !pending)
+        ? t("Open now", "接受報名")
+        : t("Pending", "尚未開放");
   const dates = format().formatRange(
     new Date(event.start),
     new Date(event.end),
@@ -221,7 +283,7 @@ function row(event, now) {
     : event.venue
       ? `<small>${event.venue} · HKCPA</small>`
       : "";
-  return `<tr data-kind="${event.begins ? "El Americano" : t("Tournament", "賽事")}" data-country="${country(event)}" data-status="${status}"><td>${dates}<small><a download="${event.slug}.ics" href="${reminder(event, now)}">${t("+ Calendar", "加入日曆")}</a></small></td><td><a class="event" href="${eventUrl(event)}">${event.name} <span aria-hidden="true">↗</span></a>${info}</td><td class="${!isClosed && !pending && (deadline || event.begins) ? "open" : ""}">${status}${cutoff ? `<small>${pending ? t("Opens ", "開始報名 ") : t("Closes ", "截止 ")}${cutoff} HKT</small>` : ""}</td></tr>`;
+  return `<tr data-game="${game}" data-kind="${event.begins ? "El Americano" : t("Tournament", "賽事")}" data-country="${country(event)}" data-status="${status}"><td>${dates}<small><a download="${event.slug}.ics" href="${reminder(event, now)}">${t("+ Calendar", "加入日曆")}</a></small></td><td><small class="eventSport">${sportIcon(game)}${sportNames()[game]}</small><a class="event" href="${eventUrl(event)}">${event.name} <span aria-hidden="true">↗</span></a>${info}</td><td class="${!isClosed && !pending && (deadline || event.begins) ? "open" : ""}">${status === checkEntry() ? `<a href="${eventUrl(event)}">${status} ↗</a>` : status}${cutoff ? `<small>${pending ? t("Opens ", "開始報名 ") : t("Closes ", "截止 ")}${cutoff} HKT</small>` : ""}</td></tr>`;
 }
 export function calendarRows(now = Date.now()) {
   return events.map((e) => row(e, now)).join("");
@@ -247,6 +309,7 @@ export function calendar(now = Date.now()) {
         t("Open now", "接受報名"),
         t("Pending", "尚未開放"),
         t("Closed", "已截止"),
+        checkEntry(),
       ],
     ],
   ]

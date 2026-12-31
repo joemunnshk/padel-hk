@@ -1,3 +1,4 @@
+import { locations } from "./pickle-venues.js";
 import { locale, t, tr } from "./data.js";
 
 // Keep proper names and booking URLs separate from the translated labels.
@@ -14,6 +15,135 @@ export const sportNames = () => ({
   ),
   both: label("Both", "全部", "全部", "両方", "Ambos"),
 });
+export function sportIcon(key) {
+  if (key === "both") return "";
+  const padel = key === "padel";
+  return `<svg class="sportIcon" aria-hidden="true" viewBox="0 0 36 36" fill="currentColor"><g transform="rotate(37 17 18)">
+ <rect x="14.5" y="19" width="5" height="16" rx="1.5"/>
+ ${padel ? '<path d="M17 25Q6 19 6 11a11 10 0 0 1 22 0q0 8-11 14"/><path stroke="#c3f134" stroke-width="2.4" stroke-dasharray="2.5 2.5" d="M11 7h13M11 12h13M13 17h8"/>' : '<rect x="7" y="1" width="20" height="22" rx="5"/><path stroke="#62d4ff" stroke-width="4" d="M7 15h20"/>'}
+ </g><circle cx="27" cy="27" r="7.4" fill="${padel ? "#c3f134" : "#ffac56"}" stroke="#073930" stroke-width="1.6"/>
+ ${padel ? '<path d="M21 24q8-1 9 9" fill="none" stroke="#436718" stroke-width="1.6"/>' : '<path d="M24 24h6m-6 6h6" stroke="#523311" stroke-width="3" stroke-linecap="round" stroke-dasharray=".1 5.9"/><circle cx="27" cy="27" r="1.5" fill="#523311"/>'}</svg>`;
+}
+export function sportButtons(sport, both = true) {
+  return `<div role="group" class="sports">${Object.entries(sportNames())
+    .filter(([k]) => both || k !== "both")
+    .map(
+      ([k, v]) =>
+        `<button data-sport="${k}" aria-pressed="${k === sport}">${sportIcon(k)}${v}</button>`,
+    )
+    .join("")}</div>`;
+}
+const nativeDistricts = {
+  "Central and Western": "中西",
+  Eastern: "東",
+  Islands: "離島",
+  "Kowloon City": "九龍城",
+  "Kwai Tsing": "葵青",
+  "Kwun Tong": "觀塘",
+  North: "北",
+  "Sai Kung": "西貢",
+  "Sha Tin": "沙田",
+  "Sham Shui Po": "深水埗",
+  Southern: "南",
+  "Tai Po": "大埔",
+  "Tsuen Wan": "荃灣",
+  "Tuen Mun": "屯門",
+  "Wan Chai": "灣仔",
+  "Wong Tai Sin": "黃大仙",
+  "Yau Tsim Mong": "油尖旺",
+  "Yuen Long": "元朗",
+};
+export const districts = Object.keys(nativeDistricts);
+const districtName = (d) =>
+  ["zh", "zh-CN"].includes(locale) ? tr(nativeDistricts[d] + "區") : d;
+const originalDistricts = {
+  mw: "Tsuen Wan",
+  gp: "Tai Po",
+  db: "Islands",
+  pm: "Kowloon City",
+  tp: "Eastern",
+  sk: "Sai Kung",
+  212: "Southern",
+  city: "Eastern",
+  pod: "Kwun Tong",
+};
+const arena =
+  "https://www.lcsd.gov.hk/en/facilities/facilitieslist/landsports/sportscentres/opening_up_arena.html";
+const outdoor =
+  "https://www.lcsd.gov.hk/en/facilities/facilitieslist/landsports/freeoutdoor/opening_up_badminton_courts.html";
+const free = () => label("Free", "免費", "免费", "無料", "Gratis");
+function moreCourts() {
+  const walk = label(
+    "Walk in · first come, first served",
+    "即場使用，先到先得",
+    "现场使用，先到先得",
+    "予約不要・先着順",
+    "Sin reserva, por orden de llegada",
+  );
+  const notes = {
+    arena: label(
+      "SmartPLAY · check pickleball sessions before booking",
+      "SmartPLAY · 先查匹克球時段",
+      "SmartPLAY · 先查匹克球时段",
+      "SmartPLAYでピックルボール枠を確認",
+      "Consulta los turnos de pickleball en SmartPLAY",
+    ),
+    reserve: label(
+      "Reserve via SmartPLAY",
+      "於 SmartPLAY 預約",
+      "在 SmartPLAY 预约",
+      "SmartPLAYで予約",
+      "Reserva en SmartPLAY",
+    ),
+    lines:
+      walk +
+      " · " +
+      label(
+        "Lines only, bring a net",
+        "只有場線，自備球網",
+        "只有场线，自备球网",
+        "ラインのみ、ネット持参",
+        "Solo líneas, trae red",
+      ),
+    walk,
+  };
+  return locations.map(
+    ([slug, name, area, district, lat, lng, kind, address, booking]) => {
+      const publicCourt = !!notes[kind],
+        isArena = kind === "arena";
+      return {
+        id: "pb-" + slug,
+        name,
+        area,
+        district,
+        aliases: slug,
+        coords: [lat, lng],
+        address: address || name + ", " + area,
+        pickle: {
+          type: isArena || kind === "in" ? indoor : "Outdoor",
+          public: publicCourt,
+          price: publicCourt && !isArena ? 0 : undefined,
+          note:
+            notes[kind] ||
+            label(
+              "Confirm availability before travelling",
+              "出發前先確認場地",
+              "出发前先确认场地",
+              "出発前に空きを確認",
+              "Confirma disponibilidad antes de ir",
+            ),
+          url: publicCourt
+            ? isArena
+              ? arena
+              : outdoor
+            : booking ||
+              "https://pickle.hk/en/courts/" + encodeURIComponent(slug),
+          action: publicCourt ? "LCSD ↗" : !booking ? "Pickle HK ↗" : null,
+        },
+      };
+    },
+  );
+}
 export const kitLabel = () =>
   label(
     "Paddles & rackets",
@@ -45,6 +175,17 @@ const lessons =
   "https://212hk.com/pickleball-lessons-clinics-coaching-hong-kong/";
 export function venues(clubs) {
   const shared = {
+    db: {
+      count: 2,
+      type: "Outdoor",
+      note: label(
+        "Check member and guest terms",
+        "查看會員及訪客條款",
+        "查看会员及访客条款",
+        "会員・ゲスト条件を確認",
+        "Consulta condiciones para socios e invitados",
+      ),
+    },
     mw: {
       count: 2,
       type: "Outdoor",
@@ -140,28 +281,35 @@ export function venues(clubs) {
     },
   ];
   for (const c of extra) c.pickle.type = indoor;
-  return [...base, ...extra];
+  return [...base, ...extra]
+    .map((c) => ({ ...c, district: originalDistricts[c.id] }))
+    .concat(moreCourts());
 }
 export function matchesSport(c, sport) {
   return sport === "both" || (sport === "padel" ? !!c.padel : !!c.pickle);
 }
 export function sportBar(sport, showMap) {
-  return `<div class="sportBar"><div role="group" class="sports">${Object.entries(
-    sportNames(),
-  )
-    .map(
-      ([k, v]) =>
-        `<button data-sport="${k}" aria-pressed="${k === sport}">${v}</button>`,
-    )
-    .join(
-      "",
-    )}</div><div class="sportLinks">${sportLinks()}</div><button id="mapToggle" aria-pressed="${showMap}" aria-controls="courtMap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17M15 5v17"/></svg>${mapLabel()}</button></div>`;
+  return `<div class="sportBar">${sportButtons(sport)}<div class="sportLinks">${sportLinks()}</div><button id="mapToggle" aria-pressed="${showMap}" aria-controls="courtMap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17M15 5v17"/></svg>${mapLabel()}</button></div>`;
 }
-export const browse = { q: "", indoor: false, shared: false, sort: "" };
+export const browse = {
+  q: "",
+  district: "",
+  indoor: false,
+  free: false,
+  shared: false,
+  sort: "",
+};
 export function browseControls(mapBox) {
-  return `<div class="browseControls"><select id="sportOrder" aria-label="${tr("Sort by")}">${["Recommended", "Lowest price", "Name A–Z"].map((v, i) => `<option value="${i ? v : ""}">${tr(v)}</option>`).join("")}</select><label><input type="checkbox" id="indoors"> ${tr("Indoor")}</label><label><input type="checkbox" id="shared"> ${label("Both sports here", "兩項皆有", "两项都有", "両方できる施設", "Ambos en el mismo club")}</label><output id="sportCount"></output><button id="clearSports">${t("Clear filters", "清除篩選")}</button></div>
+  const all = label(
+    "All districts",
+    "全部地區",
+    "全部地区",
+    "全地区",
+    "Todos los distritos",
+  );
+  return `<div class="browseControls"><select id="district" aria-label="${all}"><option value="">${all}</option>${districts.map((d) => `<option value="${d}">${districtName(d)}</option>`).join("")}</select><select id="sportOrder" aria-label="${tr("Sort by")}">${["Recommended", "Lowest price", "Name A–Z"].map((v, i) => `<option value="${i ? v : ""}">${tr(v)}</option>`).join("")}</select><label><input type="checkbox" id="indoors"> ${tr("Indoor")}</label><label><input type="checkbox" id="freeOnly"> ${free()}</label><label><input type="checkbox" id="shared"> ${label("Both sports here", "兩項皆有", "两项都有", "両方できる施設", "Ambos en el mismo club")}</label><output id="sportCount"></output><button id="clearSports">${t("Clear filters", "清除篩選")}</button></div>
  ${mapBox}<div id="sportResults"></div>
- <p class="publicLinks">${label("Public pickleball courts", "公共匹克球場", "公共匹克球场", "公共ピックルボールコート", "Pistas públicas de pickleball")} · <a href="https://www.lcsd.gov.hk/en/facilities/facilitieslist/landsports/sportscentres/opening_up_arena.html">SmartPLAY</a> · <a href="https://www.lcsd.gov.hk/en/facilities/facilitieslist/landsports/freeoutdoor/opening_up_badminton_courts.html">${label("Free outdoor courts", "免費戶外場", "免费户外场", "無料屋外コート", "Pistas gratuitas al aire libre")}</a></p>`;
+ <p class="publicLinks"><a href="https://pickle.hk/en/courts/map">${label("Venue data and approximate map pins from Pickle HK", "場地及概約位置資料來自 Pickle HK", "场地及大致位置资料来自 Pickle HK", "施設・概略位置情報提供 Pickle HK", "Datos y ubicaciones aproximadas de Pickle HK")}</a> · ${label("Public pickleball courts", "公共匹克球場", "公共匹克球场", "公共ピックルボールコート", "Pistas públicas de pickleball")} · <a href="${arena}">SmartPLAY</a> · <a href="${outdoor}">${label("Free outdoor courts", "免費戶外場", "免费户外场", "無料屋外コート", "Pistas gratuitas al aire libre")}</a></p>`;
 }
 export const padelPrice = (c) => (c.price * 60) / (c.minutes || 60);
 export function results(clubs, sport, filters = browse) {
@@ -174,11 +322,13 @@ export function results(clubs, sport, filters = browse) {
   const price = (c) =>
     Math.min(
       c.padel && sport !== "pickleball" ? padelPrice(c) : Infinity,
-      (sport !== "padel" && c.pickle?.price) || Infinity,
+      sport !== "padel" ? (c.pickle?.price ?? Infinity) : Infinity,
     );
   const list = venues(clubs).filter(
     (c) =>
       matchesSport(c, sport) &&
+      (!filters.district || c.district === filters.district) &&
+      (!filters.free || c.pickle?.price === 0) &&
       (!filters.shared || (c.padel && c.pickle)) &&
       (!filters.indoor ||
         (sport !== "padel" && c.pickle?.type === indoor) ||
@@ -191,6 +341,9 @@ export function results(clubs, sport, filters = browse) {
           c.aliases,
           c.address,
           c.region,
+          c.district,
+          nativeDistricts[c.district],
+          districtName(c.district),
           sport !== "pickleball" && c.padel ? sportNames().padel : "",
           sport !== "padel" && c.pickle ? sportNames().pickleball : "",
           c.pickle?.type,
@@ -219,11 +372,13 @@ export function venueCard(c, sport, heart) {
   const names = sportNames(),
     p = c.pickle;
   const rate = (n) =>
-    n
-      ? `${t("From ", "由 ")}HK$${n} <small>${t("per court per hour", "每場每小時")}</small><small>HK$${n / 4} ${t("each · 4 players", "每人 · 四人")}</small>`
-      : t("Check rate", "查詢價格");
+    n === 0
+      ? free()
+      : n
+        ? `${t("From ", "由 ")}HK$${n} <small>${t("per court per hour", "每場每小時")}</small><small>HK$${n / 4} ${t("each · 4 players", "每人 · 四人")}</small>`
+        : t("Check rate", "查詢價格");
   const line = (name, price, access, note, url) =>
-    `<div class="sportLine"><div><b>${name}</b> · ${price}<small>${access} · ${note}</small></div><a href="${url}">${name === names.padel ? t("More details", "更多資料") : label("Check & book ↗", "查詢及訂場 ↗", "查询和预订 ↗", "確認・予約 ↗", "Ver y reservar ↗")}</a></div>`;
+    `<div class="sportLine"><div><b>${sportIcon(name === names.padel ? "padel" : "pickleball")}${name}</b> · ${price}<small>${access} · ${note}</small></div><a href="${url}">${name === names.padel ? t("More details", "更多資料") : p.action || label("Check & book ↗", "查詢及訂場 ↗", "查询和预订 ↗", "確認・予約 ↗", "Ver y reservar ↗")}</a></div>`;
   return `<section class="sportVenue" id="place-${c.id}"><small>${tr(c.area)}</small><h2>${c.name}</h2>${heart(c)}
  ${sport === "both" && c.padel ? line(names.padel, (c.id === "gp" ? "≈ " : "") + rate(padelPrice(c)), tr(c.access), tr(c.size), "#club/" + c.id) : ""}
  ${p ? line(names.pickleball, rate(p.price), tr(p.public ? "No membership required" : "Check with club"), [tr(p.type) + (p.count ? " × " + p.count : ""), p.note].join(" · "), p.url) : ""}
@@ -232,18 +387,18 @@ export function venueCard(c, sport, heart) {
 
 export function sportGuides(clubs, guides) {
   const names = sportNames();
-  const coaching = `<h1>${coachLabel()}</h1><p><a href="#coaching/padel">${names.padel}</a> · <a href="#coaching/pickleball">${names.pickleball}</a> · <a href="#equipment">${kitLabel()}</a></p>
- <h2 id="coach-pickleball">${names.pickleball}</h2>
+  const coaching = `<h1>${coachLabel()}</h1><p><a href="#coaching/padel">${sportIcon("padel")}${names.padel}</a> · <a href="#coaching/pickleball">${sportIcon("pickleball")}${names.pickleball}</a> · <a href="#equipment">${kitLabel()}</a></p>
+ <h2 id="coach-pickleball">${sportIcon("pickleball")}${names.pickleball}</h2>
  <p><b>Danny Tse · 212HK</b><br>Wong Chuk Hang · <a href="https://212hk.com/beginner-pickleball-clinics-with-coach-danny/">${tr("Beginner")} ↗</a></p>
  <p><b>Armillo Bobby · 212HK</b><br>Wong Chuk Hang · <a href="${lessons}">${label("Private lessons and clinics", "私人及小組課", "私人和小组课", "個人・グループレッスン", "Clases particulares y en grupo")} ↗</a></p>
  <p><b>The One Academy</b><br>GO PARK Sai Sha · <a href="${academy}">${names.pickleball} + ${names.padel} ↗</a></p>
  ${guides.coaching.replace("<h1>", '<h2 id="coach-padel">').replace("</h1>", "</h2>")}`;
   const equipment = `<h1>${kitLabel()}</h1>
  <p>${label("Trying a new sport? Rent first. Ask how many are available and whether balls are included.", "初次打球可先租拍。預約時確認數量及是否包球。", "初次打球可先租拍。预约时确认数量及是否含球。", "初めてならまずレンタル。数とボールの有無を確認しましょう。", "Primero prueba una de alquiler. Pregunta cuántas hay y si incluyen pelotas.")}</p>
- <h2>${names.pickleball}</h2><p>${label("Start with a wide face and a grip you can hold loosely. Try soft shots at the kitchen line before testing a longer paddle for reach.", "先試闊拍面和能輕鬆握住的手柄。在非截擊區線練習輕擊，再試長拍。", "先试宽拍面和能轻松握住的手柄。在非截击区线练习轻击，再试长拍。", "まずは幅広で軽く握れるパドルを。キッチンラインで柔らかいショットを試してから、長めのモデルと比べましょう。", "Empieza con una cara ancha y un agarre cómodo. Prueba golpes suaves junto a la zona de no volea y compara con una pala más larga.")}</p>
+ <h2>${sportIcon("pickleball")}${names.pickleball}</h2><p>${label("Start with a wide face and a grip you can hold loosely. Try soft shots at the kitchen line before testing a longer paddle for reach.", "先試闊拍面和能輕鬆握住的手柄。在非截擊區線練習輕擊，再試長拍。", "先试宽拍面和能轻松握住的手柄。在非截击区线练习轻击，再试长拍。", "まずは幅広で軽く握れるパドルを。キッチンラインで柔らかいショットを試してから、長めのモデルと比べましょう。", "Empieza con una cara ancha y un agarre cómodo. Prueba golpes suaves junto a la zona de no volea y compara con una pala más larga.")}</p>
  <p><a href="${dink}">Dink City ↗</a> · ${included()}</p>
  <p><a href="${court212}">212HK ↗</a> · ${label("Add paddle rental at checkout.", "結帳時加租球拍。", "结账时加租球拍。", "予約時にパドルを追加できます。", "Añade una pala de alquiler al pagar.")}</p>
- <h2>${names.padel}</h2>
+ <h2>${sportIcon("padel")}${names.padel}</h2>
  <p><a href="#tools/rackets">${t("Which racket should I try?", "怎樣選球拍？")} →</a></p>
  ${clubs
    .filter((c) => ["mw", "sk"].includes(c.id))

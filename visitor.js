@@ -169,24 +169,3 @@ export function searchKind(value) {
 export function isPast(p, now = Date.now()) {
   return Date.parse(p.date + "T" + p.time + ":00+08:00") <= now;
 }
-export function localTime(value) {
-  if (document.documentElement.dataset.clock !== "12") return value;
-  return value.replace(
-    /\b([01]\d|2[0-3]):([0-5]\d)\b(?! [ap]m)/g,
-    (_, h, m) => (+h % 12 || 12) + ":" + m + (+h >= 12 ? " pm" : " am"),
-  );
-}
-export function formatTimes(root) {
-  if (document.documentElement.dataset.clock !== "12") return;
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  while (walker.nextNode()) {
-    const n = walker.currentNode;
-    if (
-      !n.parentElement.closest(
-        "input,textarea,#score,#rounds,#members,option",
-      ) &&
-      n.data.includes(":")
-    )
-      n.data = localTime(n.data);
-  }
-}
