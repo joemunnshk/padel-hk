@@ -2807,3 +2807,61 @@ header .brand span span {color:#b74b22;}
   .listing [data-sport-view=both] .sportFacts .courtRate small {display:block;}
 }
 .listing .sportFacts .courtRate>small {display:inline-block;max-width:100%;}
+
+/* Discovery and club sessions */
+body:has(.landing){background:var(--paper)}
+.landing.wrap{max-width:1060px;width:92%;padding:18px 0 40px}
+.landingHero .wrap>div,.sessionCard>div:first-child{display:flex;align-items:center;gap:6px;font-weight:700}
+.landingHero .wrap>div{gap:4px;flex-wrap:wrap}
+.landing .sportIcon,.landingHero .sportIcon{width:24px;height:24px}
+.paths,.landingCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.paths{grid-template-columns:repeat(3,minmax(0,1fr))}
+.landingTile,.sessionCard,.host{display:flex;flex-direction:column;gap:6px;background:#fffdf6;padding:18px;border-radius:15px;border:1px solid #d8d5bc;color:var(--ink);text-decoration:none}
+.landingTile:hover,.landingTile:focus-visible{border-color:var(--green);background:#edf6e9}
+.landingTile strong,.sessionCard h3{font-size:20px;margin:0;letter-spacing:-.03em;line-height:1.2}
+.landingTile span,.sessionCard p,.sessionCard>div:first-child{font-size:15px;color:var(--muted);margin:0}
+.paths a:nth-child(2){background:var(--ink);color:#fff}
+.paths a:nth-child(2) span{color:#eff8d4}
+.paths a:hover strong{text-decoration:underline}
+.landingGroup{margin-top:24px}
+.landingGroup>div:first-child,.sessionPrice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.landingGroup h2,.joinPage h1{font:italic 800 28px/1.2 Georgia,serif;letter-spacing:-.04em;margin:0;color:var(--ink)}
+.joinPage h1{font-size:38px}
+.landingGroup a:not(.landingTile),.sessionPrice a,.host a{font-weight:700;color:#07624f}
+.sessionPrice{margin:auto 0 0;padding-top:10px;border-top:1px solid #dbd8bf}
+.sessionCard p{padding-bottom:8px}
+.localArt{width:100%;height:76px;stroke:none;filter:sepia(.2)}
+.host{display:block;margin-top:24px}
+.landing summary{cursor:pointer;font-weight:700;padding:6px 0}
+.joinPage .sports{width:fit-content;background:#eae3cf}
+.joinFilters{display:flex;flex-wrap:wrap;align-items:end;width:100%;height:auto;max-width:none;gap:10px;padding:14px;border:1px solid #d8d5bc;border-radius:14px;background:#fffdf6;margin:14px 0;box-shadow:none}
+.joinFilters label{flex:1 1 140px;min-width:0;font-size:15px;display:grid;gap:4px;font-weight:700}
+.joinFilters :is(input,select){width:100%;height:44px;min-width:0;padding:6px;background:white;border:1px solid var(--control);border-radius:8px;font-size:16px}
+.joinFilters button{width:auto;height:auto;background:transparent;text-decoration:underline;padding:8px;color:var(--green)}
+.eventFilters.fields{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.eventFilters.fields label[hidden],.eventButtons[hidden],.eventButtons [hidden]{display:none}
+.eventButtons{display:flex;flex-wrap:wrap;gap:4px;border-radius:12px;background:#e9f0e7;padding:4px}
+.eventButtons button{min-height:42px;border-radius:9px;padding:7px 10px;font-size:15px;color:var(--ink);font-weight:650}
+.eventButtons button[aria-pressed=true]{background:var(--ink);color:white}
+#eventCount{flex-basis:100%}
+#pickleExtra:not([hidden]){display:flex;gap:15px;flex-wrap:wrap;flex-basis:100%}
+@media(max-width:695px){
+ .landingCards,.paths{grid-template-columns:1fr;gap:9px}
+ .landingTile,.sessionCard{padding:13px}
+ .landingHero .wrap>div{font-size:14px}
+ .hero.finder.landingHero::before{bottom:37px}
+ .landingGroup h2{font-size:24px}
+ .joinPage .sports{display:flex;width:100%}
+ .joinPage .sports button{padding:7px 3px;flex:auto;justify-content:center;font-size:15px}
+ .joinFilters label{flex-basis:120px}
+ .paths .landingTile{gap:2px}
+ .eventButtons button{flex:auto}
+ .eventButtons{width:100%}
+}
+.landing.joinPage {padding-top:20px}
+.landing.joinPage>p {margin:6px 0 14px}
+.eventButtons button {text-wrap:balance}
+@media(max-width:600px) {
+  .eventButtons button {flex:1 1 0;padding:5px 4px;min-width:65px;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+  .eventFilters.fields label,.eventFilters.fields select{width:100%}
+}

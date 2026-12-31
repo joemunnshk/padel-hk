@@ -26,7 +26,7 @@ export function guidesForBoth(root, page, sport) {
         "対角線にサーブ。サーブとリターンはバウンドさせます。0–0–2から始め、ラリーに勝ったチームをタップ。",
         "Saca en diagonal. Deja botar el saque y la devolución. Empieza con 0–0–2 y pulsa el equipo que gane cada jugada.",
       ),
-      "#tools",
+      "#rules/pickleball",
       l(
         "Rules & scorer",
         "規則及計分",

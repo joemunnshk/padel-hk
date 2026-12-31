@@ -1,3 +1,4 @@
+import { reviewAccess } from "./pickle-access.js";
 import { matchingRows, searchIndex } from "./court-search.js";
 import { locations } from "./pickle-venues.js";
 import { locale, t, tr } from "./data.js";
@@ -145,14 +146,7 @@ function moreCourts() {
     },
   );
 }
-export const kitLabel = () =>
-  label(
-    "Racket & paddle shops",
-    "球拍專門店",
-    "球拍专卖店",
-    "ラケット・パドル販売店",
-    "Tiendas de palas",
-  );
+export const kitLabel = () => label("Gear", "裝備", "装备", "用具", "Material");
 export const coachLabel = () =>
   label("Coaches", "教練", "教练", "コーチ", "Entrenadores");
 export const mapLabel = () => label("Map", "地圖", "地图", "地図", "Mapa");
@@ -198,6 +192,8 @@ export function venues(clubs) {
       ),
     },
     gp: {
+      public: true,
+      source: "https://www.hk01.com/即時體育/1093608",
       count: 6,
       type: "Outdoor",
       note: label(
@@ -283,7 +279,8 @@ export function venues(clubs) {
   for (const c of extra) c.pickle.type = indoor;
   return [...base, ...extra]
     .map((c) => ({ ...c, district: originalDistricts[c.id] }))
-    .concat(moreCourts());
+    .concat(moreCourts())
+    .map(reviewAccess);
 }
 export function matchesSport(c, sport) {
   return sport === "both" || (sport === "padel" ? !!c.padel : !!c.pickle);
@@ -311,7 +308,10 @@ export const browse = {
   sort: "",
 };
 export function browseControls(mapBox) {
-  return `<div class="browseControls" id="sportFilters" hidden><select id="sportOrder" aria-label="${tr("Sort by")}">${["Recommended", "Lowest price", "Name A–Z"].map((v, i) => `<option value="${i ? v : ""}">${tr(v)}</option>`).join("")}</select><label><input type="checkbox" id="indoors"> ${tr("Indoor")}</label><label><input type="checkbox" id="publicOnly"> ${tr("No membership required")}</label><label><input type="checkbox" id="freeOnly"> ${free()}</label><label><input type="checkbox" id="shared"> ${label("Both sports here", "兩項皆有", "两项都有", "両方できる施設", "Ambos en el mismo club")}</label><button id="weather" aria-expanded="false" aria-controls="conditions">${t("Weather", "天氣")}</button><section class="wide" id="conditions" hidden></section><button id="comparePickle">${t("Compare all", "全部比較")} · ${sportNames().pickleball}</button></div><div class="matchSummary"><output id="sportCount" aria-live="polite"></output><button id="clearSports">${t("Clear filters", "清除篩選")}</button></div>
+  return `<div class="browseControls" id="sportFilters" hidden><select id="sportOrder" aria-label="${tr("Sort by")}">${["Recommended", "Lowest price", "Name A–Z"].map((v, i) => `<option value="${i ? v : ""}">${tr(v)}</option>`).join("")}</select><div class="controls"><div class="tools"><button id="quickAccess">${tr("No membership required")}</button><button id="filter" aria-expanded="false" aria-controls="pickleExtra">${label("More filters", "更多篩選", "更多筛选", "詳細条件", "Más filtros")}</button></div>
+<details class="planOptions"><summary>${label("Travel, time & players", "交通、時間及人數", "交通、时间及人数", "移動・時間・人数", "Viaje, hora y jugadores")}</summary><div class="switch"><button id="pbStation">MTR</button><button id="pbTime">${label("Date & time", "日期時間", "日期时间", "日時", "Fecha y hora")}</button><button id="pbPlayers">${t("Players", "球員")}</button><a href="https://pickle.hk/en/availability/">${label("Pickleball slots", "匹克球空檔", "匹克球空档", "ピックルボール空き枠", "Horarios de pickleball")} ↗</a></div></details></div>
+<div class="results"><button id="comparePickle">${t("Compare all", "全部比較")}</button><button id="weather" aria-expanded="false" aria-controls="conditions"><svg aria-hidden="true"><use href="assets/icons.svg#CloudSun"/></svg> ${t("Weather", "天氣")}</button></div>
+<div class="wide" id="pickleExtra" hidden><label><input type="checkbox" id="indoors"> ${tr("Indoor")}</label><label><input type="checkbox" id="freeOnly"> ${free()}</label><label><input type="checkbox" id="shared"> ${label("Both sports here", "兩項皆有", "两项都有", "両方できる施設", "Ambos en el mismo club")}</label></div><section class="wide" id="conditions" hidden></section></div><div class="matchSummary"><output id="sportCount" aria-live="polite"></output><button id="clearSports">${t("Clear filters", "清除篩選")}</button></div>
  ${mapBox}<div id="sportResults"></div><div class="sportLinks"><a href="#guide">${t("First game", "新手指南")}</a>${sportLinks()}</div>
  <p class="publicLinks"><a href="https://pickle.hk/en/courts/map">${label("Venue data and approximate map pins from Pickle HK", "場地及概約位置資料來自 Pickle HK", "场地及大致位置资料来自 Pickle HK", "施設・概略位置情報提供 Pickle HK", "Datos y ubicaciones aproximadas de Pickle HK")}</a> · ${label("Public pickleball courts", "公共匹克球場", "公共匹克球场", "公共ピックルボールコート", "Pistas públicas de pickleball")} · <a href="${arena}">SmartPLAY</a> · <a href="${outdoor}">${label("Free outdoor courts", "免費戶外場", "免费户外场", "無料屋外コート", "Pistas gratuitas al aire libre")}</a></p>`;
 }
@@ -491,10 +491,10 @@ export function venueCard(c, sport, heart, options = {}) {
   const padel = sport === "padel" || (sport === "both" && c.padel);
   return `<section class="sportVenue" data-sport-view="${sport}" id="place-${c.id}"><div class="venueHeading"><div><div class="where"><span>${tr(c.area)}</span>${options.metro || ""}</div><h2>${c.name}</h2></div><svg class="landmark" viewBox="0 0 222 64" aria-hidden="true"><use href="assets/neighbourhoods.svg#${venueArt[c.id] || landmarks[c.area] || "towers"}"/></svg></div>${heart(c)}
  ${padel ? line("padel", options.price ?? (c.id === "gp" ? "≈ " : "") + rate(padelPrice(c)), tr(c.access), "#club/" + c.id) : ""}
- ${p ? line("pickleball", rate(p.price), tr(p.public ? "No membership required" : "Check with club"), p.url) : ""}
+ ${p ? line("pickleball", rate(p.price), pickleAccess(p), p.url) : ""}
  ${options.summary ? `<div class="sessionInfo">${options.summary}</div>` : ""}<details><summary aria-label="${label("Details & directions", "詳情及路線", "详情及路线", "詳細・アクセス", "Detalles y ruta")} · ${c.name}">${label("Details", "詳情", "详情", "詳細", "Detalles")}</summary>
  ${padel ? `<p>${names.padel} · ${tr(c.type)} · ${tr(c.size)}</p>${options.details || ""}` : ""}
- ${p ? `<p>${names.pickleball} · ${tr(p.type)}${p.count ? " × " + p.count : ""} · ${p.note}</p><button data-pbplan="${c.id}">${t("Plan a game", "計劃訂場")} · ${names.pickleball} →</button>` : ""}
+ ${p ? `<p>${names.pickleball} · ${tr(p.type)}${p.count ? " × " + p.count : ""} · ${p.note}${p.source ? ` · <a href="${p.source}">${label("Access information", "入場資料", "入场资料", "利用条件", "Acceso")} ↗</a>` : ""}</p><button data-pbplan="${c.id}">${splitLabel()} · ${names.pickleball} →</button>` : ""}
  <a class="sportAddress" href="${directionsFor(c)}">${c.address} ↗</a></details></section>`;
 }
 
@@ -519,13 +519,34 @@ export function sportGuides(clubs, guides) {
   const shop = (name, url, where) =>
     `<p><a href="${url}">${name} ↗</a><br>${where}</p>`;
   const equipment = `<h1>${kitLabel()}</h1>
- <h2>${sportIcon("pickleball")}${names.pickleball}</h2>
+ <h2>${sportIcon("pickleball")}${names.pickleball}</h2><div id="paddleGuide"></div>
  ${shop("Stackd", joola, "Wan Chai · Shop 338, Hopewell Mall, 183 Queen’s Road East")}
  ${shop("EC Sports", joola, "Kowloon Bay · Shop 11A, G/F, Jade Field Garden, 5–19 Ngau Tau Kok Road")}
  ${shop("212HK · Smash Point", "https://smashpoint.212hk.com/", "Wong Chuk Hang · 22 Heung Yip Road · " + online)}
- <h2>${sportIcon("padel")}${names.padel}</h2>
+ <h2>${sportIcon("padel")}${names.padel}</h2>${guides.racketGuide.replaceAll("h2>", "h3>")}
  ${shop("PADEL+", "https://padelplus.com.hk/", "Sai Kung · 4A Wang Kong Tsuen")}
  ${shop("Padel Lab Asia", "https://www.padellabasia.com/", online)}
  ${shop("Coco Padel", "https://www.cocopadel.com/hk-en", online)}`;
-  return { ...guides, coaching, equipment };
+  const { rotation, racketGuide, ...pages } = guides;
+  return { ...pages, coaching, equipment };
 }
+
+export const splitLabel = () =>
+  label(
+    "Split costs & invite",
+    "分攤費用及邀請",
+    "分摊费用及邀请",
+    "割り勘・招待",
+    "Repartir gastos e invitar",
+  );
+
+export const pickleAccess = (p) =>
+  p.access === "Check with club"
+    ? label(
+        "Membership unconfirmed",
+        "會籍要求待確認",
+        "会籍要求待确认",
+        "会員条件は要確認",
+        "Requisito de socio por confirmar",
+      )
+    : tr(p.access);

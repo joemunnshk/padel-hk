@@ -107,7 +107,7 @@ const checkEntry = () =>
     "受付状況を確認",
     "Consultar inscripción",
   );
-const events = [
+export const events = [
   ...[
     [
       "yau-tsim-mong",
@@ -326,6 +326,7 @@ function reminder(e, now) {
     encodeURIComponent([...fields, "END:VCALENDAR", ""].join("\r\n"))
   );
 }
+const junior = () => label("Youth", "青少年", "青少年", "ジュニア", "Juvenil");
 function row(event, now) {
   const deadline = event.closes ? Date.parse(event.closes) : null;
   const opens = event.opens && Date.parse(event.opens);
@@ -371,7 +372,7 @@ function row(event, now) {
       : event.venue
         ? `<small>${event.venue} · HKCPA</small>`
         : "";
-  return `<tr data-game="${game}" data-kind="${event.begins ? "El Americano" : t("Tournament", "賽事")}" data-country="${country(event)}" data-status="${status}"><td>${dates}<small><a download="${event.slug}.ics" href="${reminder(event, now)}">${t("+ Calendar", "加入日曆")}</a></small></td><td><small class="eventSport">${sportIcon(game)}${sportNames()[game]}</small><a class="event" href="${eventUrl(event)}">${event.name} <span aria-hidden="true">↗</span></a>${info}</td><td class="${!isClosed && !pending && (day || deadline || event.begins) ? "open" : ""}">${event.entry && !pending && !isClosed ? `<a href="${event.entry}">${status} ↗</a>` : status}${cutoff ? `<small>${pending ? t("Opens ", "開始報名 ") : t("Closes ", "截止 ")}${cutoff}${day ? "" : " HKT"}</small>` : ""}</td></tr>`;
+  return `<tr data-game="${game}" data-age="${event === hongKongOpen ? junior() + "|40+" : event.begins ? "18+" : event.from || event.slug.includes("promises") ? junior() : ""}" data-kind="${event.begins ? "El Americano" : t("Tournament", "賽事")}" data-country="${country(event)}" data-status="${status}"><td>${dates}<small><a download="${event.slug}.ics" href="${reminder(event, now)}">${t("+ Calendar", "加入日曆")}</a></small></td><td><small class="eventSport">${sportIcon(game)}${sportNames()[game]}</small><a class="event" href="${eventUrl(event)}">${event.name} <span aria-hidden="true">↗</span></a>${info}</td><td class="${!isClosed && !pending && (day || deadline || event.begins) ? "open" : ""}">${event.entry && !pending && !isClosed ? `<a href="${event.entry}">${status} ↗</a>` : status}${cutoff ? `<small>${pending ? t("Opens ", "開始報名 ") : t("Closes ", "截止 ")}${cutoff}${day ? "" : " HKT"}</small>` : ""}</td></tr>`;
 }
 export function calendarRows(now = Date.now()) {
   return events.map((e) => row(e, now)).join("");
@@ -389,6 +390,17 @@ export function calendar(now = Date.now()) {
       "kind",
       t("All formats", "全部賽制"),
       [t("Tournament", "賽事"), "El Americano"],
+    ],
+    [
+      "age",
+      label(
+        "All ages",
+        "所有年齡",
+        "所有年龄",
+        "年齢指定なし",
+        "Cualquier edad",
+      ),
+      [junior(), "18+", "40+"],
     ],
     [
       "status",

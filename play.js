@@ -63,7 +63,7 @@ export function guides(clubs) {
  <h2>${t("Where’s cheapest?", "哪裏場租最低？")}</h2><p>${t("Starting rates in HKD for one court per hour. Ma Wan’s opening offer and GO PARK’s estimated rates need a check at booking. A 90-minute slot in Sai Kung starts at HK$480.", "每場每小時港幣起價。馬灣開幕優惠及西沙參考價請在預約時確認。西貢每節90分鐘 HK$480 起。")}</p><table><thead><tr><th>${t("Venue", "場地")}</th><th>${t("From", "起價")}</th><th>${t("Booking", "預約")}</th></tr></thead><tbody>${costs}</tbody></table>
  <h2>${t("A weekend visit without a membership", "旅客免會籍之選")}</h2><p>${link("mw")} · ${t("Four players on a weekend pay HK$50 each for one hour under the offer. With four rental rackets and a pack of balls, budget HK$113.75 each before travel.", "週末優惠一小時四人每位 HK$50，加租四支球拍及一筒球後每位 HK$113.75，另計車費。")}</p><p>${link("gp")} · ${t("Choose a full-size court and register a booking account. Ask about rental before taking the bus.", "選擇標準場，先註冊帳戶，乘車前確認租拍。")}</p>
  <h2>${t("Rainy days and short MTR walks", "雨天及港鐵沿線")}</h2><p>${link("pm")} · ${t("Indoors at Kai Tak. A member needs eligible credits.", "啟德室內場，須合資格會員積分。")} ${link("tp")} · ${t("Near Tai Koo A1. Check that your booking is for one of the three roofed courts.", "近太古 A1，請確認已訂三個有蓋場之一。")}</p>
- <h2>${t("Who needs a pass?", "會費比較")}</h2>${clubs.map((c) => `<p>${link(c.id)} · ${membership(c)}</p>`).join("")}<p><a href="#tools/budget">${t("Calculate a monthly budget", "計算每月預算")}</a></p>`,
+ <h2>${t("Who needs a pass?", "會費比較")}</h2>${clubs.map((c) => `<p>${link(c.id)} · ${membership(c)}</p>`).join("")} <h2>${t("Monthly budget", "每月預算")}</h2><section class="kit" id="budget">${[t("Your share per visit incl. travel (HK$)", "每次個人費用連車費"), t("Visits per month", "每月次數"), t("Annual membership (HK$)", "年費")].map((s, i) => `<label>${s}<input type="number" value="${[100, 4, 0][i]}" min="0" step="any"></label>`).join("")}<output></output></section>`,
     coaching: `<h1>${t("Padel coaching in Hong Kong", "香港板式網球教練及課程")}</h1><p>${t("For a first lesson ask about group size, equipment, court hire and the language used on court. Confirm the price per student.", "首次上課前，確認人數、器材、場租、教學語言及每位收費。")}</p>
 <h2>The One Padel Academy</h2>
 <p><strong>Rayco Ramsés</strong> · ${t("Hong Kong head coach. Certified by the Spanish Padel Federation.", "香港總教練，持西班牙板式網球總會認證。")}</p>
@@ -75,16 +75,15 @@ export function guides(clubs) {
     )
       .map((id) => `<h2>${link(id)}</h2><p>${lessons[id]}</p>${coach(by(id))}`)
       .join("")}`,
-    tools: `<h1>${t("Game tools", "打球工具")}</h1><p><a href="#local">${t("Hong Kong court guide", "香港球場指南")}</a> · <a href="#coaching">${t("Coaching", "教練")}</a> · <a href="#guide">${t("First game", "新手指南")}</a></p>
+    rules: `<h1>${t("Rules & scoring", "規則與計分")}</h1><p><a href="#local">${t("Hong Kong court guide", "香港球場指南")}</a> · <a href="#coaching">${t("Coaching", "教練")}</a> · <a href="#guide">${t("First game", "新手指南")}</a></p>
  <h2>${t("How to play", "比賽規則")}</h2><svg class="courtDiagram" role="img" aria-label="${t("Serve diagonally into the opposite service box", "斜線發球至對角發球區")}" viewBox="0 0 400 210"><rect x="4" y="4" width="392" height="202" rx="4" fill="#08735a"/><path d="M200 105H337V200H200Z" fill="#c8f344"/><path d="M63 6V204M337 6V204M63 105H337M200 4V206" stroke="white" stroke-width="3"/><path d="M43 51L296 159" stroke="#fff" stroke-width="4" stroke-dasharray="6 5"/><g fill="#083930" stroke="white" stroke-width="2"><circle cx="43" cy="51" r="10"/><circle cx="296" cy="159" r="9"/></g></svg>
  <p>${t("Bounce the ball behind your service line, then strike at or below waist height into the diagonal box. You have two attempts. A serve that bounces in the box then hits the wire fence is a fault. Glass after the bounce is fine.", "於發球線後讓球落地彈起，在腰部或以下擊球至對角發球區。每分有兩次機會。發球落在區內後撞鐵網屬失誤，撞玻璃則可以。")}</p>
  <p>${t("Let the serve bounce before returning. During a rally you can volley or play off your glass after the first bounce. Return before the second bounce. Your shot must land on the other side’s floor before touching their wall or fence.", "接發球要先等球落地。對打時可截擊，或讓球落地一次再碰己方玻璃，在第二次落地前回球。回球要先落在對方地面才可碰對方牆或網。")}</p>
  <a href="https://www.padelfip.com/wp-content/uploads/2025/12/FIP_Rules-of-Padel-1.pdf">${t("Official FIP rules", "國際總會規則")}</a>
- <h2>${t("Score a set", "單盤計分")}</h2><p>${t("Advantage scoring. At 6–6, play to seven and win by two.", "採用佔先制，6–6 時搶七，須領先兩分。")}</p><section class="kit" id="score"></section>
- <h2>Americano / Mexicano</h2><p>${t("Enter one name per line. Americano rotates partners. Mexicano groups similar scores after round one. Rest turns come first. Enter each team’s points after every round.", "每行一個名字。Americano 輪換拍檔，Mexicano 由第二輪起按積分分組，優先平均輪休。每輪後填寫各隊得分。")}</p>
- <section class="kit"><label>${t("Players", "球員")}<textarea id="names" rows="5"></textarea></label><label>${t("Courts", "球場")}<input id="nc" type="number" min="1" max="7" value="1"></label><select aria-label="Format" id="format"><option>Americano</option><option>Mexicano</option></select><button id="startRound">${t("Generate rounds", "編排場次")}</button><div id="rounds"></div></section>
- <h2>${t("Monthly budget", "每月預算")}</h2><section class="kit" id="budget">${[t("Your share per visit incl. travel (HK$)", "每次個人費用連車費"), t("Visits per month", "每月次數"), t("Annual membership (HK$)", "年費")].map((s, i) => `<label>${s}<input type="number" value="${[100, 4, 0][i]}" min="0" step="any"></label>`).join("")}<output></output></section>
- <h2>${t("Which racket should I try?", "怎樣選球拍？")}</h2><section class="kit"><select id="racket" aria-label="${t("Playing style", "打法")}"><option>${t("Beginner or control", "初學或控球")}</option><option>${t("All-round", "全面型")}</option><option>${t("Attacking", "進攻型")}</option></select><output id="shape"></output></section>`,
+ <h2>${t("Score a set", "單盤計分")}</h2><p>${t("Advantage scoring. At 6–6, play to seven and win by two.", "採用佔先制，6–6 時搶七，須領先兩分。")}</p><section class="kit" id="score"></section>`,
+    rotation: ` <h2>Americano / Mexicano</h2><p>${t("Enter one name per line. Americano rotates partners. Mexicano groups similar scores after round one. Rest turns come first. Enter each team’s points after every round.", "每行一個名字。Americano 輪換拍檔，Mexicano 由第二輪起按積分分組，優先平均輪休。每輪後填寫各隊得分。")}</p>
+ <section class="kit"><label>${t("Players", "球員")}<textarea id="names" rows="5"></textarea></label><label>${t("Courts", "球場")}<input id="nc" type="number" min="1" max="7" value="1"></label><select aria-label="Format" id="format"><option>Americano</option><option>Mexicano</option></select><button id="startRound">${t("Generate rounds", "編排場次")}</button><div id="rounds"></div></section>`,
+    racketGuide: ` <h2>${t("Which racket should I try?", "怎樣選球拍？")}</h2><section class="kit"><select id="racket" aria-label="${t("Playing style", "打法")}"><option>${t("Beginner or control", "初學或控球")}</option><option>${t("All-round", "全面型")}</option><option>${t("Attacking", "進攻型")}</option></select><output id="shape"></output></section>`,
   };
 }
 
@@ -174,6 +173,9 @@ export function interactive(people, plan) {
   }
   el("score").translateGame = paint;
   paint();
+}
+export function setupRotation(people, plan) {
+  const el = (id) => document.getElementById(id);
   el("names").value = Array.from(
     { length: Math.max(4, plan.players) },
     (_, i) => people[i]?.label || t("Player ", "球員 ") + (i + 1),
@@ -266,6 +268,9 @@ export function interactive(people, plan) {
     }
     next();
   };
+}
+export function setupBudget() {
+  const el = (id) => document.getElementById(id);
   el("budget").oninput = () => {
     const values = [...el("budget").querySelectorAll("input")];
     const [cost, count, fee] = values.map((v) => +v.value);
@@ -276,6 +281,9 @@ export function interactive(people, plan) {
       : "—";
   };
   el("budget").oninput();
+}
+export function setupRacket() {
+  const el = (id) => document.getElementById(id);
   el("racket").onchange = () =>
     (el("shape").value = [
       t(

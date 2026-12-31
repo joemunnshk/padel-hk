@@ -177,23 +177,16 @@ export function rally(state, winner) {
 }
 const history = [opening()];
 export function gameTools(root, sport) {
-  const jump = root.querySelector(".jump");
-  const rotation = root.querySelector("#tool-rotation");
-  const padel = [root.querySelector("h1").nextElementSibling];
-  for (
-    let node = jump.nextElementSibling;
-    node !== rotation;
-    node = node.nextElementSibling
+  const padel = document.createElement("div");
+  const title = root.querySelector("h1");
+  while (
+    title.nextElementSibling &&
+    !title.nextElementSibling.matches(".backTop")
   )
-    padel.push(node);
-  padel.push(
-    root.querySelector("#tool-budget"),
-    root.querySelector("#budget"),
-    root.querySelector("#tool-rackets"),
-    root.querySelector("#racket").closest(".kit"),
-  );
-  rotation.insertAdjacentHTML(
-    "beforebegin",
+    padel.append(title.nextElementSibling);
+  title.after(padel);
+  padel.insertAdjacentHTML(
+    "afterend",
     `<section id="pickleTools"><h2>${l("Doubles scorer", "雙打計分", "双打计分", "ダブルス得点表", "Marcador de dobles")}</h2>
  <p>${l("Only the serving team scores. Call your score, their score, then server 1 or 2. The opening team starts on server 2. First to 11, win by two.", "只有發球方得分。依次報發球方得分、對方得分、發球員編號。首輪由第 2 位開始。先到 11 分並領先兩分勝。", "只有发球方得分。依次报发球方得分、对方得分、发球员编号。首轮由第 2 位开始。先到 11 分并领先两分胜。", "得点はサーブ側のみ。自分、相手、サーバー番号の順にコール。最初は第2サーバー。11点以上で2点差で勝利。", "Solo puntúa quien sirve. Canta tus puntos, los del rival y el número de servidor. Se empieza con el segundo servidor. A 11 con dos de ventaja.")}</p>
  <div class="kit pbScore"><output aria-live="polite"></output><div>${["A", "B"].map((team) => `<button>${l(team + " won rally", team + " 贏此球", team + " 赢此球", team + " がラリーに勝利", team + " ganó el punto")}</button>`).join("")}</div><div><button>${l("Undo", "復原", "撤销", "戻す", "Deshacer")}</button><button>${l("New game", "新一局", "新一局", "新しいゲーム", "Nuevo partido")}</button></div></div>
@@ -202,36 +195,6 @@ export function gameTools(root, sport) {
  <a href="https://usapickleball.org/pickleball-skills/level-one/how-to-play-pickleball/">USA Pickleball ↗</a> · <a href="#equipment">${kitLabel()} →</a></section>`,
   );
   const panel = root.querySelector("#pickleTools");
-  const fit = l(
-    "Choose a paddle",
-    "選球拍",
-    "选球拍",
-    "パドル選び",
-    "Elige pala",
-  );
-  panel.insertAdjacentHTML(
-    "beforeend",
-    `<div class="kit" id="tool-paddles"><label>${fit}<select id="paddleFit"><option value="control">${l("Control", "控制", "控制", "コントロール", "Control")}</option><option value="reach">${l("Reach", "延伸距離", "延伸距离", "リーチ", "Alcance")}</option></select></label><output></output></div>`,
-  );
-  const paddle = panel.querySelector("#paddleFit");
-  paddle.onchange = () =>
-    (paddle.closest(".kit").querySelector("output").textContent =
-      paddle.value === "control"
-        ? l(
-            "Try a wide face for more forgiving contact on soft shots.",
-            "試闊拍面，輕擊更易控制。",
-            "试宽拍面，轻击更易控制。",
-            "幅広のパドルで軽いショットを試しましょう。",
-            "Prueba una pala ancha para controlar golpes suaves.",
-          )
-        : l(
-            "Try an elongated paddle and check you can still react quickly at the net.",
-            "試長拍，確認網前反應仍靈活。",
-            "试长拍，确认网前反应仍灵活。",
-            "長めのパドルでネット際の反応を確認。",
-            "Prueba una pala alargada y comprueba tu rapidez en la red.",
-          ));
-  paddle.onchange();
   const [a, b, undo, reset] = panel.querySelectorAll("button");
   function draw() {
     const state = history.at(-1),
@@ -275,25 +238,43 @@ export function gameTools(root, sport) {
     draw();
   };
   draw();
-  pickSport(
-    root,
-    "tools",
-    sport,
-    (game) => {
-      panel.hidden = game === "padel";
-      padel.forEach((n) => {
-        const current = n.id ? root.querySelector("#" + n.id) : n;
-        current.hidden = !panel.hidden;
-      });
-      for (const a of jump.children)
-        a.hidden = !panel.hidden && a.hash !== "#tools/rotation";
-    },
-    ["#tools/rackets", "#tools/scoring", "#tools/rules", "#tools/budget"].includes(
-      location.hash,
-    ),
-  );
+  pickSport(root, "rules", sport, (game) => {
+    panel.hidden = game === "padel";
+    padel.hidden = !panel.hidden;
+  });
 }
-
+export function setupPaddle(panel) {
+  const fit = l(
+    "Choose a paddle",
+    "選球拍",
+    "选球拍",
+    "パドル選び",
+    "Elige pala",
+  );
+  panel.insertAdjacentHTML(
+    "beforeend",
+    `<div class="kit" id="tool-paddles"><label>${fit}<select id="paddleFit"><option value="control">${l("Control", "控制", "控制", "コントロール", "Control")}</option><option value="reach">${l("Reach", "延伸距離", "延伸距离", "リーチ", "Alcance")}</option></select></label><output></output></div>`,
+  );
+  const paddle = panel.querySelector("#paddleFit");
+  paddle.onchange = () =>
+    (paddle.closest(".kit").querySelector("output").textContent =
+      paddle.value === "control"
+        ? l(
+            "Try a wide face for more forgiving contact on soft shots.",
+            "試闊拍面，輕擊更易控制。",
+            "试宽拍面，轻击更易控制。",
+            "幅広のパドルで軽いショットを試しましょう。",
+            "Prueba una pala ancha para controlar golpes suaves.",
+          )
+        : l(
+            "Try an elongated paddle and check you can still react quickly at the net.",
+            "試長拍，確認網前反應仍靈活。",
+            "试长拍，确认网前反应仍灵活。",
+            "長めのパドルでネット際の反応を確認。",
+            "Prueba una pala alargada y comprueba tu rapidez en la red.",
+          ));
+  paddle.onchange();
+}
 function rankings() {
   const men = [
     ["Ben Johns", "17,030"],

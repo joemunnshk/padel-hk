@@ -54,11 +54,14 @@ export function byStation(list, key) {
   const km = (c) => distance(c.coords, stationCoords[key]);
   return list.slice().sort((a, b) => km(a) - km(b));
 }
-export const metroList = () =>
-  `<datalist id="mtrOptions">${stops
+export const metroOptions = () =>
+  stops
+    .slice()
     .sort((a, b) => name(a).localeCompare(name(b)))
-    .map((k) => `<option value="MTR ${name(k)}"></option>`)
-    .join("")}</datalist>`;
+    .map((k) => `<option value="MTR ${name(k)}">MTR ${name(k)}</option>`)
+    .join("");
+export const metroList = () =>
+  `<datalist id="mtrOptions">${metroOptions()}</datalist>`;
 export const placeholder = () =>
   l(
     "Venue, area or MTR",

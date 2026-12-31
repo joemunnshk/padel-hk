@@ -1,6 +1,6 @@
 import { venuePicker } from "./venue-picker.js";
 import { origins, name, mapOrigin } from "./transit.js";
-import { label as l, directionsFor } from "./sports.js";
+import { label as l, pickleAccess, directionsFor } from "./sports.js";
 import { t } from "./data.js";
 import { defaults, parsePlan } from "./group.js";
 import { isPast } from "./visitor.js";
@@ -82,7 +82,7 @@ export function picklePlan(dialog, list, id, slot, saved) {
     const c = venue();
     fields.fee.value = c.pickle.price ?? "";
     form.querySelector("#pbLinks").innerHTML =
-      `<a href="${c.pickle.url}">${c.pickle.action || l("Check & book ↗", "查詢及訂場 ↗", "查询和预订 ↗", "確認・予約 ↗", "Ver y reservar ↗")}</a> · <a href="${directionsFor(c) + (fields.start.value ? "&origin=" + encodeURIComponent(mapOrigin(fields.start.value)) + "&travelmode=transit" : "")}">${t("Directions", "路線")} ↗</a>`;
+      `<strong>${pickleAccess(c.pickle)}</strong><br><a href="${c.pickle.url}">${c.pickle.action || l("Check & book ↗", "查詢及訂場 ↗", "查询和预订 ↗", "確認・予約 ↗", "Ver y reservar ↗")}</a> · <a href="${directionsFor(c) + (fields.start.value ? "&origin=" + encodeURIComponent(mapOrigin(fields.start.value)) + "&travelmode=transit" : "")}">${t("Directions", "路線")} ↗</a>`;
   };
   choose();
   if (stored.place === venue().id) {

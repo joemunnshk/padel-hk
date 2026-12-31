@@ -28,7 +28,9 @@ const links = list
 const { guides: extra, arrival } = await import("../play.js");
 const { sportGuides } = await import("../sports.js");
 const additional = sportGuides(list, extra(list));
-const topics = ["guide", "ratings", "history", "local", "coaching", "equipment"];
+const { joinName, sessions } = await import("../discovery.js");
+additional.join = `<h1>${joinName()}</h1><p>${t("Join padel and pickleball sessions in Hong Kong without a partner. Check places and dates with each club.","個人報名香港板式網球及匹克球活動。請向球會確認日期及名額。")}</p><ul>${[...new Map(sessions().map(s=>[s.url,s])).values()].map(s=>`<li><a href="${s.url}">${s.venue} · ${s.name}</a></li>`).join("")}</ul>`;
+const topics = ["join","rules","guide", "ratings", "history", "local", "coaching", "equipment"];
 const home = base + (zh ? "?lang=zh" : "");
 const title = t("Hong Kong padel courts", "香港板式網球場地");
 const guides = topics.map((key) => [
@@ -71,7 +73,7 @@ function write(slug, name, desc, html, schema, photo = "harbour") {
 <link rel="stylesheet" href="${prefix}style.css"><link rel="stylesheet" href="${prefix}planning.css">
 <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", name, url, ...schema })}</script></head>
 <body>${header}
-<main id="content" tabindex="-1"><div class="reading wrap"><h1>${esc(name)}</h1>${html}<hr><a href="${home}">${t("Compare prices and plan a game", "比較場租及計劃訂場")}</a> · <a href="${base + dir}">${title}</a></div></main>${footer}
+<main id="content" tabindex="-1"><div class="reading wrap"><h1>${esc(name)}</h1>${html}<hr><a href="${home}#courts">${t("Compare courts", "比較球場")}</a> · <a href="${base + dir}">${title}</a></div></main>${footer}
 <script>
 const root=new URL("${prefix}",location.href);
 root.search=location.search;
