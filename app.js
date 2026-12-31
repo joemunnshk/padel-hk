@@ -438,8 +438,7 @@ let origin = Object.hasOwn(origins, query.get("from")) ? query.get("from") : "",
   plan = defaults(),
   people = [],
   goal = "cost",
-  scores = {},
-  view = "grid";
+  scores = {};
 const memory = loadGame();
 let profile = {};
 try {
@@ -506,7 +505,6 @@ try {
     Object.hasOwn(origins, localStorage.padelOrigin)
   )
     origin = localStorage.padelOrigin;
-  if (localStorage.padelView === "list") view = "list";
 } catch {}
 for (const [key, , , values] of filters)
   if (values.includes(query.get(key))) state[key] = query.get(key);
@@ -680,6 +678,26 @@ function sheet(title, html) {
   dialog.scrollTop = 0;
   $(".close").onclick = close;
 }
+function groupAdvancedFields(form, pickle) {
+  const advanced = document.createElement("details");
+  advanced.className = "wide advancedPlan";
+  advanced.innerHTML = `<summary>${label("Advanced", "進階設定", "高级设置", "詳細設定", "Opciones avanzadas")}</summary><div class="fields"></div>`;
+  const fields = advanced.querySelector(".fields");
+  const controls = pickle
+    ? ["courts", "fee", "extras"]
+        .map((k) => form.elements[k].parentElement)
+        .concat(form.elements.start.closest("details"))
+    : [...form.querySelectorAll(":scope > .roster, :scope > details")];
+  controls[0].before(advanced);
+  fields.append(...controls);
+  advanced.addEventListener(
+    "invalid",
+    () => {
+      advanced.open = true;
+    },
+    true,
+  );
+}
 function changePlan(c, game, id) {
   game ??= c
     ? "padel"
@@ -749,7 +767,8 @@ function changePlan(c, game, id) {
     const options = new Map(
       [...chosen, ...results(clubs, "pickleball", {})].map((c) => [c.id, c]),
     );
-    return picklePlan(dialog, [...options.values()], id, slot, saved);
+    picklePlan(dialog, [...options.values()], id, slot, saved);
+    return groupAdvancedFields($("#plan"), true);
   }
   venuePicker(
     $("#plan"),
@@ -758,6 +777,7 @@ function changePlan(c, game, id) {
     saved,
     true,
   );
+  groupAdvancedFields($("#plan"), false);
   if (!slot && !active && (!memory || isPast(plan))) $("#now").click();
   $("#forget").onclick = () => {
     if (
@@ -1036,10 +1056,10 @@ function picks(list) {
     })
     .join("")}</div>`;
 }
-function hourlyLabel(c) {
+function hourlyLabel(c, allRates = false) {
   const n = hourly(c);
   if (!n) return money(c);
-  if (!rangeMode) return money(c);
+  if (!allRates && !rangeMode) return money(c);
   const high = Math.max(n, c.peak || 0, c.weekend || 0);
   return (
     (c.id === "gp" ? "≈ " : high === n ? t("From ", "低至 ") : "") +
@@ -1085,11 +1105,6 @@ const normal = (s) => s.toLowerCase().replace(/[’'\s+.-]/g, "");
 function render() {
   if ($("#sportResults")) return renderSports();
   refreshScores();
-  $("#grid").classList.toggle("listMode", view === "list");
-  $("#view").textContent =
-    view === "list" ? t("Grid", "網格") : t("List", "列表");
-  $("#view").setAttribute("aria-pressed", view === "list");
-
   sync();
   $("#quickAccess").setAttribute(
     "aria-pressed",
@@ -1119,7 +1134,9 @@ function render() {
     }
   };
   const applied =
-    Object.keys(state).filter((k) => k !== "q" && state[k]).length +
+    Object.keys(state).filter((k) => k !== "q" && k !== "sort" && state[k])
+      .length +
+    Number(!!browse.district) +
     Number(!!origin) +
     Number(active || !rangeMode);
   $("#refine").textContent =
@@ -1500,7 +1517,7 @@ function setOrigin(code) {
 }
 function renderSports() {
   const applied = [
-    browse.sort,
+    browse.district,
     browse.publicOnly,
     browse.indoor,
     browse.free,
@@ -1547,6 +1564,7 @@ function renderSports() {
           sport === "both" && c.padel
             ? {
                 ...discovery(c),
+                price: `${hourlyLabel(c, true)} <small>${t("per court per hour", "每場每小時")}</small>`,
                 booking: slots(c, true),
                 details: `<a href="#club/${c.id}">${t("More details", "更多資料")} →</a>`,
               }
@@ -1627,14 +1645,12 @@ function bindSports() {
     $("#when").focus({ preventScroll: true });
   };
 
-  const actions = document.createElement("div");
-  actions.className = "browseActions";
-  const counts = $(".matchSummary");
-  counts.append(actions);
-  actions.innerHTML = `<a href="#guide">${label("First game?", "首次打球？", "首次打球？", "初めての方", "¿Primera vez?")}</a>`;
+  const actions = $("#sportFilters");
+  $(".matchSummary").append($("#sportOrder, [name=sort]"));
+  actions.prepend($("#district"));
   if (sport !== "padel")
     actions.insertAdjacentHTML(
-      "afterbegin",
+      "beforeend",
       `<a href="https://pickle.hk/en/availability/">${label("Pickleball slots", "匹克球空檔", "匹克球空档", "ピックルボール空き枠", "Horarios de pickleball")} ↗</a>`,
     );
   $("#district").value = browse.district;
@@ -1752,7 +1768,7 @@ function directory() {
         sort: "",
       });
       directory();
-      $("#district").focus({ preventScroll: true });
+      $("#refine").focus({ preventScroll: true });
     };
     const input = $(".hero input");
     if (input) {
@@ -1792,7 +1808,7 @@ function directory() {
 <div class="tools"><select name="sort" aria-label="${tr("Sort by")}">${["Recommended", ...filters.at(-1)[3]].map((v, i) => `<option value="${i ? v : ""}">${tr(v)}</option>`).join("")}</select><button id="quickAccess">${tr("No membership required")}</button><button id="filter"></button></div>
 <details class="planOptions" ${active || origin ? "open" : ""}><summary>${label("Travel, time & players", "交通、時間及人數", "交通、时间及人数", "移動・時間・人数", "Viaje, hora y jugadores")}</summary><div class="switch"><button id="near"></button><button id="trip"></button><button id="editPlayers"></button></div></details>
 </div>
-<div class="results"><button id="view"></button><button id="all">${t("Compare all", "全部比較")}</button><button id="weather" aria-controls="conditions" aria-expanded="false">${icon("CloudSun")}${t("Weather", "天氣")}</button></div>
+<div class="results"><button id="all">${t("Compare all", "全部比較")}</button><button id="weather" aria-controls="conditions" aria-expanded="false">${icon("CloudSun")}${t("Weather", "天氣")}</button></div>
 </div><div class="matchSummary"><output id="count" aria-live="polite"></output><button id="reset">${t("Clear filters", "清除篩選")}</button></div><div id="suggestion" aria-live="polite"></div>
 <p id="tripNote" class="caption" hidden></p><p id="accessNote" class="caption" hidden>${say("No club fee. Court hire still applies and a free booking account may be needed.", "毋須付會費，仍須支付場租，可能須註冊帳戶。", "入会費は不要です。コート料金や予約用アカウントが必要な場合があります。")}</p>
 <div id="chips"></div><section id="conditions" hidden></section>
@@ -1804,13 +1820,6 @@ ${page === "saved" ? "" : `<div class="upcoming"><h2>${t("Opening soon", "即將
   $("#quickAccess").onclick = () => {
     state.access =
       state.access === "No membership required" ? "" : "No membership required";
-    render();
-  };
-  $("#view").onclick = () => {
-    view = view === "list" ? "grid" : "list";
-    try {
-      localStorage.padelView = view;
-    } catch {}
     render();
   };
   $("#all").onclick = () => {
@@ -1907,7 +1916,7 @@ ${page === "saved" ? "" : `<div class="upcoming"><h2>${t("Opening soon", "即將
       $(".listing").scrollIntoView();
     };
   }
-  document.querySelectorAll(".tools select").forEach(
+  document.querySelectorAll(".matchSummary select[name=sort]").forEach(
     (el) =>
       (el.onchange = () => {
         if (searchKind(state.q || "") === "price") {

@@ -2565,3 +2565,146 @@ html:lang(es) .dock > * {
  #timePanel:not([hidden]) {grid-template-columns:repeat(2,minmax(0,1fr));}
  #timePanel input[type=date] {min-width:0;max-width:100%;box-sizing:border-box;}
 }
+
+/* Light court directory. Keep one reading order for sport, price and access. */
+:root {color-scheme:light;}
+body {background:white;}
+.hero.finder,main .wrap.listing {max-width:1060px;}
+.hero.finder {
+  width:min(92%,1060px);margin:12px auto 0;border-radius:16px;
+  background-size:auto 100%;background-position:right center;
+}
+.hero.finder .wrap {width:92%;padding-block:22px;}
+.hero.finder h1 {font-size:clamp(30px,4vw,43px);}
+.hero.finder form {height:52px;}
+.hero.finder form button {height:42px;min-height:42px;}
+.wrap.listing {width:min(92%,1060px);padding-top:15px;}
+.listing .sportBar .sports {flex:0 1 auto;}
+.listing .sportBar {gap:8px;}
+.listing .sportBar :is(#mapToggle,#when,#refine) {flex:none;background:white;}
+.listing .sportBar :is(#mapToggle,#when,#refine):is([aria-expanded=true],[aria-pressed=true]) {
+  color:var(--green);background:var(--pale);border-color:var(--green);
+}
+.listing #sportFilters #district {width:auto;min-width:0;flex:0 1 auto;}
+.listing .matchSummary {margin:6px 0 2px;color:var(--muted);font-size:15px;gap:0 10px;}
+.matchSummary select {
+  appearance:auto;color:var(--ink);background:transparent;font-size:15px;
+  font-weight:650;min-height:44px;margin-left:auto;max-width:65%;text-align:right;
+  text-align-last:right;padding-inline:4px;border:0;
+}
+.listing :is(#sportResults,#grid:not(.listMode)) {
+  display:block;margin:0;border-bottom:1px solid var(--line);
+}
+.listing .sportVenue {
+  display:grid;grid-template-columns:21% minmax(0,1fr) minmax(158px,17%) 44px;
+  column-gap:18px;align-items:center;
+  border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;
+  padding:16px 0;contain-intrinsic-size:auto 116px;
+}
+.listing .venueHeading {display:contents;}
+.listing .venueHeading>div {grid-area:1/2;align-self:end;max-width:none;min-width:0;}
+.listing .venueHeading .landmark {
+  grid-area:1/1/3/2;width:100%;max-width:222px;align-self:center;margin:0;
+}
+.listing .venueHeading .where {font-weight:550;color:var(--muted);font-size:14px;}
+.listing .sportVenue .venueHeading h2 {font-size:clamp(20px,2vw,23px);margin:2px 0 4px;}
+.listing :is(#grid,#sportResults) .sportVenue .heart {
+  position:static;grid-area:1/4;align-self:start;justify-self:end;
+}
+.listing .sportVenue .sportLine {display:contents;}
+.listing .sportFacts {grid-area:2/2;align-self:start;}
+.listing .sportFacts .courtRate {font-size:19px;margin:0 0 3px;}
+.listing .sportFacts .courtRate small {font-size:15px;}
+.listing .sportFacts .entryRule {font-size:16px;line-height:1.4;font-weight:750;color:var(--ink);}
+.listing .sportFacts .surface {margin:0;font-size:15px;font-weight:500;color:var(--muted);}
+.listing .sportLine>a {
+  grid-area:1/3;align-self:end;display:flex;justify-content:center;align-items:center;
+  width:100%;max-width:none;padding:10px 8px;font-size:16px;line-height:1.3;
+}
+.listing .sessionInfo {grid-column:2/-1;grid-row:3;}
+.listing .sportVenue details {
+  border:0;margin:0;padding:0;min-width:0;grid-area:2/3;align-self:start;
+}
+.listing .sportVenue details summary {
+  font-size:15px;min-height:44px;justify-content:center;gap:9px;
+}
+.listing .sportVenue details summary:after {
+  content:"+";font-size:20px;line-height:1;transform:none;border:0;width:auto;height:auto;margin:0;
+}
+.listing .sportVenue details[open] summary:after {content:"−";}
+.listing .sportVenue details[open] {
+  grid-area:auto/2/auto/-1;padding:0 16px 14px;background:#f4f9f6;border-radius:12px;margin-top:8px;
+}
+.listing .sportVenue details[open] summary {justify-content:space-between;}
+.listing .sportVenue[data-sport-view=both] .landmark {grid-row:1/4;}
+.listing .sportVenue[data-sport-view=both] .sportLine {
+  display:grid;grid-template-columns:subgrid;grid-column:2/4;padding:6px 0;gap:18px;border:0;
+}
+.listing .sportLine+.sportLine {border-top:1px solid var(--line);}
+.listing [data-sport-view=both] .sportFacts {grid-area:1/1;}
+.listing [data-sport-view=both] .sportFacts b {display:inline-flex;align-items:center;gap:2px;font-size:15px;margin-right:0;}
+.listing [data-sport-view=both] .courtRate {display:block;margin-block:3px;}
+.listing [data-sport-view=both] .sportLine>a {grid-area:1/2;align-self:center;}
+.listing .sportVenue[data-sport-view=both] details:not([open]) {grid-area:auto/3;}
+@media(max-width:1000px){
+  .hero.finder {background-position:right -60px center;}
+  .hero.finder .wrap {padding-block:18px;}
+  .listing .sportVenue {column-gap:12px;grid-template-columns:21% minmax(0,1fr) 156px 44px;}
+  .listing .sportBar .sports button {padding-inline:10px;}
+  .listing .sportBar :is(#refine,#mapToggle,#when) {padding-inline:10px;}
+}
+@media(max-width:800px){
+  .hero.finder {background-position:right -65px center;background-size:435px auto;}
+  .hero.finder .wrap {padding-block:14px;}
+  .hero.finder h1 {font-size:28px;margin-bottom:12px;}
+  .listing .sportBar .sports {flex:1 0 100%;}
+  .listing .sportBar :is(#refine,#mapToggle,#when) {flex:1 0 auto;border-color:transparent;justify-content:center;}
+  .listing .sportBar {gap:3px;}
+  .listing .matchSummary {margin:0;}
+}
+@media(max-width:695px){
+  .hero.finder {background-size:300px auto;background-position:right -43px top;margin-top:4px;}
+  .hero.finder .wrap {padding-block:10px;}
+  .hero.finder h1 {font-size:clamp(24px,6.5vw,30px);max-width:62%;margin-bottom:9px;}
+  .hero.finder .finderText {width:100%;}
+  .hero.finder form {padding:4px 5px 4px 11px;gap:6px;}
+  .hero.finder form input {font-size:16px;}
+  .wrap.listing {padding-top:7px;}
+  .listing .sportVenue {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;padding:10px 0;
+  }
+  .listing .sportVenue .venueHeading {
+    display:flex;grid-area:1/1/2/-1;padding:0 43px 0 0;gap:5px;min-height:0;
+  }
+  .listing .sportVenue .venueHeading>div {max-width:calc(75% - 5px);}
+  .listing .sportVenue .venueHeading .landmark {max-width:36%;}
+  .listing .sportVenue .venueHeading h2 {font-size:20px;}
+  .listing :is(#grid,#sportResults) .sportVenue .heart {grid-area:1/2;}
+  .listing .sportFacts {grid-area:2/1/3/-1;margin-bottom:10px;}
+  .listing .sportLine>a {grid-area:3/1;align-self:center;}
+  .listing .sportVenue details:not([open]) {grid-area:3/2;align-self:center;}
+  .listing .sportVenue details[open],.listing .sessionInfo {grid-column:1/-1;grid-row:auto;}
+  .listing .sportVenue[data-sport-view=both] .sportLine {
+    grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(102px,32%);gap:7px;
+  }
+  .listing [data-sport-view=both] .sportFacts {margin-bottom:0;}
+  .listing [data-sport-view=both] .sportLine>a {font-size:15px;padding:9px 4px;text-wrap:wrap;}
+  .listing .sportVenue[data-sport-view=both] details:not([open]) {grid-area:auto/1/auto/-1;}
+  .listing .sportFacts .entryRule {font-size:15px;}
+  .listing .sportFacts .surface,.listing .sportFacts .courtRate small {font-size:14px;}
+  .listing .sportBar .sports button {padding-inline:3px;}
+  .listing .sportBar :is(#refine,#mapToggle,#when) {padding-inline:4px;}
+  .listing .sportBar :is(#mapToggle,#when) svg {display:block;width:17px;}
+}
+@media(max-width:380px){
+  .hero.finder {background-size:258px auto;}
+  .listing .sportBar :is(#mapToggle,#when) svg {display:none;}
+}
+
+#plan .advancedPlan {border-block:1px solid var(--line);}
+#plan .advancedPlan>summary {color:var(--green);min-height:46px;}
+#plan .advancedPlan>.fields {padding-bottom:12px;}
+#plan .advancedPlan>.fields>:is(details,.roster) {grid-column:1/-1;}
+#plan .advancedPlan .roster {padding:10px 12px;}
+.listing .sportVenue details summary {padding:0;margin:0;}
+.listing .sportLine>a {text-wrap:balance;}

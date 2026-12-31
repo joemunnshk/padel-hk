@@ -433,13 +433,15 @@ export function venueCard(c, sport, heart, options = {}) {
       : n
         ? `${t("From ", "由 ")}HK$${n} <small>${t("per court per hour", "每場每小時")}</small>`
         : t("Check rate", "查詢價格");
+  const surface = (key) =>
+    `<span class="surface"> · ${tr(key === "padel" ? c.type : p.type)}</span>`;
   const line = (key, price, access, url) =>
-    `<div class="sportLine"><div class="sportFacts"><b>${sportIcon(key)}${names[key]}</b><span class="surface">${tr(key === "padel" ? c.type : p.type)}</span><div class="courtRate">${options.prices?.[key] || price}</div><small class="entryRule">${access}</small></div>${key === "padel" && options.booking ? options.booking : `<a href="${url}">${key === "padel" ? t("More details", "更多資料") : p.action || label("Check & book ↗", "查詢及訂場 ↗", "查询和预订 ↗", "確認・予約 ↗", "Ver y reservar ↗")}</a>`}</div>`;
+    `<div class="sportLine"><div class="sportFacts">${sport === "both" ? `<b>${sportIcon(key)}${names[key]}</b>${surface(key)}` : ""}<div class="courtRate">${options.prices?.[key] || price}</div><small class="entryRule">${access}${sport === "both" ? "" : surface(key)}</small></div>${key === "padel" && options.booking ? options.booking : `<a href="${url}">${key === "padel" ? t("More details", "更多資料") : p.action || label("Check & book ↗", "查詢及訂場 ↗", "查询和预订 ↗", "確認・予約 ↗", "Ver y reservar ↗")}</a>`}</div>`;
   const padel = sport === "padel" || (sport === "both" && c.padel);
-  return `<section class="sportVenue" id="place-${c.id}"><div class="venueHeading"><div><div class="where"><span>${tr(c.area)}</span>${options.metro || ""}</div><h2>${c.name}</h2></div><svg class="landmark" viewBox="0 0 222 64" aria-hidden="true"><use href="assets/neighbourhoods.svg#${landmarks[c.area] || "towers"}"/></svg></div>${heart(c)}
+  return `<section class="sportVenue" data-sport-view="${sport}" id="place-${c.id}"><div class="venueHeading"><div><div class="where"><span>${tr(c.area)}</span>${options.metro || ""}</div><h2>${c.name}</h2></div><svg class="landmark" viewBox="0 0 222 64" aria-hidden="true"><use href="assets/neighbourhoods.svg#${landmarks[c.area] || "towers"}"/></svg></div>${heart(c)}
  ${padel ? line("padel", options.price ?? (c.id === "gp" ? "≈ " : "") + rate(padelPrice(c)), tr(c.access), "#club/" + c.id) : ""}
  ${p ? line("pickleball", rate(p.price), tr(p.public ? "No membership required" : "Check with club"), p.url) : ""}
- ${options.summary || ""}<details><summary>${label("Details & directions", "詳情及路線", "详情及路线", "詳細・アクセス", "Detalles y ruta")}</summary>
+ ${options.summary ? `<div class="sessionInfo">${options.summary}</div>` : ""}<details><summary aria-label="${label("Details & directions", "詳情及路線", "详情及路线", "詳細・アクセス", "Detalles y ruta")} · ${c.name}">${label("Details", "詳情", "详情", "詳細", "Detalles")}</summary>
  ${padel ? `<p>${names.padel} · ${tr(c.type)} · ${tr(c.size)}</p>${options.details || ""}` : ""}
  ${p ? `<p>${names.pickleball} · ${tr(p.type)}${p.count ? " × " + p.count : ""} · ${p.note}</p><button data-pbplan="${c.id}">${t("Plan a game", "計劃訂場")} · ${names.pickleball} →</button>` : ""}
  <a class="sportAddress" href="${directionsFor(c)}">${c.address} ↗</a></details></section>`;

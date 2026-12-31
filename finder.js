@@ -57,11 +57,11 @@ export const metroList = () =>
     .join("")}</datalist>`;
 export const placeholder = () =>
   l(
-    "Venue, area or MTR station",
+    "Venue, area or MTR",
     "球場、地區或港鐵站",
     "球场、地区或港铁站",
     "施設・地域・MTR駅",
-    "Club, zona o estación MTR",
+    "Club, zona o MTR",
   );
 export const whenLabel = () =>
   l("When", "日期時間", "日期时间", "日時", "Cuándo");
