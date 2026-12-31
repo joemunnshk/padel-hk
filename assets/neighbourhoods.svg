@@ -33,4 +33,206 @@
  <symbol id="stadium" viewBox="-37 0 222 64"><use xlink:href="#hills"/><path fill="#073930" d="M22 33Q64-8 126 32l-14 23H36Z"/><path fill="#009482" d="M22 33Q74 53 126 32L111 52H36Z"/><path fill="none" stroke="#c8f344" stroke-width="3" d="M23 32Q74 48 125 32"/><path stroke="#9bdabd" stroke-width="2" d="m42 39 4 13m10-11 3 11m15-10v10m16-11-2 11m16-13-4 13"/></symbol>
  <symbol id="port" viewBox="-37 0 222 64"><use xlink:href="#hills"/><path fill="none" stroke="#073930" stroke-width="4" d="M39 54V14h9v40M21 21h76M75 54V27h9v27m-18-21h56"/><path fill="none" stroke="#073930" stroke-width="1.5" d="m21 20 21-13 48 13M61 21v15m47-3v11"/><path fill="#faac3c" d="M51 35h20v10H51z"/><path fill="#c3ee46" d="M97 43h21v10H97z"/></symbol>
  <symbol id="temple" viewBox="-37 0 222 64"><use xlink:href="#hills"/><path fill="#ffaf43" d="M46 33h56v22H46zM58 20h32v15H58z"/><path fill="#073930" d="M32 29q24 8 42-11 18 19 42 11l-12 9H44Zm14-14q13 4 28-11 15 15 28 11l-11 7H57ZM65 41h18v14H65Z"/><path stroke="#075046" stroke-width="3" d="M51 38v17m46-17v17"/><use xlink:href="#tree" x="28" y="55"/></symbol>
+<!-- Kowloon skyline layers and foreground motifs. Coordinates share a 222 × 64 canvas. -->
+ <defs>
+ <g id="shore">
+  <path fill="url(#sky)" d="M3 54Q15 23 51 25Q87-11 132 17Q187 8 218 54Z"/>
+  <circle fill="#ffac37" cx="54" cy="31" r="15"/>
+  <path fill="#80cfb1" d="M0 55 27 37 46 44 79 26 116 46 143 27 175 40 189 32 222 55Z"/>
+  <path fill="#087967" d="M0 55 34 45 57 49 91 37 141 53 185 42 222 55Z"/>
+  <path fill="url(#sea)" d="M0 55h222l-25 7H25Z"/>
+  <path stroke="#9fedd3" stroke-width="2" d="M26 58h28m8 2h18m53-2h23m13 1h24"/>
+ </g>
+ <g id="streets">
+  <path fill="#ffedcc" d="M4 53Q27 12 77 21Q114-5 159 19Q201 19 218 53Z"/>
+  <circle fill="#ff9d36" cx="164" cy="29" r="15"/>
+  <path fill="#46bda0" d="M2 54 20 41V30H38V18H53V39H67V28H83V46H146V35H163V44H173V23H187V41H201V48Z"/>
+  <path fill="#096758" d="M0 54 38 43 63 51H146L190 42 222 54 200 60H22Z"/>
+  <path stroke="#bcf345" stroke-width="2" d="M28 57h33m75 0h49"/>
+ </g>
+ <g id="grove">
+  <path fill="#dcf4e4" d="M3 54Q31 10 64 22Q96-3 136 21Q184 2 219 54Z"/>
+  <path fill="#8ccc9d" d="M0 54 30 34 46 40 69 23 102 42 154 19 174 33 192 28 222 54Z"/>
+  <path fill="#008978" d="M1 54Q37 32 87 49T176 40L220 54 193 61H25Z"/>
+  <use xlink:href="#tree" x="42" y="54"/><use xlink:href="#tree" x="175" y="50"/>
+  <path stroke="#c5f640" stroke-width="2" d="M24 55h52m66 1h54"/>
+ </g>
+ <g id="night">
+  <path fill="#0b645d" d="M3 54Q22 17 57 24Q97-9 146 18Q193 9 219 54Z"/>
+  <circle cx="158" cy="21" r="11" fill="#fff8b1"/>
+  <path fill="#073930" d="M0 54 32 44V31H43V16H54V38H73V29H84V49H158V36H173V25H190V42L222 54 197 61H26Z"/>
+  <path stroke="#ffae39" stroke-width="4" stroke-dasharray="3 4" d="M48 21v25m9-4v9m122-21v15m6-15v15"/>
+  <path stroke="#6eead2" stroke-width="2" d="M19 55h27m69 2h74"/>
+ </g>
+ <g id="orb">
+  <circle fill="currentColor" stroke="#053d35" stroke-width="2" r="20"/>
+  <path stroke="#09554a" stroke-width="5" stroke-dasharray=".1 10" stroke-linecap="round" d="M-10 0h21M-5-10H6M-5 10H6"/>
+ </g>
+ <g id="bat">
+  <path stroke="#073930" stroke-width="8" d="M0 22v31"/>
+  <rect x="-14" width="28" height="34" rx="9" fill="currentColor" stroke="#073930" stroke-width="3"/>
+  <path fill="#073930" d="M-13 18 13 8v7L-13 25Z"/>
+ </g>
+ <g id="boat">
+  <path fill="#073930" d="M0 36h97L84 46H11Z"/>
+  <path fill="#fff7d8" d="M10 20h77v16H10zM25 10h47v10H25z"/>
+  <path stroke="#073930" stroke-width="6" stroke-dasharray="5 3" d="M15 28h70m-55-12h38"/>
+  <path fill="currentColor" d="M6 19h85v4H6zM44 0h10v10H44z"/>
+ </g>
+ <g id="jet">
+  <path fill="#fffefd" stroke="#073930" stroke-width="2" d="M0 4h10l15 14h31L34 0h15l34 18h21q18 1 20 10-4 5-27 5H28L7 23Z"/>
+  <path fill="#007d6e" d="M52 26 25 48h15l44-22M1 5h8l14 14H6Z"/>
+  <path stroke="#073930" stroke-dasharray="3 3" stroke-width="3" d="M29 23h69"/>
+ </g>
+ <g id="stall">
+  <path fill="#073930" d="M0 15h51v33H0z"/><path fill="#fff3c4" d="M5 16h41v21H5z"/>
+  <path fill="currentColor" d="M-4 17 3 1h45l7 16ZM4 39h43v7H4Z"/>
+  <path fill="#fff" d="M12 1h6l-2 16H7ZM34 1h6l5 16h-9Z"/>
+  <path stroke="#08735a" stroke-width="9" stroke-dasharray="7 4" d="M10 31h31"/>
+ </g>
+ </defs>
+ <symbol id="pod" viewBox="0 0 222 64">
+  <use xlink:href="#streets"/>
+  <use xlink:href="#bat" color="#c6f43e" transform="translate(94 3) rotate(26) scale(1)"/><use xlink:href="#orb" color="#ffac37" transform="translate(128 34) rotate(15) scale(1)"/>
+ </symbol>
+ <symbol id="arena" viewBox="0 0 222 64">
+  <use xlink:href="#night"/>
+  <path fill="none" stroke="#fff7d9" stroke-width="3" d="M60 52V15m99 37V15"/><path fill="none" stroke="#c6f43e" stroke-width="7" d="M47 15h26m73 0h26"/><path fill="#0ca98c" d="M51 54 79 29h65l30 25Z"/><path fill="none" stroke="#fff7d9" stroke-width="1.6" d="M66 50 85 33h54l19 17ZM112 33v17"/><path fill="none" stroke="#073930" stroke-width="6" d="M66 41h92"/><path fill="none" stroke="#c6f43e" stroke-width="2" d="M66 38h92"/>
+ </symbol>
+ <symbol id="clock" viewBox="0 0 222 64">
+  <use xlink:href="#grove"/>
+  <circle cx="107" cy="30" r="27" fill="#073930"/><circle cx="107" cy="30" r="22" fill="#fff7d9"/><path fill="none" stroke="#073930" stroke-width="4" d="M107 13v17l13 6"/><use xlink:href="#orb" color="#ffac37" transform="translate(139 42) rotate(10) scale(0.65)"/>
+ </symbol>
+ <symbol id="promenade" viewBox="0 0 222 64">
+  <use xlink:href="#shore"/>
+  <path fill="none" stroke="#073930" stroke-width="4" d="M88 55V8h9v47M74 13h80L80 31M121 13v24"/><path fill="#ffac37" d="M114 34h15v13h-15Z"/><use xlink:href="#tree" color="#c6f43e" transform="translate(68 54) rotate(0) scale(1)"/><use xlink:href="#tree" color="#c6f43e" transform="translate(157 55) rotate(0) scale(1)"/><path fill="none" stroke="#c6f43e" stroke-width="2" d="M27 51h172"/>
+ </symbol>
+ <symbol id="ascent" viewBox="0 0 222 64">
+  <use xlink:href="#shore"/>
+  <path fill="#073930" d="M52 55 94 10l16 19 18-24 42 50Z"/><path fill="#0ca98c" d="M84 55 128 5l-13 30 16-6-14 26Z"/><path fill="#fff7d9" d="M128 5 112 23l12-3 9 6 5-7Z"/><path fill="none" stroke="#ffac37" stroke-width="4" d="M123 5h19"/>
+ </symbol>
+ <symbol id="dink" viewBox="0 0 222 64">
+  <use xlink:href="#grove"/>
+  <use xlink:href="#bat" color="#c6f43e" transform="translate(80 10) rotate(-34) scale(0.95)"/><use xlink:href="#bat" color="#ffac37" transform="translate(140 10) rotate(34) scale(0.95)"/><use xlink:href="#orb" color="#c6f43e" transform="translate(109 17) rotate(0) scale(0.53)"/>
+ </symbol>
+ <symbol id="cheer" viewBox="0 0 222 64">
+  <use xlink:href="#streets"/>
+  <use xlink:href="#stall" color="#ffac37" transform="translate(58 10) rotate(0) scale(0.95)"/><use xlink:href="#stall" color="#c6f43e" transform="translate(114 10) rotate(0) scale(0.95)"/><path fill="none" stroke="#073930" stroke-width="2" d="M37 9Q100 29 178 7"/><circle cx="53" cy="14" r="4" fill="#ffac37"/><circle cx="81" cy="18" r="4" fill="#ffac37"/><circle cx="111" cy="18" r="4" fill="#ffac37"/><circle cx="139" cy="15" r="4" fill="#ffac37"/><circle cx="163" cy="12" r="4" fill="#ffac37"/>
+ </symbol>
+ <symbol id="lightning" viewBox="0 0 222 64">
+  <use xlink:href="#night"/>
+  <path fill="#c6f43e" d="M112 2 79 35h25L93 60l48-39h-27l15-19Z"/><path fill="none" stroke="#ffac37" stroke-width="3" d="M65 24 77 28m-13 9 11-1m60 1 15 4m-23 3 9 8"/>
+ </symbol>
+ <symbol id="spin" viewBox="0 0 222 64">
+  <use xlink:href="#shore"/>
+  <use xlink:href="#orb" color="#c6f43e" transform="translate(127 29) rotate(-25) scale(1.27)"/><path fill="none" stroke="#073930" stroke-width="4" d="M24 36h70M52 26h43M72 16h27"/><path fill="none" stroke="#ffac37" stroke-width="4" d="M41 43h59"/>
+ </symbol>
+ <symbol id="lab" viewBox="0 0 222 64">
+  <use xlink:href="#night"/>
+  <path fill="#fff7d9" d="M89 6h35v6h-6v16l19 24H74l21-24V12h-6Z"/><path fill="#0ca98c" d="M85 48 97 32l17 4 12 12Z"/><circle cx="104" cy="27" r="4" fill="#ffac37"/><circle cx="106" cy="16" r="3" fill="#0ca98c"/><use xlink:href="#orb" color="#c6f43e" transform="translate(139 41) rotate(0) scale(0.7)"/>
+ </symbol>
+ <symbol id="run" viewBox="0 0 222 64">
+  <use xlink:href="#streets"/>
+  <path fill="#073930" d="M46 51 91 25h76l-46 29Z"/><path fill="none" stroke="#fff7d9" stroke-width="2" d="M60 50 98 28m-16 22 37-22m-13 22 37-22"/><use xlink:href="#orb" color="#ffac37" transform="translate(122 22) rotate(0) scale(0.84)"/><path fill="none" stroke="#073930" stroke-width="3" d="M66 19h30M79 12h22"/>
+ </symbol>
+ <symbol id="table" viewBox="0 0 222 64">
+  <use xlink:href="#grove"/>
+  <path fill="none" stroke="#073930" stroke-width="5" d="M76 42v13m70-13v13M111 20v21"/><path fill="#0ca98c" d="M63 26h96l14 17H49Z"/><path fill="none" stroke="#fff7d9" stroke-width="2" d="M63 26h96l14 17H49ZM111 26v17"/><path fill="none" stroke="#073930" stroke-width="4" d="M50 44h122"/><use xlink:href="#bat" color="#ffac37" transform="translate(77 6) rotate(-35) scale(0.68)"/><use xlink:href="#orb" color="#c6f43e" transform="translate(139 16) rotate(0) scale(0.49)"/>
+ </symbol>
+ <symbol id="pier" viewBox="0 0 222 64">
+  <use xlink:href="#shore"/>
+  <path fill="#073930" d="M79 55V19h-4v-5h6l9-13 9 13h6v5h-4v36Z"/><path fill="#ffac37" d="M84 34h12v21H84Z"/><circle cx="90" cy="25" r="7" fill="#fff7d9"/><path fill="none" stroke="#073930" stroke-width="1.7" d="M90 20v5l4 2"/><use xlink:href="#boat" color="#c6f43e" transform="translate(110 26) rotate(0) scale(0.66)"/>
+ </symbol>
+ <symbol id="yacht" viewBox="0 0 222 64">
+  <use xlink:href="#shore"/>
+  <use xlink:href="#sail" color="#c6f43e" transform="translate(71 1) rotate(0) scale(1.22)"/><use xlink:href="#sail" color="#c6f43e" transform="translate(126 22) rotate(0) scale(0.75)"/>
+ </symbol>
+ <symbol id="whampoa" viewBox="0 0 222 64">
+  <use xlink:href="#streets"/>
+  <use xlink:href="#boat" color="#ffac37" transform="translate(51 1) rotate(0) scale(1.19)"/>
+ </symbol>
+ <symbol id="market" viewBox="0 0 222 64">
+  <use xlink:href="#night"/>
+  <use xlink:href="#stall" color="#c6f43e" transform="translate(45 21) rotate(0) scale(0.7)"/><use xlink:href="#stall" color="#ffac37" transform="translate(85 7) rotate(0) scale(1)"/><use xlink:href="#stall" color="#c6f43e" transform="translate(142 21) rotate(0) scale(0.7)"/>
+ </symbol>
+ <symbol id="fruit" viewBox="0 0 222 64">
+  <use xlink:href="#streets"/>
+  <use xlink:href="#stall" color="#c6f43e" transform="translate(61 5) rotate(0) scale(1.06)"/><circle cx="134" cy="39" r="16" fill="#ffac37"/><path fill="#073930" d="M133 25Q133 7 154 11q-1 14-21 14Z"/>
+ </symbol>
+ <symbol id="brick" viewBox="0 0 222 64">
+  <use xlink:href="#grove"/>
+  <path fill="#073930" d="M60 55V23h79v32Zm75 0 3-48h10l5 48Z"/><path fill="#ffac37" d="M64 54V28h66v26Z"/><path fill="none" stroke="#073930" stroke-width="8" d="M77 36v11m21-11v11m21-11v11"/><path fill="none" stroke="#ffac37" stroke-width="4" d="M135 9h17"/>
+ </symbol>
+ <symbol id="west" viewBox="0 0 222 64">
+  <use xlink:href="#night"/>
+  <use xlink:href="#block" color="#c6f43e" transform="translate(60 21) rotate(0) scale(0.9444444444444444)"/><use xlink:href="#block" color="#c6f43e" transform="translate(80 6) rotate(0) scale(1.3611111111111112)"/><use xlink:href="#block" color="#c6f43e" transform="translate(104 12) rotate(0) scale(1.1944444444444444)"/><use xlink:href="#block" color="#c6f43e" transform="translate(125 22) rotate(0) scale(0.9166666666666666)"/><path fill="none" stroke="#c6f43e" stroke-width="3" d="M48 52Q110 16 181 52"/>
+ </symbol>
+ <symbol id="runway" viewBox="0 0 222 64">
+  <use xlink:href="#shore"/>
+  <use xlink:href="#jet" color="#c6f43e" transform="translate(48 22) rotate(-9) scale(0.96)"/>
+ </symbol>
+ <symbol id="pop" viewBox="0 0 222 64">
+  <use xlink:href="#streets"/>
+  <path fill="#073930" d="M107 0 121 18 147 6 140 25 167 31 140 41 148 57 115 47 93 57 87 41 56 45 74 26 61 8 92 18Z"/><use xlink:href="#orb" color="#ffac37" transform="translate(110 29) rotate(30) scale(1)"/>
+ </symbol>
+ <symbol id="ready" viewBox="0 0 222 64">
+  <use xlink:href="#night"/>
+  <use xlink:href="#bat" color="#c6f43e" transform="translate(136 4) rotate(44) scale(1)"/><use xlink:href="#orb" color="#ffac37" transform="translate(87 35) rotate(0) scale(0.84)"/><path fill="none" stroke="#fff7d9" stroke-width="3" d="M65 8 76 16m11-12v10m10 3 8-9"/>
+ </symbol>
+ <symbol id="islet" viewBox="0 0 222 64">
+  <use xlink:href="#shore"/>
+  <path fill="#ffac37" d="M49 56q56-35 120 0Z"/><path fill="none" stroke="#073930" stroke-width="5" d="M83 51Q105 30 92 15"/><path fill="#073930" d="M92 16Q72-6 61 24L88 17Q59 20 76 38L93 18Q104 33 122 29L99 15Q117 13 128 19Q114-3 92 16Z"/><use xlink:href="#sail" color="#c6f43e" transform="translate(137 17) rotate(0) scale(0.8)"/>
+ </symbol>
+ <symbol id="hangar" viewBox="0 0 222 64">
+  <use xlink:href="#streets"/>
+  <path fill="#073930" d="M54 55V33L87 14v16l32-16v16l32-16v41Z"/><path fill="none" stroke="#c6f43e" stroke-width="4" d="M67 37h74"/><path fill="none" stroke="#fff7d9" stroke-width="7" d="M71 43v11m17-11v11m17-11v11m17-11v11m17-11v11"/>
+ </symbol>
+ <symbol id="metro" viewBox="0 0 222 64">
+  <use xlink:href="#shore"/>
+  <path fill="#073930" d="M37 44V31Q42 18 55 18h106q15 0 22 26Z"/><path fill="none" stroke="#ffac37" stroke-width="5" d="M41 40h134"/><path fill="#fff7d9" d="M51 23h10v10h-10Z"/><path fill="#fff7d9" d="M67 23h10v10h-10Z"/><path fill="#fff7d9" d="M83 23h10v10h-10Z"/><path fill="#fff7d9" d="M99 23h10v10h-10Z"/><path fill="#fff7d9" d="M115 23h10v10h-10Z"/><path fill="#fff7d9" d="M131 23h10v10h-10Z"/><path fill="#fff7d9" d="M147 23h10v10h-10Z"/><path fill="#fff7d9" d="M163 23h10v10h-10Z"/><path fill="none" stroke="#073930" stroke-width="4" d="M21 47h177M76 47v9m71-9v9"/>
+ </symbol>
+ <symbol id="landing" viewBox="0 0 222 64">
+  <use xlink:href="#night"/>
+  <use xlink:href="#jet" color="#c6f43e" transform="translate(49 0) rotate(9) scale(0.95)"/>
+ </symbol>
+ <symbol id="chill" viewBox="0 0 222 64">
+  <use xlink:href="#grove"/>
+  <path fill="none" stroke="#073930" stroke-width="5" d="M56 50 65 6m94 44-9-44"/><path fill="#ffac37" d="M63 16Q108 65 152 16Q115 91 63 16Z"/><use xlink:href="#orb" color="#c6f43e" transform="translate(108 25) rotate(0) scale(0.76)"/>
+ </symbol>
+ <symbol id="one" viewBox="0 0 222 64">
+  <use xlink:href="#streets"/>
+  <path fill="#073930" d="M64 55V33h29V12h33v28h30v15Z"/><path fill="#c6f43e" d="M99 22 109 16h6v27h-8V26l-8 3Z"/><circle cx="79" cy="25" r="7" fill="#ffac37"/>
+ </symbol>
+ <symbol id="dawn" viewBox="0 0 222 64">
+  <use xlink:href="#shore"/>
+  <circle cx="107" cy="35" r="22" fill="#ffac37"/><path fill="none" stroke="#073930" stroke-width="3" d="M107 2v7M80 11l7 7m-15 9 9 2m55-18-8 8m14 8-10 2"/><path fill="#0ca98c" d="M22 54 88 33 120 47 159 39 207 55Z"/><use xlink:href="#tree" color="#c6f43e" transform="translate(64 49) rotate(0) scale(1)"/>
+ </symbol>
+ <symbol id="pair" viewBox="0 0 222 64">
+  <use xlink:href="#grove"/>
+  <use xlink:href="#orb" color="#ffac37" transform="translate(85 28) rotate(-15) scale(1.1)"/><use xlink:href="#orb" color="#c6f43e" transform="translate(130 34) rotate(20) scale(1)"/>
+ </symbol>
+ <symbol id="box" viewBox="0 0 222 64">
+  <use xlink:href="#night"/>
+  <path fill="#fff7d9" d="M69 20 105 4 149 16 110 33Z"/><path fill="#0ca98c" d="M69 20 110 33v25L69 46Z"/><path fill="#ffac37" d="M110 33 149 16v27l-39 15Z"/><path fill="none" stroke="#c6f43e" stroke-width="3" d="M77 27 101 35"/><use xlink:href="#orb" color="#c6f43e" transform="translate(122 20) rotate(0) scale(0.75)"/>
+ </symbol>
+ <symbol id="vibes" viewBox="0 0 222 64">
+  <use xlink:href="#night"/>
+  <path fill="none" stroke="#c6f43e" stroke-width="6" d="M74 40V16L119 6v28"/><circle cx="66" cy="40" r="11" fill="#c6f43e"/><circle cx="110" cy="35" r="11" fill="#c6f43e"/><use xlink:href="#orb" color="#ffac37" transform="translate(144 41) rotate(0) scale(0.75)"/>
+ </symbol>
+ <symbol id="garden" viewBox="0 0 222 64">
+  <use xlink:href="#grove"/>
+  <path fill="#073930" d="M53 55Q105-2 164 55H141Q107 21 76 55Z"/><path fill="none" stroke="#ffac37" stroke-width="4" d="M51 50Q106-8 166 50"/><use xlink:href="#tree" color="#c6f43e" transform="translate(80 34) rotate(0) scale(0.8)"/><use xlink:href="#tree" color="#c6f43e" transform="translate(131 32) rotate(0) scale(0.7)"/>
+ </symbol>
+ <symbol id="centre" viewBox="0 0 222 64">
+  <use xlink:href="#streets"/>
+  <path fill="#073930" d="M49 25Q104-12 166 25Z"/><path fill="#0ca98c" d="M57 26h102v29H57Z"/><path fill="none" stroke="#fff7d9" stroke-width="3" d="M62 31h93"/><path fill="none" stroke="#073930" stroke-width="7" d="M70 35v19m16-19v19m16-19v19m16-19v19m16-19v19m16-19v19"/>
+ </symbol>
+ <symbol id="forest" viewBox="0 0 222 64">
+  <use xlink:href="#grove"/>
+  <use xlink:href="#tree" color="#c6f43e" transform="translate(69 55) rotate(0) scale(1.45)"/><use xlink:href="#tree" color="#c6f43e" transform="translate(96 55) rotate(0) scale(2)"/><use xlink:href="#tree" color="#c6f43e" transform="translate(125 55) rotate(0) scale(1.25)"/><use xlink:href="#tree" color="#c6f43e" transform="translate(146 55) rotate(0) scale(1.75)"/><use xlink:href="#orb" color="#ffac37" transform="translate(110 43) rotate(0) scale(0.65)"/>
+ </symbol>
+ <symbol id="pear" viewBox="0 0 222 64">
+  <use xlink:href="#streets"/>
+  <path fill="#c6f43e" d="M102 14q13-10 20 9c3 8 15 10 12 23s-47 14-47-1c0-12 10-15 15-31Z"/><path fill="#073930" d="M109 16Q88 18 87 2q18-1 22 14Z"/><path fill="none" stroke="#073930" stroke-width="3" d="M110 15l7-13"/><use xlink:href="#orb" color="#ffac37" transform="translate(133 43) rotate(0) scale(0.64)"/>
+ </symbol>
 </svg>

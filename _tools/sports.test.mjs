@@ -211,3 +211,26 @@ test("suggested times allow travel, round up to the hour and roll over in Hong K
   assert.equal(at("19:00").time, "20:00");
   assert.deepEqual(at("19:01"), { date: "2027-01-01", time: "09:00" });
 });
+
+test("Kowloon venues have distinct illustrations, including clubs in the same area", () => {
+  const districts = new Set([
+    "Yau Tsim Mong",
+    "Sham Shui Po",
+    "Kowloon City",
+    "Wong Tai Sin",
+    "Kwun Tong",
+  ]);
+  const scenes = new Map();
+  for (const venue of results(all, "both", {})) {
+    if (!districts.has(venue.district)) continue;
+    const card = venueCard(venue, "both", () => "");
+    const key = card.match(/neighbourhoods\.svg#([a-z]+)/)?.[1];
+    assert.ok(key, venue.name);
+    assert.ok(
+      !scenes.has(key),
+      `${venue.name} shares ${key} with ${scenes.get(key)}`,
+    );
+    scenes.set(key, venue.name);
+  }
+  assert.ok(scenes.size >= 40);
+});

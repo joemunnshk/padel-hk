@@ -377,6 +377,47 @@ export function results(clubs, sport, filters = browse) {
 export const directionsFor = (c) =>
   "https://www.google.com/maps/dir/?api=1&destination=" +
   encodeURIComponent(c.address + ", Hong Kong");
+// Venue-specific scenes distinguish nearby clubs. New venues fall back to their area.
+const venueArt = {
+  "pb-kai-tak-pickleball-court-啟德體育園北斗園": "park",
+  "pb-5m7-arena": "arena",
+  "pb-allday-pickle-co": "dawn",
+  "pb-alltime-pickle": "clock",
+  "pb-aquabeat-kwun-tong-觀塘海濱活動空間": "promenade",
+  "pb-ascend-sport-kwun-tong-亘升運動觀塘": "ascent",
+  "pb-buddy-ball": "pair",
+  "pb-canton-road-playground-廣東道遊樂場號羽毛球場": "pier",
+  "pb-cheung-sha-wan-sports-centre-長沙灣體育館": "centre",
+  "pb-club-de-recreio-西洋波會": "fruit",
+  "pb-dink-club": "dink",
+  "pb-garden-street-sports-centre-花園街體育館": "market",
+  "pb-hey-hey-pickleball-club": "cheer",
+  "pb-lets-pick": "landing",
+  "pb-lit-pickle": "lightning",
+  "pb-matchbox-pickleball": "box",
+  "pb-mei-foo-yot-neighbourhood-centre-深水埗區議會仁愛堂美孚鄰舍活動中心":
+    "garden",
+  "pb-pacific-club-太平洋會": "yacht",
+  "pb-pick-and-match": "runway",
+  "pb-pick-one": "one",
+  "pb-pick-pop-匹旦": "pop",
+  "pb-pickachill": "chill",
+  "pb-pickle-addict": "spin",
+  "pb-pickle-forest": "forest",
+  "pb-pickle-lab": "lab",
+  "pb-pickle-pear-studio": "pear",
+  "pb-pickle-ready-九龍灣": "ready",
+  "pb-pickle-vibes": "vibes",
+  "pb-pickledise-hk-kowloon-bay": "islet",
+  "pb-pickleflow": "whampoa",
+  "pb-smashy-club-pickleball": "brick",
+  "pb-striver-sports-kwun-tong": "run",
+  "pb-table-meets-pickle": "table",
+  "pb-the-pickle-grounds-kingston-金利豐國際中心": "metro",
+  "pb-the-pickle-grounds-第一集團中心": "hangar",
+  "pb-waterfall-sports-wellness-olympic-奧運": "west",
+  pod: "pod",
+};
 const landmarks = {
   "Ma Wan": "bridge",
   "Tsing Yi": "bridge",
@@ -438,7 +479,7 @@ export function venueCard(c, sport, heart, options = {}) {
   const line = (key, price, access, url) =>
     `<div class="sportLine"><div class="sportFacts">${sport === "both" ? `<b>${sportIcon(key)}${names[key]}</b>${surface(key)}` : ""}<div class="courtRate">${options.prices?.[key] || price}</div><small class="entryRule">${access}${sport === "both" ? "" : surface(key)}</small></div>${key === "padel" && options.booking ? options.booking : `<a href="${url}">${key === "padel" ? t("More details", "更多資料") : p.action || label("Check & book ↗", "查詢及訂場 ↗", "查询和预订 ↗", "確認・予約 ↗", "Ver y reservar ↗")}</a>`}</div>`;
   const padel = sport === "padel" || (sport === "both" && c.padel);
-  return `<section class="sportVenue" data-sport-view="${sport}" id="place-${c.id}"><div class="venueHeading"><div><div class="where"><span>${tr(c.area)}</span>${options.metro || ""}</div><h2>${c.name}</h2></div><svg class="landmark" viewBox="0 0 222 64" aria-hidden="true"><use href="assets/neighbourhoods.svg#${landmarks[c.area] || "towers"}"/></svg></div>${heart(c)}
+  return `<section class="sportVenue" data-sport-view="${sport}" id="place-${c.id}"><div class="venueHeading"><div><div class="where"><span>${tr(c.area)}</span>${options.metro || ""}</div><h2>${c.name}</h2></div><svg class="landmark" viewBox="0 0 222 64" aria-hidden="true"><use href="assets/neighbourhoods.svg#${venueArt[c.id] || landmarks[c.area] || "towers"}"/></svg></div>${heart(c)}
  ${padel ? line("padel", options.price ?? (c.id === "gp" ? "≈ " : "") + rate(padelPrice(c)), tr(c.access), "#club/" + c.id) : ""}
  ${p ? line("pickleball", rate(p.price), tr(p.public ? "No membership required" : "Check with club"), p.url) : ""}
  ${options.summary ? `<div class="sessionInfo">${options.summary}</div>` : ""}<details><summary aria-label="${label("Details & directions", "詳情及路線", "详情及路线", "詳細・アクセス", "Detalles y ruta")} · ${c.name}">${label("Details", "詳情", "详情", "詳細", "Detalles")}</summary>
