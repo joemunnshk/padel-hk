@@ -3,13 +3,12 @@
   <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#d8f5e9"/><stop offset="1" stop-color="#fff9d5"/></linearGradient>
   <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#12a78f"/><stop offset="1" stop-color="#076359"/></linearGradient>
   <g id="hills">
-   <path fill="url(#sky)" d="M7 53Q9 5 46 3Q72-24 110-2Q138 4 140 53Z"/>
-   <path fill="none" stroke="#136858" stroke-width="1.6" d="M44 3q4-2 7 2 2-5 7-5m11-5q3-1 5 2 2-4 5-4"/>
-   <circle cx="103" cy="15" r="13" fill="#ffae39"/>
-   <path fill="#77c8a6" d="M8 53 29 30 44 39 60 28 83 44 104 29 119 40 132 35 143 53Z"/>
-   <path fill="#008471" d="m1 56 18-17 18 6 10-4 21 13 45-13 11 3 12-2 11 14Z"/>
-   <path fill="url(#sea)" d="M0 55h148Q133 77 76 78Q23 77 0 55Z"/>
-   <path stroke="#a0e8d4" stroke-width="1.5" d="M19 58h21m6 2h10m39-2h19m4 1h7M26 65h32m10-2h14m2 7h28m-71 1h21m8 3h9"/>
+   <path fill="url(#sky)" d="M-32 54Q-19 21 17 24Q38 7 62 14Q85-5 113 15Q155 12 179 54Z"/>
+   <circle cx="103" cy="20" r="11" fill="#ffae39"/>
+   <path fill="#77c8a6" d="M-34 55 -9 32 8 43 29 30 44 39 60 28 83 44 104 29 119 40 132 35 144 42 156 32 182 55Z"/>
+   <path fill="#008471" d="M-36 56 -14 43 0 48 19 39l 18 6 10-4 21 13 45-13 11 3 12-2 11 14 16-11 21 11Z"/>
+   <path fill="url(#sea)" d="M-37 55h222l-26 7H-11Z"/>
+   <path stroke="#a0e8d4" stroke-width="1.5" d="M-12 58h20m132 1h16M19 58h21m6 2h10m39-2h19m4 1h7"/>
   </g>
   <g id="block">
    <path fill="#09685a" d="M0 0h13v36H0z"/><path fill="#073930" d="M9 0h4v36H9z"/>
@@ -19,19 +18,19 @@
   <g id="sail"><path fill="#073930" d="M0 40h42l-7 6H5Z"/><path fill="#ffab39" d="M19 2 3 37h16Z"/><path fill="#c6f43e" d="M22 10v27h15Z"/><path stroke="#073930" stroke-width="2" d="M20 0v41"/></g>
   <g id="tree"><path stroke="#073930" stroke-width="3" d="M0 0v-16"/><circle cy="-18" r="9" fill="#08735a"/><circle cx="-3" cy="-21" r="6" fill="#bfed44"/></g>
  </defs>
- <symbol id="bridge" viewBox="0 -16 148 96">
+ <symbol id="bridge" viewBox="-37 0 222 64">
   <use xlink:href="#hills"/>
-  <path stroke="#06483f" stroke-width="1.6" fill="none" d="M5 44Q25 39 38 9Q75 67 110 17Q122 41 143 44"/>
+  <path stroke="#06483f" stroke-width="1.6" fill="none" d="M-28 48Q20 44 38 9Q75 67 110 17Q129 44 176 48"/>
   <path stroke="#06483f" d="M19 38v8m9-17v17m20-23v23m9-15v15m9-11v11m10-9v9m10-10v10m9-14v14m8-20v20m16-16v16m9-8v8"/>
-  <path fill="#073930" d="M35 56V6h6v50zm72 0V14h6v42zM4 44h140v4H4z"/>
-  <path stroke="#c7f539" stroke-width="2" d="M36 7v36m72-28v28M5 44h138"/>
+  <path fill="#073930" d="M35 56V6h6v50zm72 0V14h6v42zM-27 47 4 44h140l31 3v4l-31-3H4l-31 3Z"/>
+  <path stroke="#c7f539" stroke-width="2" d="M36 7v36m72-28v28M-27 47 4 44h140l31 3"/>
  </symbol>
- <symbol id="bay" viewBox="0 -16 148 96"><use xlink:href="#hills"/><use xlink:href="#sail" x="44" y="10"/><use xlink:href="#sail" transform="translate(89 32) scale(.55)"/></symbol>
- <symbol id="harbour" viewBox="0 -16 148 96"><use xlink:href="#hills"/><use xlink:href="#city"/><use xlink:href="#sail" transform="translate(83 25) scale(.75)"/></symbol>
- <symbol id="towers" viewBox="0 -16 148 96"><use xlink:href="#hills"/><use xlink:href="#city"/><use xlink:href="#tree" x="110" y="56"/><use xlink:href="#tree" transform="translate(22 56) scale(.72)"/></symbol>
- <symbol id="peak" viewBox="0 -16 148 96"><use xlink:href="#hills"/><path fill="#09685a" d="M11 54 54 13 65 17 74 11 83 12 87 24 104 35 132 55Z"/><path fill="#073930" d="M24 55 65 17 54 36 77 24 56 54Z"/><use xlink:href="#tree" x="105" y="56"/><use xlink:href="#tree" transform="translate(91 56) scale(.65)"/></symbol>
- <symbol id="park" viewBox="0 -16 148 96"><use xlink:href="#hills"/><path fill="#065446" d="M18 55 48 35 121 35 136 55Z"/><path fill="#0ca18a" stroke="#ecffdf" d="m37 53 22-16h49l11 16Z"/><path fill="none" stroke="#ecffdf" d="m77 53 5-16m-32 7h63"/><path stroke="#073930" stroke-width="4" d="M42 42h75"/><path stroke="#c7f539" stroke-width="2" d="M42 40h75"/><use xlink:href="#tree" x="29" y="55"/><use xlink:href="#tree" transform="translate(43 48) scale(.7)"/></symbol>
- <symbol id="stadium" viewBox="0 -16 148 96"><use xlink:href="#hills"/><path fill="#073930" d="M22 33Q64-8 126 32l-14 23H36Z"/><path fill="#009482" d="M22 33Q74 53 126 32L111 52H36Z"/><path fill="none" stroke="#c8f344" stroke-width="3" d="M23 32Q74 48 125 32"/><path stroke="#9bdabd" stroke-width="2" d="m42 39 4 13m10-11 3 11m15-10v10m16-11-2 11m16-13-4 13"/></symbol>
- <symbol id="port" viewBox="0 -16 148 96"><use xlink:href="#hills"/><path fill="none" stroke="#073930" stroke-width="4" d="M39 54V14h9v40M21 21h76M75 54V27h9v27m-18-21h56"/><path fill="none" stroke="#073930" stroke-width="1.5" d="m21 20 21-13 48 13M61 21v15m47-3v11"/><path fill="#faac3c" d="M51 35h20v10H51z"/><path fill="#c3ee46" d="M97 43h21v10H97z"/></symbol>
- <symbol id="temple" viewBox="0 -16 148 96"><use xlink:href="#hills"/><path fill="#ffaf43" d="M46 33h56v22H46zM58 20h32v15H58z"/><path fill="#073930" d="M32 29q24 8 42-11 18 19 42 11l-12 9H44Zm14-14q13 4 28-11 15 15 28 11l-11 7H57ZM65 41h18v14H65Z"/><path stroke="#075046" stroke-width="3" d="M51 38v17m46-17v17"/><use xlink:href="#tree" x="28" y="55"/></symbol>
+ <symbol id="bay" viewBox="-37 0 222 64"><use xlink:href="#hills"/><use xlink:href="#sail" x="44" y="10"/><use xlink:href="#sail" transform="translate(89 32) scale(.55)"/></symbol>
+ <symbol id="harbour" viewBox="-37 0 222 64"><use xlink:href="#hills"/><use xlink:href="#city"/><use xlink:href="#sail" transform="translate(83 25) scale(.75)"/></symbol>
+ <symbol id="towers" viewBox="-37 0 222 64"><use xlink:href="#hills"/><use xlink:href="#city"/><use xlink:href="#tree" x="110" y="56"/><use xlink:href="#tree" transform="translate(22 56) scale(.72)"/></symbol>
+ <symbol id="peak" viewBox="-37 0 222 64"><use xlink:href="#hills"/><path fill="#09685a" d="M11 54 54 13 65 17 74 11 83 12 87 24 104 35 132 55Z"/><path fill="#073930" d="M24 55 65 17 54 36 77 24 56 54Z"/><use xlink:href="#tree" x="105" y="56"/><use xlink:href="#tree" transform="translate(91 56) scale(.65)"/></symbol>
+ <symbol id="park" viewBox="-37 0 222 64"><use xlink:href="#hills"/><path fill="#065446" d="M18 55 48 35 121 35 136 55Z"/><path fill="#0ca18a" stroke="#ecffdf" d="m37 53 22-16h49l11 16Z"/><path fill="none" stroke="#ecffdf" d="m77 53 5-16m-32 7h63"/><path stroke="#073930" stroke-width="4" d="M42 42h75"/><path stroke="#c7f539" stroke-width="2" d="M42 40h75"/><use xlink:href="#tree" x="29" y="55"/><use xlink:href="#tree" transform="translate(43 48) scale(.7)"/></symbol>
+ <symbol id="stadium" viewBox="-37 0 222 64"><use xlink:href="#hills"/><path fill="#073930" d="M22 33Q64-8 126 32l-14 23H36Z"/><path fill="#009482" d="M22 33Q74 53 126 32L111 52H36Z"/><path fill="none" stroke="#c8f344" stroke-width="3" d="M23 32Q74 48 125 32"/><path stroke="#9bdabd" stroke-width="2" d="m42 39 4 13m10-11 3 11m15-10v10m16-11-2 11m16-13-4 13"/></symbol>
+ <symbol id="port" viewBox="-37 0 222 64"><use xlink:href="#hills"/><path fill="none" stroke="#073930" stroke-width="4" d="M39 54V14h9v40M21 21h76M75 54V27h9v27m-18-21h56"/><path fill="none" stroke="#073930" stroke-width="1.5" d="m21 20 21-13 48 13M61 21v15m47-3v11"/><path fill="#faac3c" d="M51 35h20v10H51z"/><path fill="#c3ee46" d="M97 43h21v10H97z"/></symbol>
+ <symbol id="temple" viewBox="-37 0 222 64"><use xlink:href="#hills"/><path fill="#ffaf43" d="M46 33h56v22H46zM58 20h32v15H58z"/><path fill="#073930" d="M32 29q24 8 42-11 18 19 42 11l-12 9H44Zm14-14q13 4 28-11 15 15 28 11l-11 7H57ZM65 41h18v14H65Z"/><path stroke="#075046" stroke-width="3" d="M51 38v17m46-17v17"/><use xlink:href="#tree" x="28" y="55"/></symbol>
 </svg>

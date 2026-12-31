@@ -2454,16 +2454,18 @@ html:lang(es) .dock > * {
 
 /* Local scenes leave the save button and venue name their own space. */
 .venueHeading {
-  display:grid;grid-template-columns:minmax(0,1fr) min(29%,148px);
+  display:flex;justify-content:space-between;
   align-items:center;gap:10px;padding-right:46px;min-height:62px;
 }
+.venueHeading>div {flex:1 0 auto;min-width:0;max-width:calc(71% - 10px);}
 .listing .venueHeading .where {padding:0;}
 .listing .sportVenue .venueHeading h2 {padding:0;margin:3px 0 7px;}
-.venueHeading .landmark {width:100%;height:auto;aspect-ratio:148/96;stroke:none;fill:none;margin-bottom:3px;}
+.venueHeading .landmark {flex:0 1 222px;min-width:0;max-width:43%;height:auto;max-height:64px;aspect-ratio:222/64;stroke:none;fill:none;margin-bottom:3px;}
 @media(max-width:480px){
-  .venueHeading {padding-right:35px;gap:5px;grid-template-columns:minmax(0,1fr) 26%;}
+  .venueHeading {padding-right:35px;gap:5px;}
   .listing .sportVenue .venueHeading h2 {font-size:20px;}
-  .venueHeading .landmark {align-self:center;}
+  .venueHeading>div {max-width:calc(74% - 5px);}
+  .venueHeading .landmark {max-width:39%;}
 }
 #plan .venuePicker {min-width:0;}
 #plan .venuePicker details {border:1px solid var(--control);border-radius:12px;padding:0 12px;}
