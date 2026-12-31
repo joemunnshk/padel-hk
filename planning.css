@@ -2865,3 +2865,21 @@ body:has(.landing){background:var(--paper)}
   .eventButtons button {flex:1 1 0;padding:5px 4px;min-width:65px;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
   .eventFilters.fields label,.eventFilters.fields select{width:100%}
 }
+
+.buyGuide article {
+  border-top: 1px solid #ccdcd4;
+  padding: 1.15rem 0 .6rem;
+}
+.buyGuide article > strong { color: #07654d; font-size: .94rem }
+.buyGuide article > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .25rem 1rem;
+  flex-wrap: wrap;
+  margin: .25rem 0;
+  font-size: 1.18rem;
+}
+.buyGuide h4 { font: inherit; font-weight: 750; margin: 0; text-wrap: balance }
+.buyGuide article p { margin: .45rem 0 0 }
+.buyGuide article a { display: inline-flex; min-height: 44px; align-items: center }

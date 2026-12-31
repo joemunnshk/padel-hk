@@ -1,3 +1,4 @@
+import { buyingGuide } from "./gear.js";
 import { reviewAccess } from "./pickle-access.js";
 import { matchingRows, searchIndex } from "./court-search.js";
 import { locations } from "./pickle-venues.js";
@@ -518,12 +519,15 @@ export function sportGuides(clubs, guides) {
   const online = label("Online", "網店", "网店", "オンライン", "En línea");
   const shop = (name, url, where) =>
     `<p><a href="${url}">${name} ↗</a><br>${where}</p>`;
+  const shops = `<h3>${label("More places to shop", "其他購買地點", "其他购买地点", "その他の取扱店", "Otras tiendas")}</h3>`;
   const equipment = `<h1>${kitLabel()}</h1>
  <h2>${sportIcon("pickleball")}${names.pickleball}</h2><div id="paddleGuide"></div>
+ ${buyingGuide("pickleball", label)}${shops}
  ${shop("Stackd", joola, "Wan Chai · Shop 338, Hopewell Mall, 183 Queen’s Road East")}
  ${shop("EC Sports", joola, "Kowloon Bay · Shop 11A, G/F, Jade Field Garden, 5–19 Ngau Tau Kok Road")}
  ${shop("212HK · Smash Point", "https://smashpoint.212hk.com/", "Wong Chuk Hang · 22 Heung Yip Road · " + online)}
  <h2>${sportIcon("padel")}${names.padel}</h2>${guides.racketGuide.replaceAll("h2>", "h3>")}
+ ${buyingGuide("padel", label)}${shops}
  ${shop("PADEL+", "https://padelplus.com.hk/", "Sai Kung · 4A Wang Kong Tsuen")}
  ${shop("Padel Lab Asia", "https://www.padellabasia.com/", online)}
  ${shop("Coco Padel", "https://www.cocopadel.com/hk-en", online)}`;

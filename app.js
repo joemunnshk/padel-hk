@@ -348,7 +348,7 @@ function navigation() {
     el.innerHTML = languageOptions();
   });
   $("#nav").innerHTML =
-    `<a href="#home">${homeName()}</a><a href="#courts">${t("Courts", "球場")}</a><a href="#join">${joinName()}</a>
+    `<a href="/">${homeName()}</a><a href="#courts">${t("Courts", "球場")}</a><a href="#join">${joinName()}</a>
  <details><summary>${t("Learn", "學習")}</summary><div><a href="#guide">${t("First game", "新手指南")}</a><a href="#rules">${rulesLabel()}</a><a href="#local">${t("Guides", "指南")}</a><a href="#ratings">${t("Ratings", "級別")}</a><a href="#coaching">${coachLabel()}</a></div></details>
  <a href="#equipment">${kitLabel()}</a><a href="#events">${t("Competitions", "賽事")}</a>
  <details><summary>${t("More", "更多")}</summary><div><a href="#pros">${t("Pro players", "職業球手")}</a><a href="#history">${t("History", "歷史")}</a><a href="#saved">${t("Saved", "收藏")}</a><a href="#sources">${t("Sources & credits", "資料來源")}</a></div></details>`;
@@ -2294,6 +2294,9 @@ function total() {
   $("#total").textContent = saved.size ? " " + saved.size : "";
 }
 const scrollPositions = {};
+function isCurrentLink(a) {
+  return page === "home" ? a.getAttribute("href") === "/" : a.hash === "#" + page;
+}
 function route() {
   let [tool, section] = location.hash.slice(1).split("/");
   if (tool === "tools") {
@@ -2361,7 +2364,7 @@ function route() {
     document
       .querySelectorAll("header a")
       .forEach((a) =>
-        a.hash === "#" + page
+        isCurrentLink(a)
           ? a.setAttribute("aria-current", "page")
           : a.removeAttribute("aria-current"),
       );
@@ -2495,7 +2498,7 @@ function changeLanguage(value) {
     .querySelectorAll("nav details")
     .forEach((d, i) => (d.open = activeMenus[i]));
   document.querySelectorAll("header a").forEach((a) => {
-    if (a.hash === "#" + page) a.setAttribute("aria-current", "page");
+    if (isCurrentLink(a)) a.setAttribute("aria-current", "page");
   });
   if (page === "home") main.innerHTML = home();
   else if (page === "join") join(main);
