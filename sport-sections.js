@@ -187,6 +187,8 @@ export function gameTools(root, sport) {
   )
     padel.push(node);
   padel.push(
+    root.querySelector("#tool-budget"),
+    root.querySelector("#budget"),
     root.querySelector("#tool-rackets"),
     root.querySelector("#racket").closest(".kit"),
   );
@@ -284,11 +286,9 @@ export function gameTools(root, sport) {
         current.hidden = !panel.hidden;
       });
       for (const a of jump.children)
-        a.hidden =
-          !panel.hidden &&
-          !["#tools/rotation", "#tools/budget"].includes(a.hash);
+        a.hidden = !panel.hidden && a.hash !== "#tools/rotation";
     },
-    ["#tools/rackets", "#tools/scoring", "#tools/rules"].includes(
+    ["#tools/rackets", "#tools/scoring", "#tools/rules", "#tools/budget"].includes(
       location.hash,
     ),
   );
