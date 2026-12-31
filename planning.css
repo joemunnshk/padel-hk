@@ -2083,3 +2083,19 @@ html:lang(es) .dock {
 html:lang(es) .dock > * {
   flex: 1 0 auto;
 }
+
+.venuePick {
+  display: inline-block;
+  margin-right: 7px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 0.94em;
+  font-weight: 700;
+}
+@media (min-width: 381px) and (max-width: 680px) {
+  .controls .tools {
+    grid-template-columns: minmax(146px, 1fr) minmax(0, 1.23fr) auto;
+  }
+}

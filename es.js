@@ -1,4 +1,7 @@
 export const spanish = {
+  Recommended: "Recomendados",
+  "Budget pick": "Económico",
+  "Group pick": "Para grupos",
   "Why the 90-point gap?": "¿Por qué hay 90 puntos de diferencia?",
   "Triay and Brea entered the Barcelona Finals tied on 14,740 points. Brea withdrew injured. Triay played with Alejandra Salazar and gained 90 points in the individual rankings.":
     "Triay y Brea llegaron a las Finales de Barcelona empatadas a 14.740 puntos. Brea se retiró por lesión. Triay jugó con Alejandra Salazar y sumó 90 puntos en la clasificación individual.",

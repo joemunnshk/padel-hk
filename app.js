@@ -48,6 +48,7 @@ import {
   convert,
   searchTerms,
   amenities,
+  publicFirst,
 } from "./data.js";
 import { reading } from "./reading.js";
 let clubs = raw.map(enrich),
@@ -287,7 +288,12 @@ const filters = [
     ["Full-size confirmed", "Solo practice"],
   ],
   ["facility", "Amenities", "Check", amenities],
-  ["sort", "Lowest price", "ArrowUpDown", ["Highest price", "Name A–Z"]],
+  [
+    "sort",
+    "Recommended",
+    "ArrowUpDown",
+    ["Lowest price", "Highest price", "Name A–Z"],
+  ],
 ];
 const query = new URLSearchParams(location.search);
 let origin = Object.hasOwn(origins, query.get("from")) ? query.get("from") : "",
@@ -368,6 +374,7 @@ try {
 for (const [key, , , values] of filters)
   if (values.includes(query.get(key))) state[key] = query.get(key);
 
+if (query.get("sort") === "price") state.sort = "Lowest price";
 if (origin && query.get("sort") === "Quickest") state.sort = "Quickest";
 state.q = query.get("q") || "";
 state.rain = query.has("rain");
@@ -497,7 +504,7 @@ function sync() {
     url.searchParams.delete(key);
   for (const [k, v] of Object.entries({
     ...state,
-    sort: state.sort || (origin ? "price" : ""),
+    sort: state.sort || (active ? "recommended" : ""),
     period: rangeMode ? "" : period,
     map: false,
     mine: active ? 1 : "",
@@ -883,10 +890,16 @@ function cardPrice(c) {
             : "";
   return `<b>${hourlyLabel(c)}</b> ${n ? t("per court per hour", "每場每小時") : ""}${n ? `<small>HK$${split(n)}${high > n ? "–" + split(high) : ""} ${t("each · 4 players", "每人 · 四人")}</small>` : ""}<small>${[tag, !rangeMode && band(c)].filter(Boolean).join(" · ")}</small>`;
 }
+function pickLabel(c) {
+  if (c.access !== "No membership required") return "";
+  const label = { mw: "Budget pick", gp: "Group pick" }[c.id];
+  return label ? `<strong class="venuePick">${tr(label)}</strong>` : "";
+}
 const card = (
   c,
+  recommended,
 ) => `<article><a href="#club/${c.id}"><div class="photo"><img src="assets/${c.id}.webp" alt="" width="960" height="560"><span>${tr(c.type)}</span></div>
-<div class="copy"><small>${icon("MapPin")}${tr(c.area)} · ${tr(c.region)}</small><h3>${c.name} ${icon("ArrowUpRight")}</h3>${accessLine(c)}<div class="cost">${cardPrice(c)}</div>${origin ? `<strong class="commute">${summary(routes[c.id])}</strong>` : ""}<small class="hours">${icon("Clock")}${opening(c)} · ${tr(c.size)}</small><small>${tr(c.type)} · ${c.id === "mw" ? t("Racket HK$50", "租拍 HK$50") : c.id === "sk" ? t("Racket HK$30 · verify", "租拍 HK$30 · 請確認") : t("Ask about rental", "租拍請查詢")}</small>${state.rain ? `<small>${cover(c)}</small>` : ""}</div></a>${heart(c)}<div class="pair"><button data-pick="${c.id}" aria-pressed="${selected.has(c.id)}">${selected.has(c.id) ? "✓ " : "+ "}${t("Compare", "比較")}</button>${slots(c)}</div></article>`;
+<div class="copy"><small>${recommended ? pickLabel(c) : ""}${icon("MapPin")}${tr(c.area)} · ${tr(c.region)}</small><h3>${c.name} ${icon("ArrowUpRight")}</h3>${accessLine(c)}<div class="cost">${cardPrice(c)}</div>${origin ? `<strong class="commute">${summary(routes[c.id])}</strong>` : ""}<small class="hours">${icon("Clock")}${opening(c)} · ${tr(c.size)}</small><small>${tr(c.type)} · ${c.id === "mw" ? t("Racket HK$50", "租拍 HK$50") : c.id === "sk" ? t("Racket HK$30 · verify", "租拍 HK$30 · 請確認") : t("Ask about rental", "租拍請查詢")}</small>${state.rain ? `<small>${cover(c)}</small>` : ""}</div></a>${heart(c)}<div class="pair"><button data-pick="${c.id}" aria-pressed="${selected.has(c.id)}">${selected.has(c.id) ? "✓ " : "+ "}${t("Compare", "比較")}</button>${slots(c)}</div></article>`;
 const normal = (s) => s.toLowerCase().replace(/[’'\s+.-]/g, "");
 function render() {
   refreshScores();
@@ -979,7 +992,7 @@ function render() {
 
   const { area, type, access, size, facility, q } = state;
   const intent = searchKind(q || "");
-  const sort = intent === "price" ? "" : state.sort;
+  const sort = intent === "price" ? "Lowest price" : state.sort;
   sorting.value = sort || "";
   const suggestion = $("#suggestion");
   suggestion.replaceChildren();
@@ -1056,6 +1069,12 @@ function render() {
         x.cost - y.cost
       );
     }
+    if (!sort) {
+      const priority = (c) =>
+        active && !Number.isFinite(scores[c.id].cost) ? 1 : 0;
+      const difference = priority(a) - priority(b) || publicFirst(a, b);
+      if (difference) return difference;
+    }
     return origin && sort === "Quickest"
       ? routes[a.id].min - routes[b.id].min
       : sort === "Name A–Z"
@@ -1097,7 +1116,9 @@ function render() {
     !Object.values(state).some(Boolean) && !origin && !active && rangeMode;
   $("#picks").innerHTML = active && list.length ? picks(list) : "";
   $("#grid").innerHTML =
-    list.map(card).join("") ||
+    list
+      .map((c) => card(c, !sort && !active && !state.rain && intent !== "rain"))
+      .join("") ||
     `<section class="empty">${page === "saved" && !saved.size ? t("Tap a heart to save a court.", "按心形圖示收藏球場。") : t("No matches. Clear filters or try another area.", "沒有相符場地，請清除篩選或搜尋其他地區。")}</section>`;
   document.querySelectorAll("[data-pick]").forEach((b) => {
     b.disabled =

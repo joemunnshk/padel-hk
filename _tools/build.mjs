@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { clubs } from "../clubs.js";
 const zh = process.argv.includes("--zh");
 globalThis.location = { search: zh ? "?lang=zh" : "" };
-const { enrich, t, tr } = await import("../data.js");
+const { enrich, t, tr, publicFirst } = await import("../data.js");
 const { membership, cover } = await import("../planner.js");
 const { coach } = await import("../visit.js");
 const { pages } = await import("../pages.js");
@@ -18,7 +18,7 @@ const esc = (s) =>
 const dir = path("");
 const list = clubs
   .map(enrich)
-  .sort((a, b) => a.price / (a.minutes || 60) - b.price / (b.minutes || 60));
+  .sort((a, b) => publicFirst(a, b) || a.price / (a.minutes || 60) - b.price / (b.minutes || 60));
 const links = list
   .map(
     (c) =>

@@ -60,3 +60,29 @@ test("Spanish covers the directory, venue bookings and guides", async () => {
     setLocale("en");
   }
 });
+
+test("recommended order prioritises public access and keeps hourly price order within each tier", async () => {
+  const { publicFirst } = await import("../data.js");
+  const hourly = (c) => (c.price * 60) / (c.minutes || 60);
+  const byPrice = (a, b) => hourly(a) - hourly(b);
+  const directory = [...clubs].sort(
+    (a, b) => publicFirst(a, b) || byPrice(a, b),
+  );
+  assert.deepEqual(
+    directory.slice(0, 3).map((c) => c.id),
+    ["mw", "gp", "db"],
+  );
+  assert.deepEqual(
+    directory
+      .sort(byPrice)
+      .slice(0, 3)
+      .map((c) => c.id),
+    ["mw", "db", "gp"],
+  );
+  setLocale("zh-CN");
+  try {
+    assert.equal(tr("Group pick"), "团体之选");
+  } finally {
+    setLocale("en");
+  }
+});

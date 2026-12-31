@@ -46,6 +46,9 @@ const terms = {
   "Court size": "球場大小",
   "Full-size confirmed": "標準場",
   "Solo practice": "單人練習",
+  Recommended: "推薦排序",
+  "Budget pick": "實惠之選",
+  "Group pick": "團體之選",
   "Lowest price": "最低價優先",
   "Highest price": "最高價優先",
   "Name A–Z": "名稱 A–Z",
@@ -75,6 +78,10 @@ const terms = {
   "DBRC fees & terms": "會所收費及條款",
   "Photo · UNIPADEL": "相片 · UNIPADEL",
 };
+// Public access comes first for new visitors. Within each tier use the selected rate.
+export const publicFirst = (a, b) =>
+  Number(b.access === "No membership required") -
+  Number(a.access === "No membership required");
 export const tr = (x) => t(x, terms[x] || x);
 export function searchTerms(c) {
   const words = [
