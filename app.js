@@ -1710,11 +1710,11 @@ function directory() {
     sport !== "both" &&
     [...saved].some((id) => !visibleIds.has(id));
   const heading = label(
-    "Find a court in Hong Kong",
+    "Find a court in <i>Hong Kong</i>",
     "搵香港球場",
     "找香港球场",
     "香港でコートを探す",
-    "Busca pista en Hong Kong",
+    "Busca pista en <i>Hong Kong</i>",
   );
   const bar =
     sportBar(sport, mapped) +
