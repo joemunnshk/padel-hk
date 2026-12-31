@@ -1968,32 +1968,72 @@ dialog .actions .bookCourt strong {
   }
 }
 
-/* Keep all five language choices visible when the header runs out of room. */
+/* Translated navigation and saved counts never size the language track. */
+html {scrollbar-gutter:stable;}
 header .wrap.bar {
-  flex-wrap: wrap;
-  height: auto;
-  min-height: 64px;
+  display:grid;
+  grid-template-areas:"brand nav languages saved";
+  grid-template-columns:max-content minmax(0,1fr) 360px 154px;
+  gap:0 12px;
+  height:auto;
+  min-height:64px;
 }
-#language {
-  flex-wrap: wrap;
-  justify-content: center;
+header .brand {grid-area:brand;}
+header #nav {grid-area:nav;}
+header #menu {grid-area:menu;}
+header .bar .saved {
+  grid-area:saved;
+  justify-self:end;
+  white-space:nowrap;
+  padding-inline:12px;
+  gap:5px;
 }
-#language button {
-  min-height: 44px;
+header #language {
+  grid-area:languages;
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  width:100%;
+  margin:0;
 }
-@media (min-width: 951px) and (max-width: 1150px) {
+header #language button {min-width:0;min-height:44px;padding:0 1px;}
+select.languages {width:108px;}
+@media(min-width:951px) {
+  header #nav {justify-content:space-evenly;gap:8px;}
+  header #nav>* {text-align:center;line-height:1.25;}
+}
+@media(min-width:1280px) and (max-width:1399px) {
+  header .wrap.bar {width:min(96%,1240px);}
+}
+@media(min-width:951px) and (max-width:1279px) {
   header .wrap.bar {
-    row-gap: 0;
+    grid-template-areas:"brand nav saved" "languages languages languages";
+    grid-template-columns:max-content minmax(0,1fr) 154px;
+    grid-template-rows:52px 44px;
+    width:96%;
   }
-  header #language {
-    order: 1;
-    flex-basis: 100%;
-  }
+  header #language {max-width:480px;justify-self:center;}
 }
-@media (max-width: 380px) {
-  #language button {
-    flex: 1 1 28%;
+@media(max-width:950px) {
+  header .wrap.bar {
+    grid-template-areas:"brand languages saved menu";
+    grid-template-columns:1fr 360px 145px 44px;
+    column-gap:6px;
   }
+  header #nav {grid-area:auto;}
+}
+@media(max-width:800px) {
+  header .wrap.bar {
+    grid-template-areas:"brand saved menu" "languages languages languages";
+    grid-template-columns:minmax(0,1fr) max-content 44px;
+    grid-template-rows:48px 44px;
+    column-gap:4px;
+  }
+  header #language {max-width:480px;justify-self:center;}
+  header .bar .saved {padding-inline:8px;font-size:13px;}
+}
+@media(max-width:380px) {
+  header #language button {font-size:13px;}
+  header .bar .saved {gap:3px;padding-inline:5px;}
 }
 html:lang(es) .dock {
   flex-wrap: wrap;
