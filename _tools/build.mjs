@@ -26,8 +26,9 @@ const links = list
   )
   .join("");
 const { guides: extra, arrival } = await import("../play.js");
-const additional = extra(list);
-const topics = ["guide", "ratings", "history", "local", "coaching"];
+const { sportGuides } = await import("../sports.js");
+const additional = sportGuides(list, extra(list));
+const topics = ["guide", "ratings", "history", "local", "coaching", "equipment"];
 const home = base + (zh ? "?lang=zh" : "");
 const title = t("Hong Kong padel courts", "香港板式網球場地");
 const guides = topics.map((key) => [
