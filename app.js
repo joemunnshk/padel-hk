@@ -1,4 +1,4 @@
-import { home, join, homeName, joinName } from "./discovery.js";
+import { articleBanner, banner, home, join, homeName, joinName } from "./discovery.js";
 import { matchingRows } from "./court-search.js";
 import { venuePicker } from "./venue-picker.js";
 import {
@@ -310,6 +310,7 @@ function enhance(page) {
       setupRotation(people, plan);
     }
   }
+  articleBanner($(".reading"));
 }
 const languages = [...document.querySelectorAll("#language button")];
 for (const button of languages) {
@@ -1798,7 +1799,7 @@ function directory() {
       ? `<button class="otherSaved" data-sport="both">${label("Show saved venues from both sports", "顯示兩項運動的收藏", "显示两项运动的收藏", "両方のお気に入りを表示", "Ver favoritos de ambos deportes")} →</button>`
       : "");
   const mapBox = `<div id="courtMap" role="region" aria-label="${mapLabel()}" hidden></div><div class="pinLegend">${sport !== "pickleball" ? sportIcon("padel") + "P · " + sportNames().padel : ""} ${sport !== "padel" ? sportIcon("pickleball") + "PB · " + sportNames().pickleball : ""}</div>`;
-  main.innerHTML = `${page === "saved" ? '<div class="wrap"><h1>' + t("Saved courts", "收藏球場") + "</h1></div>" : `<section class="hero finder"><div class="wrap"><div class="finderText"><h1>${heading}</h1><form role="search">${icon("Search")}<input type="search" autocomplete="off" list="mtrOptions" aria-label="${placeholder()}" placeholder="${placeholder()}"><button aria-label="${t("Show results", "顯示結果")}">${icon("ArrowRight")}</button></form>${metroList()}</div></div></section>`}
+  main.innerHTML = `${page === "saved" ? banner(t("Saved courts", "收藏球場"), "", "articleHero") : banner(heading, `<form role="search">${icon("Search")}<input type="search" autocomplete="off" list="mtrOptions" aria-label="${placeholder()}" placeholder="${placeholder()}"><button aria-label="${t("Show results", "顯示結果")}">${icon("ArrowRight")}</button></form>${metroList()}`, "courtHero")}
 <section class="wrap listing">${bar}${appointment(slot)}<p id="finderNote" hidden></p></section>${page === "courts" && sport !== "pickleball" ? featuredTournament(true) : ""}`;
   $("#district").insertAdjacentHTML(
     "afterend",
@@ -2511,6 +2512,7 @@ function changeLanguage(value) {
       $("#weather")?.click();
     }
   } else {
+    main.querySelector(".articleHero")?.remove();
     $(".reading").innerHTML = convert(resources[page] || reading(page, pages));
     enhance(page);
     for (const node of toolNodes) {

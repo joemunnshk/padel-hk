@@ -2825,8 +2825,7 @@ body:has(.landing){background:var(--paper)}
 .paths a:hover strong{text-decoration:underline}
 .landingGroup{margin-top:24px}
 .landingGroup>div:first-child,.sessionPrice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.landingGroup h2,.joinPage h1{font:italic 800 28px/1.2 Georgia,serif;letter-spacing:-.04em;margin:0;color:var(--ink)}
-.joinPage h1{font-size:38px}
+.landingGroup h2{font:italic 800 28px/1.2 Georgia,serif;letter-spacing:-.04em;margin:0;color:var(--ink)}
 .landingGroup a:not(.landingTile),.sessionPrice a,.host a{font-weight:700;color:#07624f}
 .sessionPrice{margin:auto 0 0;padding-top:10px;border-top:1px solid #dbd8bf}
 .sessionCard p{padding-bottom:8px}
@@ -2849,7 +2848,6 @@ body:has(.landing){background:var(--paper)}
  .landingCards,.paths{grid-template-columns:1fr;gap:9px}
  .landingTile,.sessionCard{padding:13px}
  .landingHero .wrap>div{font-size:14px}
- .hero.finder.landingHero::before{bottom:37px}
  .landingGroup h2{font-size:24px}
  .joinPage .sports{display:flex;width:100%}
  .joinPage .sports button{padding:7px 3px;flex:auto;justify-content:center;font-size:15px}
@@ -2858,8 +2856,8 @@ body:has(.landing){background:var(--paper)}
  .eventButtons button{flex:auto}
  .eventButtons{width:100%}
 }
-.landing.joinPage {padding-top:20px}
-.landing.joinPage>p {margin:6px 0 14px}
+.joinPage .landing {padding-top:20px}
+.joinPage .landing>p {margin:6px 0 14px}
 .eventButtons button {text-wrap:balance}
 @media(max-width:600px) {
   .eventButtons button {flex:1 1 0;padding:5px 4px;min-width:65px;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
@@ -2883,3 +2881,72 @@ body:has(.landing){background:var(--paper)}
 .buyGuide h4 { font: inherit; font-weight: 750; margin: 0; text-wrap: balance }
 .buyGuide article p { margin: .45rem 0 0 }
 .buyGuide article a { display: inline-flex; min-height: 44px; align-items: center }
+
+/* The same harbour masthead frames the directory, sessions and guides. */
+body:has(.articleHero) { background: var(--paper) }
+/* Reserve the same two title lines and one action row on every route.
+   Long translations and enlarged type can still grow without clipping. */
+.hero.finder.landingHero .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(50px, auto);
+  align-items: center;
+  padding-block: 16px 18px;
+  gap: 6px;
+}
+.hero.finder.landingHero h1 {
+  width: 52%;
+  min-height: 2em;
+  min-height: round(up, 2em, 1px);
+  align-content: center;
+  margin: 0;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  line-height: 1;
+}
+.hero.finder.landingHero form { width: 51%; height: 50px; margin: 0 }
+.hero.finder.landingHero .sports {
+  width: fit-content;
+  max-width: 52%;
+  margin: 0;
+  background: #ede6d3;
+}
+.articleHero .sports button { display: inline-flex; align-items: center; gap: 5px }
+.articleHero + .reading {
+  width: min(92%, 790px);
+  padding-block: 18px 48px;
+  --line: #d8d5bc;
+}
+.articleHero + .reading > :first-child,
+.articleHero + .reading > div:first-child > :first-child { margin-top: 0 }
+.articleHero + .reading h2 {
+  font: italic 800 clamp(24px, 3vw, 28px)/1.2 Georgia, serif;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+  margin: 24px 0 12px;
+  padding-top: 14px;
+}
+.articleHero + .reading :is(.kit,.sail,.starter,.buyGuide article) {
+  background: #fffdf6;
+  border: 1px solid #d8d5bc;
+  border-radius: 15px;
+  padding: 16px;
+  margin-block: 12px;
+}
+.articleHero + .reading .buyGuide article { padding-bottom: 6px }
+@media (max-width: 900px) {
+  .hero.finder.landingHero::before { bottom: 61px }
+  .hero.finder.landingHero .sports { max-width: 100% }
+  .hero.finder.landingHero form { width: 100% }
+}
+@media (max-width: 695px) {
+  .hero.finder.landingHero .wrap { padding-block: 10px 13px }
+  .hero.finder.landingHero h1 { width: 59% }
+  .hero.finder.landingHero .sports { width: 100%; gap: 2px }
+  .articleHero .sports button { flex: 1 1 auto; padding: 6px 3px; font-size: 15px; gap: 3px }
+  .articleHero + .reading { padding-top: 14px }
+}
+@media (max-width: 365px) {
+  :lang(ja) .articleHero .sports button { padding-inline: 2px; font-size: 14px; gap: 1px }
+  :lang(ja) .articleHero .sports .sportIcon { width: 18px; height: 18px }
+}

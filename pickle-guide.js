@@ -125,13 +125,17 @@ export function guidesForBoth(root, page, sport) {
     return;
   }
   const [heading, a, b, url, link] = topics[page];
+  // Short shared titles keep the masthead stable when switching sports.
   const previous = title.innerHTML;
+  title.textContent = heading;
   const padel = document.createElement("div");
   while (
     title.nextElementSibling &&
     !title.nextElementSibling.matches(".backTop")
   )
     padel.append(title.nextElementSibling);
+  if (page === "history" || page === "ratings")
+    padel.insertAdjacentHTML("afterbegin", `<h2>${previous}</h2>`);
   title.after(padel);
   const pb = document.createElement("div");
   pb.innerHTML = `<p>${a}</p><p>${b}</p>${learnMore(page)}<div class="links"><a href="${url}">${link}</a><a href="?sport=pickleball#courts">${sportNames().pickleball} · ${l("Find a court", "找場地", "找场地", "コート検索", "Buscar pista")} →</a></div>`;
@@ -195,6 +199,5 @@ export function guidesForBoth(root, page, sport) {
   pickSport(root, page, sport, (key) => {
     padel.hidden = key === "pickleball";
     pb.hidden = !padel.hidden;
-    title.innerHTML = pb.hidden ? previous : heading;
   });
 }

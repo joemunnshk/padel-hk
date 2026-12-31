@@ -105,6 +105,21 @@ const art = (id) =>
   `<svg class="localArt" viewBox="0 0 222 64" aria-hidden="true"><use href="assets/neighbourhoods.svg#${id}"/></svg>`;
 const tile = (url, title, desc, img = "") =>
   `<a href="${url}" class="landingTile">${img ? art(img) : ""}<strong>${title} →</strong><span>${desc}</span></a>`;
+export function banner(title, controls = "", classes = "") {
+  const labels = `<div class="sportLabels">${sportIcon("padel")}${sportNames().padel}　${sportIcon("pickleball")}${sportNames().pickleball}</div>`;
+  return `<section class="hero finder landingHero ${classes}"><div class="wrap"><h1>${title}</h1>${controls || labels}</div></section>`;
+}
+
+// Keep the original nodes so sport changes still update the heading and filters.
+export function articleBanner(article) {
+  const title = article.querySelector("h1");
+  const controls = article.querySelector(":scope > .sports");
+  article.insertAdjacentHTML("beforebegin", banner("", "", "articleHero"));
+  const hero = article.previousElementSibling;
+  hero.querySelector("h1").replaceWith(title);
+  if (controls) hero.querySelector(".sportLabels").replaceWith(controls);
+}
+
 export function home() {
   const list = sessions(),
     soon = list.filter((e) => e.start && e.start <= day(Date.now() + 86400000)),
@@ -112,7 +127,7 @@ export function home() {
       .filter((e) => !e.begins && e.end >= day(Date.now()))
       .slice(0, 2);
   const first = t("First game", "新手指南");
-  return `<section class="hero finder landingHero"><div class="wrap"><h1>${l("Play in <i>Hong Kong</i>", "香港球場指南", "香港でプレー", "Juega en <i>Hong Kong</i>")}</h1><div>${sportIcon("padel")}${sportNames().padel}　${sportIcon("pickleball")}${sportNames().pickleball}</div></div></section>
+  return `${banner(l("Play in <i>Hong Kong</i>", "香港球場指南", "香港でプレー", "Juega en <i>Hong Kong</i>"))}
  <div class="wrap landing"><div class="paths">
  ${tile("#courts", l("Find a court", "找球場", "コート検索", "Buscar pista"), l("Compare prices and book", "比較價格及訂場", "料金比較・予約", "Compara precios y reserva"))}
  ${tile("#join", joinName(), l("Come on your own", "一個人也可以參加", "一人で参加", "Ven sin pareja"))}
@@ -129,8 +144,7 @@ const select = (name, title, opts) =>
 const filters = { sport: "both" };
 export function join(root) {
   const dateLabel = l("Date", "日期", "日付", "Fecha");
-  root.innerHTML = `<div class="wrap landing joinPage"><h1>${joinName()}</h1><p>${l("Sign up on your own. Times are in Hong Kong time. Confirm places with the organiser.", "可個人報名。時間為香港時間，名額以主辦方為準。", "一人で参加できます。香港時間で表示。空きは主催者にご確認ください。", "Apúntate sin pareja. Horarios de Hong Kong. Confirma plazas con el organizador.")}</p>
- ${sportButtons(filters.sport)}
+  root.innerHTML = `<div class="joinPage">${banner(joinName(), sportButtons(filters.sport), "articleHero")}<div class="wrap landing"><p>${l("Sign up on your own. Times are in Hong Kong time. Confirm places with the organiser.", "可個人報名。時間為香港時間，名額以主辦方為準。", "一人で参加できます。香港時間で表示。空きは主催者にご確認ください。", "Apúntate sin pareja. Horarios de Hong Kong. Confirma plazas con el organizador.")}</p>
  <form class="joinFilters">
  ${select("when", l("When", "時段", "期間", "Cuándo"), [
    ["today", l("Today", "今日", "今日", "Hoy")],
@@ -156,7 +170,7 @@ export function join(root) {
  <button type="reset">${t("Clear filters", "清除篩選")}</button></form>
  <div id="joinResults" aria-live="polite"></div>
  <details class="host"><summary>${l("List a session for free", "免費刊登球局", "無料で掲載", "Publica un partido gratis")}</summary>
- <p>${l("Email your sport, venue, date, time, level, price per player and booking link for review. Mention any last-minute places.", "請電郵運動、場地、日期、時間、級別、每人費用、報名連結及剩餘名額以供審核。", "種目、会場、日時、レベル、料金、予約リンク、直前の空きをメールでお知らせください。掲載前に確認します。", "Envía deporte, sede, fecha, hora, nivel, precio por persona, enlace y plazas de última hora para revisión.")}</p><a href="mailto:joe@playpadelhk.com?subject=Rally852%20session&body=Sport%3A%0AVenue%3A%0ADate%20and%20time%3A%0ALevel%3A%0APrice%20per%20player%3A%0APlaces%3A%0ABooking%20URL%3A">joe@playpadelhk.com ↗</a></details></div>`;
+ <p>${l("Email your sport, venue, date, time, level, price per player and booking link for review. Mention any last-minute places.", "請電郵運動、場地、日期、時間、級別、每人費用、報名連結及剩餘名額以供審核。", "種目、会場、日時、レベル、料金、予約リンク、直前の空きをメールでお知らせください。掲載前に確認します。", "Envía deporte, sede, fecha, hora, nivel, precio por persona, enlace y plazas de última hora para revisión.")}</p><a href="mailto:joe@playpadelhk.com?subject=Rally852%20session&body=Sport%3A%0AVenue%3A%0ADate%20and%20time%3A%0ALevel%3A%0APrice%20per%20player%3A%0APlaces%3A%0ABooking%20URL%3A">joe@playpadelhk.com ↗</a></details></div></div>`;
   const form = root.querySelector(".joinFilters"),
     out = root.querySelector("#joinResults");
   function draw() {
