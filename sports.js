@@ -54,7 +54,7 @@ const nativeDistricts = {
   "Yuen Long": "元朗",
 };
 export const districts = Object.keys(nativeDistricts);
-const districtName = (d) =>
+export const districtName = (d) =>
   ["zh", "zh-CN"].includes(locale) ? tr(nativeDistricts[d] + "區") : d;
 export const originalDistricts = {
   mw: "Tsuen Wan",
@@ -377,6 +377,53 @@ export function results(clubs, sport, filters = browse) {
 export const directionsFor = (c) =>
   "https://www.google.com/maps/dir/?api=1&destination=" +
   encodeURIComponent(c.address + ", Hong Kong");
+const landmarks = {
+  "Ma Wan": "bridge",
+  "Tsing Yi": "bridge",
+  "Sham Tseng": "bridge",
+  "Discovery Bay": "bay",
+  "Mui Wo": "bay",
+  "Sai Kung": "bay",
+  "Sai Kung Town": "bay",
+  "Repulse Bay": "bay",
+  Stanley: "bay",
+  "Sai Sha": "park",
+  "Kai Tak": "stadium",
+  "Chek Lap Kok": "bay",
+  "Quarry Bay": "towers",
+  "Wong Tai Sin": "temple",
+  "Kwai Chung": "port",
+  "Yau Tong": "port",
+  "Yau Ma Tei": "temple",
+  "Tsim Sha Tsui": "harbour",
+  "Wan Chai": "harbour",
+  "Kennedy Town": "harbour",
+  "Hung Hom": "harbour",
+  "Tin Hau": "harbour",
+  "Fortress Hill": "harbour",
+  "Shek Mun": "park",
+  "Ma On Shan": "peak",
+  "Tai Wai": "peak",
+  "Tai Po": "park",
+  "Yuen Long": "park",
+  Fanling: "peak",
+  "Ta Kwu Ling": "peak",
+  "Tuen Mun": "bay",
+  "Pok Fu Lam": "peak",
+  "Wong Chuk Hang": "peak",
+  "San Po Kong": "peak",
+  "Kowloon Bay": "stadium",
+  "Sai Wan Ho": "harbour",
+  "Pak Shek Kok": "bay",
+  "Tsuen Wan": "bridge",
+  Olympic: "harbour",
+  "Fo Tan": "peak",
+  "Mei Foo": "park",
+  "Lai Chi Kok": "park",
+  "Tiu Keng Leng": "bay",
+  "Tsui Lam": "peak",
+  "Po Lam": "park",
+};
 export function venueCard(c, sport, heart, options = {}) {
   const names = sportNames(),
     p = sport === "padel" ? null : c.pickle;
@@ -389,7 +436,7 @@ export function venueCard(c, sport, heart, options = {}) {
   const line = (key, price, access, url) =>
     `<div class="sportLine"><div class="sportFacts"><b>${sportIcon(key)}${names[key]}</b><span class="surface">${tr(key === "padel" ? c.type : p.type)}</span><div class="courtRate">${options.prices?.[key] || price}</div><small class="entryRule">${access}</small></div>${key === "padel" && options.booking ? options.booking : `<a href="${url}">${key === "padel" ? t("More details", "更多資料") : p.action || label("Check & book ↗", "查詢及訂場 ↗", "查询和预订 ↗", "確認・予約 ↗", "Ver y reservar ↗")}</a>`}</div>`;
   const padel = sport === "padel" || (sport === "both" && c.padel);
-  return `<section class="sportVenue" id="place-${c.id}"><div class="where"><span>${tr(c.area)}</span>${options.metro || ""}</div><h2>${c.name}</h2>${heart(c)}
+  return `<section class="sportVenue" id="place-${c.id}"><div class="venueHeading"><div><div class="where"><span>${tr(c.area)}</span>${options.metro || ""}</div><h2>${c.name}</h2></div><svg class="landmark" viewBox="0 0 148 64" aria-hidden="true"><use href="assets/neighbourhoods.svg#${landmarks[c.area] || "towers"}"/></svg></div>${heart(c)}
  ${padel ? line("padel", options.price ?? (c.id === "gp" ? "≈ " : "") + rate(padelPrice(c)), tr(c.access), "#club/" + c.id) : ""}
  ${p ? line("pickleball", rate(p.price), tr(p.public ? "No membership required" : "Check with club"), p.url) : ""}
  ${options.summary || ""}<details><summary>${label("Details & directions", "詳情及路線", "详情及路线", "詳細・アクセス", "Detalles y ruta")}</summary>

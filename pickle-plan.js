@@ -1,3 +1,4 @@
+import { venuePicker } from "./venue-picker.js";
 import { origins, name, mapOrigin } from "./transit.js";
 import { label as l, directionsFor } from "./sports.js";
 import { t } from "./data.js";
@@ -11,7 +12,7 @@ export function pickleCost(price, plan, extras = 0) {
   return { total, each: Math.ceil((total * 100) / plan.players) / 100 };
 }
 
-export function picklePlan(dialog, list, id, slot) {
+export function picklePlan(dialog, list, id, slot, saved) {
   const form = dialog.querySelector("#plan");
   const fields = form.elements;
   let stored = {};
@@ -42,7 +43,6 @@ export function picklePlan(dialog, list, id, slot) {
     "保存して共有",
     "Guardar y compartir",
   );
-  const area = l("Venue", "場地", "场地", "施設", "Club");
   const rate = l(
     "HK$ per court per hour",
     "每場每小時港幣",
@@ -57,10 +57,7 @@ export function picklePlan(dialog, list, id, slot) {
     "グループ追加料金 (HK$)",
     "Extras del grupo (HK$)",
   );
-  form.insertAdjacentHTML(
-    "afterbegin",
-    `<label class="wide">${area}<select name="place">${list.map((c) => `<option value="${c.id}">${c.name} · ${c.area}</option>`).join("")}</select></label>`,
-  );
+  venuePicker(form, list, id || stored.place, saved);
   submit.insertAdjacentHTML(
     "beforebegin",
     `<label>${rate}<input type="number" min="0" step=".01" name="fee" placeholder="${t("Check rate", "查詢價格")}"></label><label>${extras}<input name="extras" type="number" min="0" step=".01" value="0"></label><output aria-live="polite"></output><div class="wide" id="pbLinks"></div>`,
@@ -80,8 +77,6 @@ export function picklePlan(dialog, list, id, slot) {
     '<div class="wide links" id="invitePB" hidden></div>',
   );
   const venue = () => list.find((c) => c.id === fields.place.value);
-  fields.place.value = id || stored.place;
-  if (!venue()) fields.place.selectedIndex = 0;
   const invite = form.querySelector("#invitePB");
   const choose = () => {
     const c = venue();

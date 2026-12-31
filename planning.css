@@ -2451,3 +2451,33 @@ html:lang(es) .dock > * {
 @media(min-width:681px) and (max-width:950px) {
   .hero.finder {background-size:480px auto;background-position:right -70px center;}
 }
+
+/* Local scenes leave the save button and venue name their own space. */
+.venueHeading {
+  display:grid;grid-template-columns:minmax(0,1fr) min(29%,148px);
+  align-items:end;gap:10px;padding-right:46px;min-height:62px;
+}
+.listing .venueHeading .where {padding:0;}
+.listing .sportVenue .venueHeading h2 {padding:0;margin:3px 0 11px;}
+.venueHeading .landmark {width:100%;height:auto;aspect-ratio:148/64;stroke:none;fill:none;margin-bottom:3px;}
+@media(max-width:480px){
+  .venueHeading {padding-right:35px;gap:5px;grid-template-columns:minmax(0,1fr) 26%;}
+  .listing .sportVenue .venueHeading h2 {font-size:20px;}
+  .venueHeading .landmark {align-self:center;}
+}
+#plan .venuePicker {min-width:0;}
+#plan .venuePicker details {border:1px solid var(--control);border-radius:12px;padding:0 12px;}
+#plan .venuePicker summary {display:flex;gap:10px;align-items:center;min-height:50px;font-size:16px;line-height:1.35;cursor:pointer;padding:8px 0;}
+.venuePicker summary::-webkit-details-marker {display:none;}
+.venuePicker summary span {color:var(--muted);}
+.venuePicker summary strong {overflow-wrap:anywhere;}
+.venuePicker summary:after {content:"";margin:0 4px 3px auto;width:8px;height:8px;border:solid var(--green);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none;}
+.venuePicker details[open] summary:after {transform:rotate(225deg);}
+#plan .venuePicker input[type=search] {width:100%;padding:9px 10px;min-height:44px;font-size:16px;background:white;border:1px solid var(--control);border-radius:8px;}
+#plan .venuePicker input[type=search]:focus {outline:2px solid var(--green)!important;}
+.venueOptions {max-height:min(31vh,255px);overflow:auto;overscroll-behavior:contain;margin:6px 0;}
+#plan .venueOptions button:not([hidden]) {display:flex;width:100%;gap:10px;align-items:center;justify-content:space-between;text-align:left;padding:10px 6px;line-height:1.4;font-weight:650;border-bottom:1px solid var(--line);}
+#plan .venueOptions button[hidden] {display:none;}
+#plan .venueOptions button:is([aria-pressed=true],:hover,:focus-visible) {background:var(--pale);color:var(--green);}
+.venueOptions button span {font-size:14px;text-align:right;color:var(--muted);font-weight:500;}
+#plan .venuePicker p {padding:8px 0 14px;font-size:16px;}

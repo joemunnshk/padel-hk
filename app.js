@@ -1,3 +1,4 @@
+import { venuePicker } from "./venue-picker.js";
 import {
   sessionCost,
   appointment,
@@ -751,8 +752,15 @@ function changePlan(c, game, id) {
     const options = new Map(
       [...chosen, ...results(clubs, "pickleball", {})].map((c) => [c.id, c]),
     );
-    return picklePlan(dialog, [...options.values()], id, slot);
+    return picklePlan(dialog, [...options.values()], id, slot, saved);
   }
+  venuePicker(
+    $("#plan"),
+    results(clubs, "padel", {}),
+    id ?? c?.id,
+    saved,
+    true,
+  );
   if (!slot && !active && isPast(plan)) {
     if (nextStart <= 1380) $("#now").click();
     else
@@ -812,6 +820,7 @@ function changePlan(c, game, id) {
       error.scrollIntoView({ block: "center" });
       return;
     }
+    const target = f.padelPlace.value;
     slot = null;
     plan = next;
     active = true;
@@ -838,11 +847,12 @@ function changePlan(c, game, id) {
     dialog.close();
     dialog.classList.remove("compare", "sheet");
     if ($("#grid, #sportResults")) directory();
-    else if (!c) {
-      history.pushState(null, "", "#courts");
-      route();
-    } else sync();
-    if (c) {
+    else sync();
+    if (target && target !== c?.id) {
+      location.hash = "#club/" + target;
+    } else if (!target) {
+      if (c || !$("#grid")) location.hash = "#courts";
+    } else if (c) {
       detail(c);
       $(".sail")?.scrollIntoView({ block: "center" });
     }
@@ -1616,6 +1626,7 @@ function bindSports() {
 
   for (const button of main.querySelectorAll("[data-sport]"))
     button.onclick = () => {
+      const keepFilters = !$("#sportFilters").hidden;
       resetSports();
       if (sport === "padel") browse.q = state.q || "";
       sport = button.dataset.sport;
@@ -1624,6 +1635,7 @@ function bindSports() {
         localStorage.padelSport = sport;
       } catch {}
       directory();
+      if (keepFilters) $("#refine").click();
       document.title = $("h1").innerText.replace(/\n/g, " ") + " | Rally852";
       main
         .querySelector('[data-sport="' + sport + '"]')
@@ -2359,6 +2371,7 @@ function changeLanguage(value) {
     } else if (kind) $("#" + kind).click();
     else if (club) detail(club);
     restoreDialog();
+    $("#plan .venuePicker")?.refresh();
     if (form?.elements.place) $("#plan").oninput();
     else if (form) {
       $("#plan").elements.duration.onchange();

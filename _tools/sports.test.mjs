@@ -184,3 +184,22 @@ test("finder quotes one court for the full session and distinguishes unknown fro
   assert.equal(validSlot("2027-02-30", "17:30", 90), null);
   assert.equal(validSlot("2027-02-20", "23:00", 90), null);
 });
+
+test("every venue has a local illustration and shared venues keep the same landmark", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const art = await readFile(
+    new URL("../assets/neighbourhoods.svg", import.meta.url),
+    "utf8",
+  );
+  for (const c of results(all, "both", {})) {
+    const card = venueCard(c, "both", () => "");
+    const key = card.match(/neighbourhoods\.svg#([a-z]+)/)?.[1];
+    assert.ok(key && art.includes(`<symbol id="${key}"`), c.name);
+    if (c.id === "mw") assert.equal(key, "bridge");
+    for (const sport of ["padel", "pickleball"])
+      if (c[sport])
+        assert.ok(
+          venueCard(c, sport, () => "").includes("neighbourhoods.svg#" + key),
+        );
+  }
+});
