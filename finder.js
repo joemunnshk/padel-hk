@@ -96,17 +96,21 @@ export function slotLabel(slot) {
     slot.time
   );
 }
-export function appointment(slot) {
-  const now = new Date(Date.now() + 28800000);
-  const next = Math.max(
-    420,
-    Math.ceil((now.getUTCHours() * 60 + now.getUTCMinutes() + 1) / 30) * 30,
+// Leave at least an hour to get there. Prefer daytime and early evening.
+export function suggestedStart(now = Date.now()) {
+  const local = new Date(now + 8 * 3600000);
+  const hour = Math.max(
+    9,
+    Math.ceil((local.getTime() % 86400000) / 3600000) + 1,
   );
-  const tomorrow = new Date(now.getTime() + 86400000)
-    .toISOString()
-    .slice(0, 10);
-  const date = slot?.date || (next > 1380 ? tomorrow : today());
-  const time = slot?.time || (next > 1380 ? "09:00" : clock(next));
+  if (hour > 20) local.setUTCDate(local.getUTCDate() + 1);
+  return {
+    date: local.toISOString().slice(0, 10),
+    time: clock((hour > 20 ? 9 : hour) * 60),
+  };
+}
+export function appointment(slot) {
+  const { date, time } = slot || suggestedStart();
   return `<div id="timePanel" hidden>
  <label>${t("Date in Hong Kong", "香港日期")}<input type="date" id="playDate" min="${today()}" max="2027-12-31" value="${date}"></label>
  <label>${t("Start (HKT)", "開始時間")}<select id="playTime">${Array.from(

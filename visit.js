@@ -12,7 +12,7 @@ export function planFields(p, group = "") {
     `<label>${label}<select name="${key}">${values.map((v) => `<option ${p[key] === v ? "selected" : ""}>${v}</option>`).join("")}</select></label>`;
   return `<form id="plan" class="fields">
  <b class="wide">${t("Game details", "場次資料")}</b>
- <div class="wide quick"><button type="button" id="now">${say("Next half hour", "下個半小時", "次の30分刻み")}</button><button type="button" id="weekend">${t("Next Saturday", "下個星期六")}</button></div>
+ <div class="wide quick"><button type="button" id="now"></button><button type="button" id="weekend">${t("Next Saturday", "下個星期六")}</button></div>
  <p class="wide" role="alert" id="planError" hidden></p>
  <label>${t("Date in Hong Kong", "香港日期")}<input name="date" type="date" value="${p.date}" min="${today()}" max="2027-12-31" required></label>
  <label>${t("Start (HKT)", "開始時間")}<input type="time" name="time" step="1800" value="${p.time}" min="07:00" max="23:00" required></label>

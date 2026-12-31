@@ -1,5 +1,6 @@
 import { venuePicker } from "./venue-picker.js";
 import {
+  suggestedStart,
   sessionCost,
   appointment,
   validSlot,
@@ -225,7 +226,7 @@ function enhance(page) {
       padelDetails.push(n);
     calendar.insertAdjacentHTML(
       "afterend",
-      '<p id="tourSource"><a href="https://www.ppatour-asia.com/pro-tour/">PPA Tour Asia ↗</a></p>',
+      `<p id="tourSource"><a href="https://www.ppatour-asia.com/pro-tour/">PPA Tour Asia ↗</a> · ${label("Entries checked 31 Dec 2026. Divisions can fill early.", "2026年12月31日核對報名。各組別可能提早額滿。", "2026年12月31日核对报名。各组别可能提前额满。", "2026年12月31日確認。各部門は早めに満員になる場合があります。", "Inscripciones revisadas el 31 dic 2026. Las plazas pueden agotarse antes.")}</p>`,
     );
 
     for (const select of selectors)
@@ -701,11 +702,8 @@ function changePlan(c, game, id) {
   const roster = !pickle && bindGroup($("#plan"), people);
   const f = $("#plan").elements;
   const instant = new Date(Date.now() + 8 * 3600000);
-  const nextStart = Math.max(
-    420,
-    Math.ceil((instant.getUTCHours() * 60 + instant.getUTCMinutes() + 1) / 30) *
-      30,
-  );
+  const suggested = suggestedStart();
+  $("#now").textContent = slotLabel(suggested);
   const error = $("#planError");
   function validateTime() {
     const bad = isPast({ date: f.date.value, time: f.time.value });
@@ -722,17 +720,16 @@ function changePlan(c, game, id) {
     return !bad;
   }
   f.time.oninput = f.date.oninput = validateTime;
-  $("#now").disabled = nextStart > 1380;
+  $("#now").disabled = suggested.date > "2027-12-31";
   $("#weekend").disabled =
     new Date(
       instant.getTime() + (6 - instant.getUTCDay() || 7) * 86400000,
     ).getUTCFullYear() > 2027;
   $("#now").onclick = () => {
-    f.date.value = today();
-    f.time.value =
-      String(Math.floor(nextStart / 60)).padStart(2, "0") +
-      ":" +
-      (nextStart % 60 ? "30" : "00");
+    const next = suggestedStart();
+    f.date.value = next.date;
+    f.time.value = next.time;
+    $("#now").textContent = slotLabel(next);
     validateTime();
   };
   $("#weekend").onclick = () => {
@@ -761,13 +758,7 @@ function changePlan(c, game, id) {
     saved,
     true,
   );
-  if (!slot && !active && isPast(plan)) {
-    if (nextStart <= 1380) $("#now").click();
-    else
-      f.date.value = new Date(instant.getTime() + 86400000)
-        .toISOString()
-        .slice(0, 10);
-  }
+  if (!slot && !active && (!memory || isPast(plan))) $("#now").click();
   $("#forget").onclick = () => {
     if (
       !confirm(
@@ -1574,7 +1565,41 @@ function bindSports() {
     panel.hidden = !open;
     $("#when").setAttribute("aria-expanded", open);
   };
-  $("#when").onclick = () => toggleTime(panel.hidden);
+  const date = $("#playDate"),
+    time = $("#playTime"),
+    duration = $("#playDuration"),
+    error = $("#slotError");
+  function refreshTimes() {
+    date.min = today();
+    for (const option of time.options)
+      option.disabled = !validSlot(date.value, option.value, duration.value);
+    if (time.selectedOptions[0]?.disabled) {
+      const allowed = [...time.options].filter((o) => !o.disabled);
+      time.value =
+        allowed.find((o) => o.value >= time.value)?.value ||
+        allowed.at(-1)?.value ||
+        "";
+    }
+    error.hidden = !!time.value;
+    $("#applySlot").disabled = !time.value;
+  }
+  for (const field of [date, time, duration]) field.onchange = refreshTimes;
+  $("#when").onclick = () => {
+    if (panel.hidden) {
+      if (!slot || !validSlot(slot.date, slot.time, slot.duration)) {
+        const next = suggestedStart();
+        date.value = next.date;
+        time.value = next.time;
+        duration.value = slot?.duration || 60;
+      } else {
+        date.value = slot.date;
+        time.value = slot.time;
+        duration.value = slot.duration;
+      }
+      refreshTimes();
+    }
+    toggleTime(panel.hidden);
+  };
   $("#applySlot").onclick = () => {
     const next = validSlot(
       $("#playDate").value,
@@ -1582,7 +1607,10 @@ function bindSports() {
       $("#playDuration").value,
     );
     $("#slotError").hidden = !!next;
-    if (!next) return;
+    if (!next) {
+      refreshTimes();
+      return;
+    }
     slot = next;
     active = false;
     rangeMode = true;
@@ -1761,7 +1789,7 @@ function directory() {
     "beforeend",
     `
 <div id="sportFilters" class="browseControls" hidden><div class="controls">
-<div class="tools">${select(filters.at(-1))}<button id="quickAccess">${tr("No membership required")}</button><button id="filter"></button></div>
+<div class="tools"><select name="sort" aria-label="${tr("Sort by")}">${["Recommended", ...filters.at(-1)[3]].map((v, i) => `<option value="${i ? v : ""}">${tr(v)}</option>`).join("")}</select><button id="quickAccess">${tr("No membership required")}</button><button id="filter"></button></div>
 <details class="planOptions" ${active || origin ? "open" : ""}><summary>${label("Travel, time & players", "交通、時間及人數", "交通、时间及人数", "移動・時間・人数", "Viaje, hora y jugadores")}</summary><div class="switch"><button id="near"></button><button id="trip"></button><button id="editPlayers"></button></div></details>
 </div>
 <div class="results"><button id="view"></button><button id="all">${t("Compare all", "全部比較")}</button><button id="weather" aria-controls="conditions" aria-expanded="false">${icon("CloudSun")}${t("Weather", "天氣")}</button></div>

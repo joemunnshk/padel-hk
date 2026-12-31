@@ -50,9 +50,22 @@ test("PPA dates include a cross-month calendar entry and a registration link", (
     r.includes('data-game="pickleball"'),
   );
   assert.equal(tour.length, 6);
-  assert.match(tour[0], /Check entry/);
+  for (const row of tour.slice(0, 3)) {
+    assert.match(row, /data-status="Open now"/);
+    assert.match(row, /https:\/\/pickleballtournaments.com\/tournaments/);
+  }
+  for (const row of tour.slice(3)) assert.match(row, /data-status="Pending"/);
+  assert.match(file(tour[0]), /DTSTART:20270105T050000Z/);
+  assert.match(file(tour[1]), /DTSTART:20270120T155500Z/);
+  assert.match(file(tour[2]), /DTSTART:20270124T140000Z/);
   assert.match(
     file(tour.at(-1)),
     /DTSTART;VALUE=DATE:20270331\r\nDTEND;VALUE=DATE:20270405/,
   );
+});
+test("PPA entry windows change at the published local cutoff", () => {
+  const bangkok = (at) => rows(at).find((r) => r.includes("bangkok-open-2027"));
+  assert.match(bangkok("2026-12-08T12:59"), /data-status="Pending"/);
+  assert.match(bangkok("2027-01-05T12:59"), /data-status="Open now"/);
+  assert.match(bangkok("2027-01-05T13:00"), /data-status="Closed"/);
 });

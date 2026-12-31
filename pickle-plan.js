@@ -129,8 +129,12 @@ export function picklePlan(dialog, list, id, slot, saved) {
     if (e.target.closest(".quick")) update();
   };
   update();
-  if (isPast({ date: fields.date.value, time: fields.time.value }))
-    form.querySelector("#weekend").click();
+  if (
+    !slot &&
+    (!stored.date ||
+      isPast({ date: fields.date.value, time: fields.time.value }))
+  )
+    form.querySelector("#now").click();
   form.onsubmit = (e) => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(form)),

@@ -203,3 +203,11 @@ test("every venue has a local illustration and shared venues keep the same landm
         );
   }
 });
+test("suggested times allow travel, round up to the hour and roll over in Hong Kong", async () => {
+  const { suggestedStart } = await import("../finder.js");
+  const at = (t) => suggestedStart(Date.parse("2026-12-31T" + t + "+08:00"));
+  assert.deepEqual(at("17:30"), { date: "2026-12-31", time: "19:00" });
+  assert.equal(at("07:00").time, "09:00");
+  assert.equal(at("19:00").time, "20:00");
+  assert.deepEqual(at("19:01"), { date: "2027-01-01", time: "09:00" });
+});

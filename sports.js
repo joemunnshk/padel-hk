@@ -436,7 +436,7 @@ export function venueCard(c, sport, heart, options = {}) {
   const line = (key, price, access, url) =>
     `<div class="sportLine"><div class="sportFacts"><b>${sportIcon(key)}${names[key]}</b><span class="surface">${tr(key === "padel" ? c.type : p.type)}</span><div class="courtRate">${options.prices?.[key] || price}</div><small class="entryRule">${access}</small></div>${key === "padel" && options.booking ? options.booking : `<a href="${url}">${key === "padel" ? t("More details", "更多資料") : p.action || label("Check & book ↗", "查詢及訂場 ↗", "查询和预订 ↗", "確認・予約 ↗", "Ver y reservar ↗")}</a>`}</div>`;
   const padel = sport === "padel" || (sport === "both" && c.padel);
-  return `<section class="sportVenue" id="place-${c.id}"><div class="venueHeading"><div><div class="where"><span>${tr(c.area)}</span>${options.metro || ""}</div><h2>${c.name}</h2></div><svg class="landmark" viewBox="0 0 148 64" aria-hidden="true"><use href="assets/neighbourhoods.svg#${landmarks[c.area] || "towers"}"/></svg></div>${heart(c)}
+  return `<section class="sportVenue" id="place-${c.id}"><div class="venueHeading"><div><div class="where"><span>${tr(c.area)}</span>${options.metro || ""}</div><h2>${c.name}</h2></div><svg class="landmark" viewBox="0 0 148 96" aria-hidden="true"><use href="assets/neighbourhoods.svg#${landmarks[c.area] || "towers"}"/></svg></div>${heart(c)}
  ${padel ? line("padel", options.price ?? (c.id === "gp" ? "≈ " : "") + rate(padelPrice(c)), tr(c.access), "#club/" + c.id) : ""}
  ${p ? line("pickleball", rate(p.price), tr(p.public ? "No membership required" : "Check with club"), p.url) : ""}
  ${options.summary || ""}<details><summary>${label("Details & directions", "詳情及路線", "详情及路线", "詳細・アクセス", "Detalles y ruta")}</summary>
