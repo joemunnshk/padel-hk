@@ -6,7 +6,9 @@ export function pickSport(root, page, initial, onSelect, forcePadel = false) {
   const both = page === "events";
   const start = forcePadel
     ? "padel"
-    : choices[page] || (initial === "both" && !both ? "padel" : initial);
+    : choices[page] ||
+      (choices.last !== "both" && choices.last) ||
+      (initial === "both" && !both ? "padel" : initial);
   const title = root.querySelector("h1");
   title.insertAdjacentHTML("afterend", sportButtons(start, both));
   const bar = title.nextElementSibling;
@@ -17,7 +19,11 @@ export function pickSport(root, page, initial, onSelect, forcePadel = false) {
     onSelect(game);
   }
   for (const button of bar.children)
-    button.onclick = () => select(button.dataset.sport);
+    button.onclick = () => {
+      resetSports();
+      choices.last = button.dataset.sport;
+      select(button.dataset.sport);
+    };
   select(start);
 }
 export function resetSports() {
@@ -194,6 +200,36 @@ export function gameTools(root, sport) {
  <a href="https://usapickleball.org/pickleball-skills/level-one/how-to-play-pickleball/">USA Pickleball ↗</a> · <a href="#equipment">${l("Choose a paddle", "選球拍", "选球拍", "パドル選び", "Elige pala")} →</a></section>`,
   );
   const panel = root.querySelector("#pickleTools");
+  const fit = l(
+    "Choose a paddle",
+    "選球拍",
+    "选球拍",
+    "パドル選び",
+    "Elige pala",
+  );
+  panel.insertAdjacentHTML(
+    "beforeend",
+    `<div class="kit" id="tool-paddles"><label>${fit}<select id="paddleFit"><option value="control">${l("Control", "控制", "控制", "コントロール", "Control")}</option><option value="reach">${l("Reach", "延伸距離", "延伸距离", "リーチ", "Alcance")}</option></select></label><output></output></div>`,
+  );
+  const paddle = panel.querySelector("#paddleFit");
+  paddle.onchange = () =>
+    (paddle.closest(".kit").querySelector("output").textContent =
+      paddle.value === "control"
+        ? l(
+            "Try a wide face for more forgiving contact on soft shots.",
+            "試闊拍面，輕擊更易控制。",
+            "试宽拍面，轻击更易控制。",
+            "幅広のパドルで軽いショットを試しましょう。",
+            "Prueba una pala ancha para controlar golpes suaves.",
+          )
+        : l(
+            "Try an elongated paddle and check you can still react quickly at the net.",
+            "試長拍，確認網前反應仍靈活。",
+            "试长拍，确认网前反应仍灵活。",
+            "長めのパドルでネット際の反応を確認。",
+            "Prueba una pala alargada y comprueba tu rapidez en la red.",
+          ));
+  paddle.onchange();
   const [a, b, undo, reset] = panel.querySelectorAll("button");
   function draw() {
     const state = history.at(-1),

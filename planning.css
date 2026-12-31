@@ -2274,3 +2274,60 @@ html:lang(es) .dock > * {
   .regions button {padding-inline:9px;}
 }
 #courtMap .pin-group {background:var(--ink);border:3px solid var(--lime);border-radius:50%;font-size:16px;}
+
+/* Keep the primary search controls on one row when space allows. */
+.listing .sportBar {gap:8px;margin-bottom:8px;}
+.listing .sportBar .sports {margin-right:auto;}
+#refine,#district,#comparePickle,#moreCourts,.planOptions summary {
+  border-radius:11px;border:1px solid var(--control);padding:0 14px;
+  font-size:16px;min-height:44px;font-weight:650;color:var(--ink);background:white;
+}
+#district {max-width:100%;min-width:0;}
+#refine[aria-expanded=true],#sportFilters {background:var(--pale);}
+#sportFilters {padding:10px 14px;border-radius:12px;gap:8px 20px;}
+.matchSummary {display:flex;align-items:center;justify-content:space-between;font-weight:650;margin:8px 0 14px;}
+#moreCourts {display:block;margin:22px auto;background:var(--ink);color:white;}
+.listing .sportLinks {display:flex;justify-content:center;flex-wrap:wrap;margin:20px auto;gap:4px 20px;}
+.sportVenue details {margin-top:auto;}
+.sportVenue summary,.planOptions summary {cursor:pointer;font-weight:650;color:var(--green);line-height:44px;}
+.sportVenue details p {margin:5px 0;font-size:16px;}
+.sportVenue details button {color:var(--green);min-height:44px;font-weight:700;display:block;}
+.sportLine div>small:first-of-type:not(:last-child){display:inline;}
+.sportLine div>small:last-child {color:var(--ink);font-weight:600;margin-top:3px;}
+.sportVenue {padding-bottom:7px;}
+.planOptions .switch {margin-top:6px;}
+#pbLinks a {display:inline-block;padding:10px 0;}
+#plan .wide {grid-column:1/-1;}
+@media(max-width:800px){
+ .listing .sportBar .sports {flex:1 0 100%;}
+ .listing .sports button {flex:auto;}
+ #district {flex:1;width:0;padding-inline:6px;}
+ #refine,#mapToggle {padding-inline:9px;}
+ .sportLine {gap:6px;}
+ .sportLine a {width:auto;max-width:100%;flex:auto;}
+ .sportLine>div {flex:1 1 190px;}
+ .planOptions {width:100%;}
+}
+#sportFilters .wide {width:100%;}
+#sportFilters #weather {display:inline-flex;align-items:center;min-height:44px;gap:6px;}
+#sportFilters #weather[aria-expanded=true] {font-weight:700;}
+#sportFilters button:disabled {opacity:.5;}
+.sheet .sports {width:fit-content;max-width:100%;flex-wrap:wrap;}
+.sheet .sports button {flex:auto;}
+#pbLinks,#invitePB {line-height:1.6;}
+#plan select[name=start] {max-width:100%;}
+#sportResults .sportVenue:focus-visible {outline:3px solid var(--green);}
+#sportResults .sportLine a {font-weight:650;}
+#sportResults .sportLine a:hover {background:var(--ink);color:white;}
+#sportResults .sportLine b {white-space:nowrap;}
+#sportResults .sportVenue {contain-intrinsic-size:auto 210px;}
+#sportResults details summary {font-size:15px;}
+@media(max-width:420px){
+ .listing .sportBar {gap:6px;}
+ .listing .sportBar #district {font-size:16px;}
+ .listing .sportBar #refine {padding-inline:7px;font-size:15px;}
+ .listing .sportBar #mapToggle {font-size:15px;}
+ .listing .sportBar .sports {min-width:0;}
+ .listing .sportBar:has(#district) .sports {width:100%;}
+ .listing .sportBar:not(:has(#district)) .sports {flex:1 1 auto;}
+}

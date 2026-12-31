@@ -106,3 +106,21 @@ test("each pickleball district filters independently, including existing dual-sp
     ),
   );
 });
+
+const { pickleCost } = await import("../pickle-plan.js");
+test("pickleball estimates separate free, unknown and quoted rates", () => {
+  const plan = { players: 6, courts: 2, duration: 90 };
+  assert.equal(pickleCost("", plan), null);
+  assert.equal(pickleCost(undefined, plan, 30), null);
+  assert.deepEqual(pickleCost(0, plan, 30), { total: 30, each: 5 });
+  assert.deepEqual(pickleCost("200", plan, "60"), { total: 660, each: 110 });
+});
+test("pickleball access filters only return confirmed public listings", () => {
+  const list = results(all, "pickleball", { publicOnly: true });
+  assert.ok(list.length >= 18);
+  assert.ok(list.every((c) => c.pickle.public));
+  assert.equal(
+    results(all, "pickleball", { free: true, indoor: true }).length,
+    0,
+  );
+});
