@@ -97,7 +97,62 @@ const tour = [
     registration[slug] &&
     "https://pickleballtournaments.com/tournaments/" + registration[slug][2],
 }));
+const nesa = "https://www.hknesa.org/pickleballcompetition";
+const novice = "https://www.singaporepickleball.com.sg/novice2027";
+const checkEntry = () =>
+  label(
+    "Check entry",
+    "查詢報名",
+    "查询报名",
+    "受付状況を確認",
+    "Consultar inscripción",
+  );
 const events = [
+  ...[
+    [
+      "yau-tsim-mong",
+      "Yau Tsim Mong Youth Pickleball",
+      "United Services Recreation Club",
+      "24",
+      "04",
+      "08:30",
+      "17:30",
+    ],
+    [
+      "kwai-tsing",
+      "Kwai Tsing Youth Pickleball",
+      "Tsing Yi Sports Centre",
+      "30",
+      "13",
+      "09:00",
+      "18:00",
+    ],
+  ].map(([slug, name, venue, day, cutoff, from, to]) => ({
+    slug: "hong-kong-" + slug + "-2027",
+    name,
+    venue,
+    game: "pickleball",
+    url: nesa,
+    entry: nesa,
+    start: "2027-01-" + day,
+    end: "2027-01-" + day,
+    dayDeadline: "2027-01-" + cutoff,
+    from,
+    to,
+  })),
+  ...[16, 23].map((day) => ({
+    slug: "singapore-novice-2027-" + day,
+    name:
+      "Swisse Singapore Pickleball Novice · " + (day === 16 ? "1/2" : "2/2"),
+    game: "pickleball",
+    url: novice,
+    location: () =>
+      label("Singapore", "新加坡", "新加坡", "シンガポール", "Singapur"),
+    start: "2027-01-" + day,
+    end: "2027-01-" + (day + 1),
+    dayDeadline: "2026-12-25",
+  })),
+
   ...tour,
   hongKongOpen,
   ...americanos(
@@ -244,12 +299,16 @@ function reminder(e, now) {
     "DTSTAMP:" + stamp(now),
     "SUMMARY:" + e.name,
     ...(e.venue ? ["LOCATION:" + e.venue] : []),
-    e.begins
-      ? "DTSTART:" + stamp(e.begins)
-      : "DTSTART;VALUE=DATE:" + date(e.start),
-    e.finishes
-      ? "DTEND:" + stamp(e.finishes)
-      : "DTEND;VALUE=DATE:" + date(Date.parse(e.end) + 86400000),
+    e.from
+      ? "DTSTART:" + stamp(e.start + "T" + e.from + ":00+08:00")
+      : e.begins
+        ? "DTSTART:" + stamp(e.begins)
+        : "DTSTART;VALUE=DATE:" + date(e.start),
+    e.to
+      ? "DTEND:" + stamp(e.end + "T" + e.to + ":00+08:00")
+      : e.finishes
+        ? "DTEND:" + stamp(e.finishes)
+        : "DTEND;VALUE=DATE:" + date(Date.parse(e.end) + 86400000),
     "URL:" + eventUrl(e),
     "END:VEVENT",
   ];
@@ -271,39 +330,48 @@ function row(event, now) {
   const deadline = event.closes ? Date.parse(event.closes) : null;
   const opens = event.opens && Date.parse(event.opens);
   const pending = opens && now < opens;
-  const isClosed =
-    now >=
-    (deadline ?? Date.parse(event.begins || event.start + "T00:00:00+08:00"));
+  const day = event.dayDeadline;
+  const today = new Date(+now + 8 * 3600000).toISOString().slice(0, 10);
+  const isClosed = day
+    ? today > day
+    : now >=
+      (deadline ?? Date.parse(event.begins || event.start + "T00:00:00+08:00"));
   const game = event.game || "padel";
   const status = isClosed
     ? t("Closed", "已截止")
-    : !pending && (deadline || event.begins)
-      ? t("Open now", "接受報名")
-      : t("Pending", "尚未開放");
+    : day === today
+      ? checkEntry()
+      : !pending && (day || deadline || event.begins)
+        ? t("Open now", "接受報名")
+        : t("Pending", "尚未開放");
   const dates = format().formatRange(
     new Date(event.start),
     new Date(event.end),
   );
   const cutoff =
-    (deadline || pending) && !isClosed
-      ? new Intl.DateTimeFormat(
-          zh ? "zh-HK" : locale === "en" ? "en-GB" : locale,
-          {
-            day: "numeric",
-            month: "short",
-            hour: "2-digit",
-            minute: "2-digit",
-            hourCycle: "h23",
-            timeZone: "Asia/Hong_Kong",
-          },
-        ).format(pending ? opens : deadline)
-      : "";
-  const info = event.begins
-    ? `<small>${event.venue} · 15:00–18:00 HKT</small><small>NPRP 2.0–3.0 · 18+ · HK$300</small>`
-    : event.venue
-      ? `<small>${event.venue} · HKCPA</small>`
-      : "";
-  return `<tr data-game="${game}" data-kind="${event.begins ? "El Americano" : t("Tournament", "賽事")}" data-country="${country(event)}" data-status="${status}"><td>${dates}<small><a download="${event.slug}.ics" href="${reminder(event, now)}">${t("+ Calendar", "加入日曆")}</a></small></td><td><small class="eventSport">${sportIcon(game)}${sportNames()[game]}</small><a class="event" href="${eventUrl(event)}">${event.name} <span aria-hidden="true">↗</span></a>${info}</td><td class="${!isClosed && !pending && (deadline || event.begins) ? "open" : ""}">${event.entry && !pending && !isClosed ? `<a href="${event.entry}">${status} ↗</a>` : status}${cutoff ? `<small>${pending ? t("Opens ", "開始報名 ") : t("Closes ", "截止 ")}${cutoff} HKT</small>` : ""}</td></tr>`;
+    day && !isClosed
+      ? format().format(new Date(day))
+      : (deadline || pending) && !isClosed
+        ? new Intl.DateTimeFormat(
+            zh ? "zh-HK" : locale === "en" ? "en-GB" : locale,
+            {
+              day: "numeric",
+              month: "short",
+              hour: "2-digit",
+              minute: "2-digit",
+              hourCycle: "h23",
+              timeZone: "Asia/Hong_Kong",
+            },
+          ).format(pending ? opens : deadline)
+        : "";
+  const info = event.from
+    ? `<small>${event.venue} · ${event.from}–${event.to} HKT</small>`
+    : event.begins
+      ? `<small>${event.venue} · 15:00–18:00 HKT</small><small>NPRP 2.0–3.0 · 18+ · HK$300</small>`
+      : event.venue
+        ? `<small>${event.venue} · HKCPA</small>`
+        : "";
+  return `<tr data-game="${game}" data-kind="${event.begins ? "El Americano" : t("Tournament", "賽事")}" data-country="${country(event)}" data-status="${status}"><td>${dates}<small><a download="${event.slug}.ics" href="${reminder(event, now)}">${t("+ Calendar", "加入日曆")}</a></small></td><td><small class="eventSport">${sportIcon(game)}${sportNames()[game]}</small><a class="event" href="${eventUrl(event)}">${event.name} <span aria-hidden="true">↗</span></a>${info}</td><td class="${!isClosed && !pending && (day || deadline || event.begins) ? "open" : ""}">${event.entry && !pending && !isClosed ? `<a href="${event.entry}">${status} ↗</a>` : status}${cutoff ? `<small>${pending ? t("Opens ", "開始報名 ") : t("Closes ", "截止 ")}${cutoff}${day ? "" : " HKT"}</small>` : ""}</td></tr>`;
 }
 export function calendarRows(now = Date.now()) {
   return events.map((e) => row(e, now)).join("");
@@ -329,6 +397,7 @@ export function calendar(now = Date.now()) {
         t("Open now", "接受報名"),
         t("Pending", "尚未開放"),
         t("Closed", "已截止"),
+        checkEntry(),
       ],
     ],
   ]

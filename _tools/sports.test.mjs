@@ -46,7 +46,9 @@ test("coaches, rental guides and shared cards are available in all languages", (
     setLocale(lang);
     const list = clubs.map(enrich);
     const { equipment, coaching } = sportGuides(list, guides(list));
-    assert.match(equipment, /#tools\/rackets/);
+    assert.match(equipment, /padellabasia/);
+    assert.match(equipment, /joola-hk/);
+    assert.doesNotMatch(equipment, /#tools|rental/i);
     assert.match(coaching, /Danny Tse/);
     assert.match(coaching, /Rayco Ramsés/);
     for (const c of venues(list))
@@ -233,4 +235,24 @@ test("Kowloon venues have distinct illustrations, including clubs in the same ar
     scenes.set(key, venue.name);
   }
   assert.ok(scenes.size >= 40);
+});
+
+test("Search across scripts and allow a typo only on longer words", () => {
+  for (const lang of ["en", "zh", "zh-CN", "ja", "es"]) {
+    setLocale(lang);
+    const ids = (q) => results(all, "both", { q }).map((c) => c.id);
+    for (const [a, b] of [
+      ["馬灣", "马湾"],
+      ["啟德", "启德"],
+      ["觀塘", "观塘"],
+      ["花園街體育館", "花园街体育馆"],
+      ["愉景灣", "愉景湾"],
+    ]) {
+      assert.ok(ids(a).length, a);
+      assert.deepEqual(ids(a), ids(b));
+    }
+    assert.deepEqual(ids("kwun tongg"), ids("kwun tong"));
+    assert.deepEqual(ids("花园街体肓馆"), ids("花园街体育馆"));
+    assert.deepEqual(ids("馬彎"), []);
+  }
 });

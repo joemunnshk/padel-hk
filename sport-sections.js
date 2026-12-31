@@ -1,4 +1,4 @@
-import { label as l, sportButtons, sportNames } from "./sports.js";
+import { label as l, kitLabel, sportButtons, sportNames } from "./sports.js";
 
 // Keep each page's choice through a language change without changing court filters.
 const choices = {};
@@ -157,7 +157,7 @@ export function players(root, sport) {
     world.hidden = game !== "padel" || region !== "world";
     panel.hidden = !world.hidden;
     panel.innerHTML = world.hidden
-      ? `<h2>${areas[region]} · ${sportNames()[game]}</h2>${highlights[game][region]}`
+      ? `<h2>${areas[region]} · ${sportNames()[game]}</h2>${game === "pickleball" && region === "world" ? rankings() : ""}${highlights[game][region]}`
       : "";
   }
   pickSport(root, "pros", sport, show);
@@ -197,7 +197,7 @@ export function gameTools(root, sport) {
  <div class="kit pbScore"><output aria-live="polite"></output><div>${["A", "B"].map((team) => `<button>${l(team + " won rally", team + " 贏此球", team + " 赢此球", team + " がラリーに勝利", team + " ganó el punto")}</button>`).join("")}</div><div><button>${l("Undo", "復原", "撤销", "戻す", "Deshacer")}</button><button>${l("New game", "新一局", "新一局", "新しいゲーム", "Nuevo partido")}</button></div></div>
  <h2>${l("First rally", "第一球", "第一球", "最初のラリー", "Primer intercambio")}</h2>
  <p>${l("Serve diagonally beyond the kitchen. Let the serve bounce, then let the return bounce too. You can step into the kitchen to play a bounce. Keep out when volleying, even as you follow through.", "斜線發球越過非截擊區。發球及接發回球都要先落地。可入區打落地球，截擊後亦不可因慣性踏入區內。", "斜线发球越过非截击区。发球及接发回球都要先落地。可入区打落地球，截击后也不可因惯性踏入区内。", "対角線にキッチンを越えてサーブ。サーブとリターンはバウンド後に返します。キッチンではバウンド後のみ打てます。ボレーの勢いで入るのも反則。", "Saca en diagonal más allá de la cocina. Deja botar el saque y también la devolución. Puedes entrar para jugar tras un bote. Al volear, ni el impulso puede llevarte dentro.")}</p>
- <a href="https://usapickleball.org/pickleball-skills/level-one/how-to-play-pickleball/">USA Pickleball ↗</a> · <a href="#equipment">${l("Choose a paddle", "選球拍", "选球拍", "パドル選び", "Elige pala")} →</a></section>`,
+ <a href="https://usapickleball.org/pickleball-skills/level-one/how-to-play-pickleball/">USA Pickleball ↗</a> · <a href="#equipment">${kitLabel()} →</a></section>`,
   );
   const panel = root.querySelector("#pickleTools");
   const fit = l(
@@ -292,4 +292,24 @@ export function gameTools(root, sport) {
       location.hash,
     ),
   );
+}
+
+function rankings() {
+  const men = [
+    ["Ben Johns", "17,030"],
+    ["Hayden Patriquin", "12,735"],
+    ["Gabriel Tardio", "12,593.8"],
+    ["Christian Alshon", "12,202.5"],
+    ["JW Johnson", "10,516.9"],
+  ];
+  const women = [
+    ["Anna Leigh Waters", "20,380"],
+    ["Anna Bright", "16,452.5"],
+    ["Jorja Johnson", "10,731.3"],
+    ["Tyra Hurricane Black", "10,652.5"],
+    ["Rachel Rohrabacher", "8,630"],
+  ];
+  const table = (group, rows) =>
+    `<table><caption>${group} · Top 5</caption><thead><tr><th>#</th><th>${l("Player", "球手", "球员", "選手", "Jugador")}</th><th>${l("Points", "積分", "积分", "ポイント", "Puntos")}</th></tr></thead><tbody>${rows.map(([name, pts], i) => `<tr><td>${i + 1}</td><td>${name}</td><td>${pts}</td></tr>`).join("")}</tbody></table>`;
+  return `<p><a href="https://europe.ppatour.com/rankings/">PPA · Overall WPR ↗</a> · 2026-12-31<br>${l("Overall points combine singles, doubles and mixed doubles. Each discipline also has its own ranking.", "總積分綜合單打、雙打及混雙，各項亦有獨立排名。", "总积分综合单打、双打及混双，各项也有独立排名。", "総合はシングルス、ダブルス、混合の成績を含みます。種目別の順位もあります。", "El total combina individuales, dobles y mixtos. Cada modalidad también tiene su clasificación.")}</p><div class="pbRanks">${table(l("Men", "男子", "男子", "男子", "Hombres"), men)}${table(l("Women", "女子", "女子", "女子", "Mujeres"), women)}</div>`;
 }

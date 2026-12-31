@@ -1,3 +1,4 @@
+import { matchingRows } from "./court-search.js";
 import { venuePicker } from "./venue-picker.js";
 import {
   suggestedStart,
@@ -30,6 +31,7 @@ import {
   sportButtons,
   sportBar,
   sportGuides,
+  venueIndex,
   label,
   kitLabel,
   coachLabel,
@@ -139,6 +141,7 @@ function enhance(page) {
   }
   if (page === "pros") players($(".reading"), sport);
   if (page === "tools") {
+    $("h1").textContent = rulesLabel();
     const anchors = ["rules", "scoring", "rotation", "budget", "rackets"];
     const contents = document.createElement("div");
     contents.className = "jump";
@@ -288,6 +291,15 @@ const languageOptions = () =>
     .join("");
 const switcher = () =>
   `<select class="languages" aria-label="${locale === "es" ? "Idioma" : "Language"}">${languageOptions()}</select>`;
+function rulesLabel() {
+  return label(
+    "Rules & tools",
+    "規則與工具",
+    "规则与工具",
+    "ルールとツール",
+    "Reglas y herramientas",
+  );
+}
 function navigation() {
   for (const button of languages)
     button.setAttribute("aria-pressed", button.value === locale);
@@ -303,7 +315,7 @@ function navigation() {
   $("#nav").innerHTML =
     `<a href="#courts">${t("Courts", "球場")}</a><button id="navPlan">${t("Plan a game", "計劃訂場")}</button>
  <details><summary>${t("Learn", "學習")}</summary><div><a href="#guide">${t("First game", "新手指南")}</a><a href="#local">${t("Guides", "指南")}</a><a href="#ratings">${t("Ratings", "級別")}</a><a href="#coaching">${coachLabel()}</a><a href="#equipment">${kitLabel()}</a></div></details>
- <a href="#events">${t("Competitions", "賽事")}</a><a href="#tools">${t("Tools", "工具")}</a>
+ <a href="#events">${t("Competitions", "賽事")}</a><a href="#tools">${rulesLabel()}</a>
  <details><summary>${t("More", "更多")}</summary><div><a href="#pros">${t("Pro players", "職業球手")}</a><a href="#history">${t("History", "歷史")}</a><a href="#sources">${t("Sources & credits", "資料來源")}</a></div></details>`;
   $("#navPlan").onclick = () => {
     menu(false);
@@ -1101,7 +1113,7 @@ const card = (c, recommended) =>
     summary: `${origin ? `<strong class="commute">${summary(routes[c.id])}</strong>` : ""}${state.rain ? `<small>${cover(c)}</small>` : ""}`,
     details: `${recommended ? pickLabel(c) : ""}<a class="venuePhoto" href="#club/${c.id}"><img loading="lazy" src="assets/${c.id}.webp" alt=""/>${t("More details", "更多資料")} →</a><p>${opening(c)} · ${c.id === "mw" ? t("Racket HK$50", "租拍 HK$50") : c.id === "sk" ? t("Racket HK$30 · verify", "租拍 HK$30 · 請確認") : t("Ask about rental", "租拍請查詢")}</p>${!active && rangeMode ? cardPrice(c) : ""}<button data-pick="${c.id}" aria-pressed="${selected.has(c.id)}">${selected.has(c.id) ? "✓ " : "+ "}${t("Compare", "比較")}</button>`,
   });
-const normal = (s) => s.toLowerCase().replace(/[’'\s+.-]/g, "");
+
 function render() {
   if ($("#sportResults")) return renderSports();
   refreshScores();
@@ -1246,24 +1258,16 @@ function render() {
             ? ["pm", "tp", "gp", "mw"].includes(c.id)
             : intent === "beginner"
               ? ["mw", "gp", "tp", "sk"].includes(c.id)
-              : intent === "price" ||
-                !q ||
-                normal(
-                  [
-                    c.name,
-                    c.area,
-                    tr(c.area),
-                    c.region,
-                    "padel 板式網球",
-                    c.type,
-                    tr(c.type),
-                    c.region === "Hong Kong Island" ? "HK Island" : "",
-                    searchTerms(raw.find((x) => x.id === c.id)),
-                    c.address,
-                    c.transit,
-                  ].join(" "),
-                ).includes(normal(q.replace(/\bpadel\b/gi, "")))),
+              : true),
   );
+  if (!intent && q)
+    list = matchingRows(list, q.replace(/\bpadel\b/gi, ""), (c) =>
+      venueIndex(c, "padel", [
+        c.region === "Hong Kong Island" ? "HK Island" : "",
+        searchTerms(raw.find((x) => x.id === c.id)),
+        c.transit,
+      ]),
+    );
   list.sort((a, b) => {
     if (active && sort === "group") {
       const x = scores[a.id],
@@ -1724,19 +1728,6 @@ function directory() {
     "afterend",
     `<button id="when" aria-label="${whenLabel()}" aria-controls="timePanel" aria-expanded="false">${icon("Clock")}<span>${slotLabel(slot)}</span></button>`,
   );
-  const available = results(clubs, "both", {}).filter(
-    (c) => page !== "saved" || saved.has(c.id),
-  );
-  for (const btn of main.querySelectorAll(".sports [data-sport]")) {
-    const key = btn.dataset.sport;
-    const total = available.filter(
-      (c) => key === "both" || (key === "padel" ? c.padel : c.pickle),
-    ).length;
-    btn.insertAdjacentHTML(
-      "beforeend",
-      `<span class="sportTotal">${total}</span>`,
-    );
-  }
   if (sport !== "padel") {
     $(".listing").insertAdjacentHTML("beforeend", browseControls(mapBox));
     bindSports();

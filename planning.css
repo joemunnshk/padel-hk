@@ -2381,7 +2381,6 @@ html:lang(es) .dock > * {
 .listing .sportVenue .heart {width:44px;height:44px;}
 .listing .venuePhoto {display:block;margin:8px 0;}
 .listing .venuePhoto img {width:100%;height:155px;object-fit:cover;border-radius:10px;display:block;margin-bottom:8px;}
-.listing .sportTotal {margin-left:6px;font-size:.875em;font-weight:650;font-variant-numeric:tabular-nums;}
 .listing .sports button {gap:0;}
 #sportFilters .controls,#sportFilters .results {margin:0;flex-wrap:wrap;}
 #sportFilters .results {gap:16px;}
@@ -2389,7 +2388,6 @@ html:lang(es) .dock > * {
 @media(max-width:520px){
   .listing .sportBar .sports {display:grid;grid-template-columns:1fr 1.4fr .85fr;width:100%;}
   .listing .sports button {flex-wrap:wrap;align-content:center;row-gap:1px;line-height:1.3;padding:6px 1px;}
-  .listing .sportTotal {width:100%;margin:0;font-size:14px;}
   .listing .sports .sportIcon {height:19px;width:19px;margin-right:2px;}
 }
 
@@ -2708,3 +2706,17 @@ body {background:white;}
 #plan .advancedPlan .roster {padding:10px 12px;}
 .listing .sportVenue details summary {padding:0;margin:0;}
 .listing .sportLine>a {text-wrap:balance;}
+
+.pbLesson {display:grid;grid-template-columns:minmax(100px,30%) 1fr;gap:clamp(12px,3vw,28px);align-items:center}
+.pbLesson .pbCourt {width:100%;height:auto;stroke:none;fill:none;max-width:190px}
+.pbSteps {margin:1em 0}
+.pbSteps div {display:flex;gap:12px;align-items:baseline;border-bottom:1px solid #829c8c55;padding:12px 0;flex-wrap:wrap}
+.pbSteps dt {font-weight:800;background:#e4f5de;color:#073b32;border-radius:8px;padding:3px 9px}
+.pbSteps dd {margin:0;flex:1 1 200px}
+.pbLesson .pbSteps dd {flex-basis:100px}
+@media(max-width:520px){.pbLesson{display:block}.pbLesson .pbCourt{display:block;margin:auto;max-width:145px}}
+.pbRanks {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.pbRanks table {width:100%;border-collapse:collapse}
+.pbRanks caption {text-align:left;font-weight:800;margin-bottom:8px}
+.pbRanks :is(td,th) {padding:8px 4px;border-bottom:1px solid #829c8c55;text-align:left}
+.pbRanks :is(td,th):last-child {text-align:right;font-variant-numeric:tabular-nums}

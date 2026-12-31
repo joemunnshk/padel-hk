@@ -1,3 +1,4 @@
+import { normalizeSearch as norm } from "./court-search.js";
 import { t, locale } from "./data.js";
 import { label as l } from "./sports.js";
 import { clock, minutes, quote, today } from "./planner.js";
@@ -35,10 +36,13 @@ export function stopInfo(c) {
   if (!stop || stop.km > 2) return "";
   return `<span class="metro" title="${l("Straight-line distance", "直線距離", "直线距离", "直線距離", "Distancia en línea recta")}">MTR · ${name(stop.station)} ≈ ${Math.max(0.1, stop.km).toFixed(1)} km</span>`;
 }
-const norm = (s) => s.toLowerCase().replace(/\s|-/g, "");
-export function stationSearch(q) {
-  if (!/^mtr\s/i.test(q)) return "";
-  const key = norm(q.slice(4));
+
+export function stationSearch(q = "") {
+  if (!/^(?:mtr\s|港鐵|港铁|地铁|地鐵)/i.test(q) && !q.endsWith("站"))
+    return "";
+  const key = norm(
+    q.replace(/^(?:mtr\s|港鐵|港铁|地铁|地鐵)/i, "").replace(/站$/, ""),
+  );
   return (
     stops.find(
       (k) => stations[k].some((n) => norm(n) === key) || norm(k) === key,

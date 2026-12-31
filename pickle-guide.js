@@ -1,3 +1,4 @@
+import { learnMore } from "./pickle-learning.js";
 import { label as l, sportNames } from "./sports.js";
 import { pickSport } from "./sport-sections.js";
 
@@ -133,7 +134,7 @@ export function guidesForBoth(root, page, sport) {
     padel.append(title.nextElementSibling);
   title.after(padel);
   const pb = document.createElement("div");
-  pb.innerHTML = `<p>${a}</p><p>${b}</p><div class="links"><a href="${url}">${link}</a><a href="?sport=pickleball#courts">${sportNames().pickleball} · ${l("Find a court", "找場地", "找场地", "コート検索", "Buscar pista")} →</a></div>`;
+  pb.innerHTML = `<p>${a}</p><p>${b}</p>${learnMore(page)}<div class="links"><a href="${url}">${link}</a><a href="?sport=pickleball#courts">${sportNames().pickleball} · ${l("Find a court", "找場地", "找场地", "コート検索", "Buscar pista")} →</a></div>`;
   if (page === "ratings") {
     const skills = [
       l(

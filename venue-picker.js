@@ -1,15 +1,9 @@
-import { label, districtName } from "./sports.js";
+import { label, venueIndex } from "./sports.js";
 import { tr } from "./data.js";
 import { nearestStop } from "./finder.js";
 import { stations } from "./rail-data.js";
 
-const normalize = (value) =>
-  value
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]/gu, "");
-
+import { matchingRows } from "./court-search.js";
 export function venuePicker(form, list, initial, saved, padel = false) {
   const title = label("Venue", "場地", "场地", "施設", "Club");
   const hint = label(
@@ -30,18 +24,9 @@ export function venuePicker(form, list, initial, saved, padel = false) {
     .map((c) => {
       const stop = nearestStop(c);
       const area = tr(c.area);
-      const keywords = normalize(
-        [
-          c.name,
-          c.area,
-          area,
-          c.district,
-          districtName(c.district),
-          c.address,
-          c.aliases,
-          stop?.km <= 2 ? "MTR " + stations[stop.station].join(" ") : "",
-        ].join(" "),
-      );
+      const keywords = venueIndex(c, padel ? "padel" : "pickleball", [
+        stop?.km <= 2 ? "MTR " + stations[stop.station].join(" ") : "",
+      ]);
       return {
         id: c.id,
         title: c.name,
@@ -92,17 +77,19 @@ export function venuePicker(form, list, initial, saved, padel = false) {
     return button;
   });
   function refresh() {
-    const terms = input.value
-      .trim()
-      .split(/\s+/)
-      .map(normalize)
-      .filter(Boolean);
+    const visible = new Set(
+      matchingRows(
+        rows,
+        input.value,
+        (r) => r.keywords || { text: "", words: [] },
+      ),
+    );
     let count = 0;
     rows.forEach((r, i) => {
       const selected = r.id === value.value;
       if (selected) summary.querySelector("strong").textContent = r.title;
       buttons[i].setAttribute("aria-pressed", selected);
-      buttons[i].hidden = !terms.every((t) => r.keywords.includes(t));
+      buttons[i].hidden = !visible.has(r);
       if (!buttons[i].hidden) count++;
     });
     root.querySelector("p").hidden = count !== 0;

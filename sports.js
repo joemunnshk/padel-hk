@@ -1,3 +1,4 @@
+import { matchingRows, searchIndex } from "./court-search.js";
 import { locations } from "./pickle-venues.js";
 import { locale, t, tr } from "./data.js";
 
@@ -146,11 +147,11 @@ function moreCourts() {
 }
 export const kitLabel = () =>
   label(
-    "Paddles & rackets",
-    "球拍指南",
-    "球拍指南",
-    "ラケットとパドル",
-    "Palas y raquetas",
+    "Racket & paddle shops",
+    "球拍專門店",
+    "球拍专卖店",
+    "ラケット・パドル販売店",
+    "Tiendas de palas",
   );
 export const coachLabel = () =>
   label("Coaches", "教練", "教练", "コーチ", "Entrenadores");
@@ -171,8 +172,7 @@ const court212 = "https://212hk.com/book-a-court/";
 const dink = "https://www.dinkhk.com/en/book-now.php";
 const academy =
   "https://www.theoneacademy.net/padel-and-pickleball-at-go-park-sai-sha";
-const lessons =
-  "https://212hk.com/pickleball-lessons-clinics-coaching-hong-kong/";
+const lessons = "https://212hk.com/lessons/";
 export function venues(clubs) {
   const shared = {
     db: {
@@ -316,19 +316,47 @@ export function browseControls(mapBox) {
  <p class="publicLinks"><a href="https://pickle.hk/en/courts/map">${label("Venue data and approximate map pins from Pickle HK", "場地及概約位置資料來自 Pickle HK", "场地及大致位置资料来自 Pickle HK", "施設・概略位置情報提供 Pickle HK", "Datos y ubicaciones aproximadas de Pickle HK")}</a> · ${label("Public pickleball courts", "公共匹克球場", "公共匹克球场", "公共ピックルボールコート", "Pistas públicas de pickleball")} · <a href="${arena}">SmartPLAY</a> · <a href="${outdoor}">${label("Free outdoor courts", "免費戶外場", "免费户外场", "無料屋外コート", "Pistas gratuitas al aire libre")}</a></p>`;
 }
 export const padelPrice = (c) => (c.price * 60) / (c.minutes || 60);
+export function venueIndex(c, sport, extra = []) {
+  const district = c.district || originalDistricts[c.id];
+  const native = nativeDistricts[district];
+  const region = [
+    "Kowloon City",
+    "Kwun Tong",
+    "Sham Shui Po",
+    "Wong Tai Sin",
+    "Yau Tsim Mong",
+  ].includes(district)
+    ? "九龍 Kowloon"
+    : ["Central and Western", "Eastern", "Southern", "Wan Chai"].includes(
+          district,
+        )
+      ? "港島 香港島 Hong Kong Island"
+      : "新界 New Territories";
+  return searchIndex(c, [
+    region,
+    district,
+    native && native + "區",
+    tr(c.area),
+    c.type,
+    c.type && tr(c.type),
+    c.pickle?.type,
+    c.pickle && tr(c.pickle.type),
+    sport !== "pickleball" &&
+      (c.padel || sport === "padel") &&
+      "padel 板式網球 板網 壁網球 " + sportNames().padel,
+    sport !== "padel" &&
+      c.pickle &&
+      "pickleball 匹克球 " + sportNames().pickleball,
+    ...extra,
+  ]);
+}
 export function results(clubs, sport, filters = browse) {
-  const norm = (s = "") =>
-    s
-      .normalize("NFD")
-      .replace(/\p{M}/gu, "")
-      .toLowerCase()
-      .replace(/[\s.'’+-]/g, "");
   const price = (c) =>
     Math.min(
       c.padel && sport !== "pickleball" ? padelPrice(c) : Infinity,
       sport !== "padel" ? (c.pickle?.price ?? Infinity) : Infinity,
     );
-  const list = venues(clubs).filter(
+  const candidates = venues(clubs).filter(
     (c) =>
       matchesSport(c, sport) &&
       (!filters.district || c.district === filters.district) &&
@@ -341,27 +369,9 @@ export function results(clubs, sport, filters = browse) {
       (!filters.shared || (c.padel && c.pickle)) &&
       (!filters.indoor ||
         (sport !== "padel" && c.pickle?.type === indoor) ||
-        (sport !== "pickleball" && c.type === indoor)) &&
-      norm(
-        [
-          c.name,
-          c.area,
-          tr(c.area),
-          c.aliases,
-          c.address,
-          c.region,
-          c.district,
-          nativeDistricts[c.district],
-          districtName(c.district),
-          sport !== "pickleball" && c.padel ? sportNames().padel : "",
-          sport !== "padel" && c.pickle ? sportNames().pickleball : "",
-          c.pickle?.type,
-          c.pickle && tr(c.pickle.type),
-        ]
-          .filter(Boolean)
-          .join(" "),
-      ).includes(norm(filters.q)),
+        (sport !== "pickleball" && c.type === indoor)),
   );
+  const list = matchingRows(candidates, filters.q, (c) => venueIndex(c, sport));
   if (filters.sort === "Name A–Z")
     list.sort((a, b) => a.name.localeCompare(b.name));
   else if (filters.sort === "Lowest price")
@@ -492,22 +502,30 @@ export function sportGuides(clubs, guides) {
   const names = sportNames();
   const coaching = `<h1>${coachLabel()}</h1><p><a href="#coaching/padel">${sportIcon("padel")}${names.padel}</a> · <a href="#coaching/pickleball">${sportIcon("pickleball")}${names.pickleball}</a> · <a href="#equipment">${kitLabel()}</a></p>
  <h2 id="coach-pickleball">${sportIcon("pickleball")}${names.pickleball}</h2>
+ <p>${label("New to the game? Start with a beginner clinic. If you can already rally, try a coached game for feedback on positioning or a drill session for repeated practice.", "第一次打可選入門班。能連續對打後，可選教練指導對賽改善站位，或參加專項練習。", "第一次打可选入门班。能连续对打后，可选教练指导对赛改善站位，或参加专项练习。", "初めてなら入門クラスへ。ラリーが続いたら実戦指導で位置取りを学ぶか、反復練習を選びましょう。", "Empieza con una clase de iniciación. Si ya peloteas, prueba un partido guiado para mejorar tu posición o una sesión de ejercicios.")}</p>
  <p><b>Danny Tse · 212HK</b><br>Wong Chuk Hang · <a href="https://212hk.com/beginner-pickleball-clinics-with-coach-danny/">${tr("Beginner")} ↗</a></p>
  <p><b>Armillo Bobby · 212HK</b><br>Wong Chuk Hang · <a href="${lessons}">${label("Private lessons and clinics", "私人及小組課", "私人和小组课", "個人・グループレッスン", "Clases particulares y en grupo")} ↗</a></p>
+ <p><b>212HK · Wong Chuk Hang</b><br><a href="${lessons}">${label("Coached games and drills", "指導對賽及專項練習", "指导对赛及专项练习", "実戦指導と反復練習", "Partidos guiados y ejercicios")} ↗</a></p>
  <p><b>The One Academy</b><br>GO PARK Sai Sha · <a href="${academy}">${names.pickleball} + ${names.padel} ↗</a></p>
- ${guides.coaching.replace("<h1>", '<h2 id="coach-padel">').replace("</h1>", "</h2>")}`;
+ ${guides.coaching
+   .replace(
+     "<h2>The One Padel Academy</h2>",
+     `<h2>The One Padel Academy · Ma Wan Sports</h2><p><a href="https://mawansports.playbypoint.com/programs/adult---base-rating-1-0-2-0-">Adult Base · 1.0–2.0 ↗</a><br>${label("English · Tuesdays 09:00–10:30. Check the next session before travelling to Noah’s Ark.", "英語授課 · 星期二 09:00–10:30。出發到挪亞方舟前先確認下一課日期。", "英语授课 · 星期二 09:00–10:30。出发到挪亚方舟前先确认下一课日期。", "英語 · 火曜09:00–10:30。ノアの方舟へ出発前に次回日程を確認。", "En inglés · martes de 09:00 a 10:30. Confirma la próxima clase antes de ir a Noah’s Ark.")}</p>`,
+   )
+   .replace("<h1>", '<h2 id="coach-padel">')
+   .replace("</h1>", "</h2>")}`;
+  const joola = "https://www.joola-hk.com/general-5-2";
+  const online = label("Online", "網店", "网店", "オンライン", "En línea");
+  const shop = (name, url, where) =>
+    `<p><a href="${url}">${name} ↗</a><br>${where}</p>`;
   const equipment = `<h1>${kitLabel()}</h1>
- <p>${label("Trying a new sport? Rent first. Ask how many are available and whether balls are included.", "初次打球可先租拍。預約時確認數量及是否包球。", "初次打球可先租拍。预约时确认数量及是否含球。", "初めてならまずレンタル。数とボールの有無を確認しましょう。", "Primero prueba una de alquiler. Pregunta cuántas hay y si incluyen pelotas.")}</p>
- <h2>${sportIcon("pickleball")}${names.pickleball}</h2><p>${label("Start with a wide face and a grip you can hold loosely. Try soft shots at the kitchen line before testing a longer paddle for reach.", "先試闊拍面和能輕鬆握住的手柄。在非截擊區線練習輕擊，再試長拍。", "先试宽拍面和能轻松握住的手柄。在非截击区线练习轻击，再试长拍。", "まずは幅広で軽く握れるパドルを。キッチンラインで柔らかいショットを試してから、長めのモデルと比べましょう。", "Empieza con una cara ancha y un agarre cómodo. Prueba golpes suaves junto a la zona de no volea y compara con una pala más larga.")}</p>
- <p><a href="#tools/paddles">${label("Which paddle should I try?", "怎樣選匹克球拍？", "怎样选匹克球拍？", "パドルの選び方", "¿Qué pala elijo?")} →</a></p>
- <p><a href="${dink}">Dink City ↗</a> · ${included()}</p>
- <p><a href="${court212}">212HK ↗</a> · ${label("Add paddle rental at checkout.", "結帳時加租球拍。", "结账时加租球拍。", "予約時にパドルを追加できます。", "Añade una pala de alquiler al pagar.")}</p>
+ <h2>${sportIcon("pickleball")}${names.pickleball}</h2>
+ ${shop("Stackd", joola, "Wan Chai · Shop 338, Hopewell Mall, 183 Queen’s Road East")}
+ ${shop("EC Sports", joola, "Kowloon Bay · Shop 11A, G/F, Jade Field Garden, 5–19 Ngau Tau Kok Road")}
+ ${shop("212HK · Smash Point", "https://smashpoint.212hk.com/", "Wong Chuk Hang · 22 Heung Yip Road · " + online)}
  <h2>${sportIcon("padel")}${names.padel}</h2>
- <p><a href="#tools/rackets">${t("Which racket should I try?", "怎樣選球拍？")} →</a></p>
- ${clubs
-   .filter((c) => ["mw", "sk"].includes(c.id))
-   .map((c) => `<p><a href="#club/${c.id}">${c.name}</a> · ${c.gear}</p>`)
-   .join("")}
- <p><a href="#pros">${t("Pro players", "職業球手")}</a> · <a href="#coaching">${coachLabel()}</a></p>`;
+ ${shop("PADEL+", "https://padelplus.com.hk/", "Sai Kung · 4A Wang Kong Tsuen")}
+ ${shop("Padel Lab Asia", "https://www.padellabasia.com/", online)}
+ ${shop("Coco Padel", "https://www.cocopadel.com/hk-en", online)}`;
   return { ...guides, coaching, equipment };
 }

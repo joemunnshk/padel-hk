@@ -386,7 +386,7 @@ export function journeys(origin, plan) {
   return result;
 }
 const normalize = (s) =>
-  s
+  simplify(s)
     .toLowerCase()
     .replace(/\b(and|district)\b/g, "")
     .replace(/[\s.’'&-]/g, "");
@@ -412,7 +412,7 @@ export function matches(text, district = "") {
         ...districts[d].slice(0, 2),
       ].some(
         (v) =>
-          normalize(v).includes(term) || normalize(simplify(v)).includes(term),
+          normalize(v).includes(term),
       );
     })
     .sort(
