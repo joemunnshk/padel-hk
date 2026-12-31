@@ -11,7 +11,7 @@ export function pickleCost(price, plan, extras = 0) {
   return { total, each: Math.ceil((total * 100) / plan.players) / 100 };
 }
 
-export function picklePlan(dialog, list, id) {
+export function picklePlan(dialog, list, id, slot) {
   const form = dialog.querySelector("#plan");
   const fields = form.elements;
   let stored = {};
@@ -29,7 +29,7 @@ export function picklePlan(dialog, list, id) {
       }),
     ) || defaults();
   for (const key of ["date", "time", "duration", "players", "courts"])
-    fields[key].value = p[key];
+    fields[key].value = slot?.[key] ?? p[key];
   const info = form.querySelector("details");
   const courts = fields.courts.parentElement;
   info.before(courts);

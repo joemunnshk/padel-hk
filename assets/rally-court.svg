@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 220">
+ <defs>
+  <linearGradient id="fade"><stop stop-color="#073930"/><stop offset="1" stop-color="#073930" stop-opacity="0"/></linearGradient>
+  <radialGradient id="lime" cx=".32" cy=".23" r=".8"><stop stop-color="#f6ff96"/><stop offset=".68" stop-color="#c7f635"/><stop offset="1" stop-color="#87bd10"/></radialGradient>
+  <radialGradient id="gold" cx=".34" cy=".26" r=".8"><stop stop-color="#ffde85"/><stop offset=".67" stop-color="#ffae39"/><stop offset="1" stop-color="#ee741d"/></radialGradient>
+  <pattern id="mesh" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9V0H9" stroke="#002e29" stroke-width="2" fill="none"/></pattern>
+  <clipPath id="ball"><circle r="56"/></clipPath>
+ </defs>
+ <path fill="#096555" d="M0 0h680v220H0z"/>
+ <path fill="#008571" d="M90 220 352 0h328v220z"/>
+ <path d="M90 220 352 0m-150 129 478 82M534 0 361 156" stroke="#86d5b3" stroke-width="4" fill="none"/>
+ <g transform="translate(480 -54) rotate(25)"><path fill="url(#mesh)" d="M0 0h320v98H0z"/><path stroke="#daf4de" stroke-width="6" d="M0 0H320"/><path stroke="#00352e" stroke-width="6" d="M0 0v101h320" fill="none"/></g>
+ <path fill="url(#fade)" d="M0 0h270v220H0z"/>
+ <g fill="#003930" opacity=".55"><ellipse cx="328" cy="174" rx="61" ry="10"/><ellipse cx="486" cy="192" rx="43" ry="8"/></g>
+ <g transform="translate(349 93) rotate(29)" clip-path="url(#ball)">
+  <circle r="56" fill="url(#lime)"/>
+  <path d="M-52-46C-2-22-2 19-52 46M52-46C2-22 2 19 52 46" fill="none" stroke="#fffde2" stroke-width="5"/>
+ </g>
+ <g transform="translate(502 136) rotate(-22)">
+  <circle r="42" fill="url(#gold)"/>
+  <g fill="#903e16"><circle r="7.5"/><ellipse cx="24" rx="6" ry="7"/><ellipse cx="-24" rx="6" ry="7"/>
+   <ellipse cy="-23" rx="7" ry="6"/><ellipse cy="23" rx="7" ry="6"/>
+   <g transform="rotate(45)"><ellipse cy="29" rx="6" ry="4.5"/><ellipse cy="-29" rx="6" ry="4.5"/><ellipse cx="29" rx="4.5" ry="6"/><ellipse cx="-29" rx="4.5" ry="6"/></g>
+   <ellipse cx="-38" rx="2" ry="5"/><ellipse cx="38" rx="2" ry="5"/><ellipse cy="-38" rx="5" ry="2"/><ellipse cy="38" rx="5" ry="2"/>
+  </g>
+ </g>
+</svg>

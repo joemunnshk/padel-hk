@@ -143,3 +143,44 @@ test("sport views share cards and never show the other sport on a shared venue",
     );
   }
 });
+
+const {
+  stationSearch,
+  byStation,
+  nearestStop,
+  validSlot,
+  guidePrice,
+  sessionCost,
+} = await import("../finder.js");
+const { stations } = await import("../rail-data.js");
+test("MTR searches recognise bilingual station names and retain all venues", () => {
+  for (const [key, [en, zh]] of Object.entries(stations)) {
+    assert.equal(stationSearch("MTR " + en), key);
+    assert.equal(stationSearch("MTR " + zh), key);
+  }
+  assert.equal(stationSearch("Kwun Tong"), "");
+  const stop = stationSearch("MTR Kwun Tong");
+  const list = byStation(results(all, "both", {}), stop);
+  assert.equal(list.length, 105);
+  assert.equal(nearestStop(list[0]).station, stop);
+});
+test("finder quotes one court for the full session and distinguishes unknown from free", () => {
+  setLocale("en");
+  const slot = { date: "2027-01-04", time: "17:30", duration: 90 };
+  const mw = all.find((c) => c.id === "mw");
+  assert.equal(sessionCost(mw, "padel", slot), 250);
+  assert.equal(guidePrice(mw, "padel", slot), "≈ HK$250");
+  for (const price of [0, 100, null]) {
+    const c = { pickle: { price } };
+    assert.equal(
+      sessionCost(c, "pickleball", slot),
+      price === null ? Infinity : price * 1.5,
+    );
+    assert.equal(
+      guidePrice(c, "pickleball", slot),
+      price === null ? "Check rate" : price ? "From HK$150" : "Free",
+    );
+  }
+  assert.equal(validSlot("2027-02-30", "17:30", 90), null);
+  assert.equal(validSlot("2027-02-20", "23:00", 90), null);
+});

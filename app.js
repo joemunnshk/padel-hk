@@ -1,3 +1,17 @@
+import {
+  sessionCost,
+  appointment,
+  validSlot,
+  slotLabel,
+  whenLabel,
+  guidePrice,
+  stopInfo,
+  metroList,
+  stationSearch,
+  byStation,
+  placeholder,
+  finderNote,
+} from "./finder.js";
 import { guidesForBoth } from "./pickle-guide.js";
 import { picklePlan } from "./pickle-plan.js";
 import {
@@ -385,6 +399,26 @@ if (!Object.hasOwn(sportNames(), sport))
     ? "padel"
     : "both";
 let mapped = query.has("map");
+let slot = validSlot(query.get("day"), query.get("at"), query.get("length"));
+function discovery(c) {
+  return {
+    metro: stopInfo(c),
+    prices: slot
+      ? {
+          padel: c.hours ? guidePrice(c, "padel", slot) : "",
+          pickleball: c.pickle ? guidePrice(c, "pickleball", slot) : "",
+        }
+      : null,
+  };
+}
+function finderState(code) {
+  $("#finderNote").textContent = finderNote(slot, code);
+  $("#finderNote").hidden = !slot && !code;
+  $("#when").setAttribute("aria-pressed", !!slot);
+  $("#when span").textContent = slotLabel(slot);
+  $("#when").setAttribute("aria-label", slotLabel(slot));
+}
+
 browse.q = query.get("find") || "";
 browse.district = districts.includes(query.get("district"))
   ? query.get("district")
@@ -447,6 +481,7 @@ if (linked) {
   active = true;
 } else if (
   memory &&
+  !slot &&
   !query.has("from") &&
   !query.has("period") &&
   !query.has("date") &&
@@ -609,6 +644,9 @@ function sync() {
     sort: padelView && (state.sort || (active ? "recommended" : "")),
     period: padelView && !rangeMode ? period : "",
     map: mapped ? 1 : "",
+    day: slot?.date,
+    at: slot?.time,
+    length: slot?.duration,
     sport,
     find: sport !== "padel" && browse.q,
     district: browse.district,
@@ -650,7 +688,7 @@ function changePlan(c, game, id) {
     t("Plan a game", "計劃訂場"),
     sportButtons(game, false) +
       planFields(
-        plan,
+        slot ? { ...plan, ...slot } : plan,
         pickle ? "" : groupFields(plan, people, origin, goal) + prefFields(),
       ),
   );
@@ -662,7 +700,7 @@ function changePlan(c, game, id) {
   const roster = !pickle && bindGroup($("#plan"), people);
   const f = $("#plan").elements;
   const instant = new Date(Date.now() + 8 * 3600000);
-  const slot = Math.max(
+  const nextStart = Math.max(
     420,
     Math.ceil((instant.getUTCHours() * 60 + instant.getUTCMinutes() + 1) / 30) *
       30,
@@ -683,7 +721,7 @@ function changePlan(c, game, id) {
     return !bad;
   }
   f.time.oninput = f.date.oninput = validateTime;
-  $("#now").disabled = slot > 1380;
+  $("#now").disabled = nextStart > 1380;
   $("#weekend").disabled =
     new Date(
       instant.getTime() + (6 - instant.getUTCDay() || 7) * 86400000,
@@ -691,9 +729,9 @@ function changePlan(c, game, id) {
   $("#now").onclick = () => {
     f.date.value = today();
     f.time.value =
-      String(Math.floor(slot / 60)).padStart(2, "0") +
+      String(Math.floor(nextStart / 60)).padStart(2, "0") +
       ":" +
-      (slot % 60 ? "30" : "00");
+      (nextStart % 60 ? "30" : "00");
     validateTime();
   };
   $("#weekend").onclick = () => {
@@ -705,16 +743,18 @@ function changePlan(c, game, id) {
     validateTime();
   };
   if (pickle) {
-    const chosen = results(clubs, "pickleball", browse).filter(
-      (c) => page !== "saved" || saved.has(c.id),
-    );
+    const chosen = results(
+      clubs,
+      "pickleball",
+      stationSearch(browse.q) ? { ...browse, q: "" } : browse,
+    ).filter((c) => page !== "saved" || saved.has(c.id));
     const options = new Map(
       [...chosen, ...results(clubs, "pickleball", {})].map((c) => [c.id, c]),
     );
-    return picklePlan(dialog, [...options.values()], id);
+    return picklePlan(dialog, [...options.values()], id, slot);
   }
-  if (!active && isPast(plan)) {
-    if (slot <= 1380) $("#now").click();
+  if (!slot && !active && isPast(plan)) {
+    if (nextStart <= 1380) $("#now").click();
     else
       f.date.value = new Date(instant.getTime() + 86400000)
         .toISOString()
@@ -772,6 +812,7 @@ function changePlan(c, game, id) {
       error.scrollIntoView({ block: "center" });
       return;
     }
+    slot = null;
     plan = next;
     active = true;
     people = roster();
@@ -1030,6 +1071,7 @@ function pickLabel(c) {
 }
 const card = (c, recommended) =>
   venueCard(c, "padel", heart, {
+    ...discovery(c),
     price:
       active || !rangeMode
         ? cardPrice(c)
@@ -1135,7 +1177,10 @@ function render() {
     .filter(Boolean)
     .join(" ");
 
-  const { area, type, access, size, facility, q } = state;
+  const { area, type, access, size, facility } = state;
+  const station = stationSearch(state.q || "");
+  const q = station ? "" : state.q;
+  finderState(station);
   const intent = searchKind(q || "");
   const sort = intent === "price" ? "Lowest price" : state.sort;
   sorting.value = sort || "";
@@ -1225,9 +1270,11 @@ function render() {
       ? routes[a.id].min - routes[b.id].min
       : sort === "Name A–Z"
         ? a.name.localeCompare(b.name)
-        : Number(!price(a)) - Number(!price(b)) ||
+        : Number(!Number.isFinite(price(a))) -
+            Number(!Number.isFinite(price(b))) ||
           (price(a) - price(b)) * (sort === "Highest price" ? -1 : 1);
   });
+  list = byStation(list, station);
   $("#count").textContent = zh
     ? list.length + " 個場地"
     : locale === "ja"
@@ -1259,6 +1306,7 @@ function render() {
   }
   $("#accessNote").hidden = access !== "No membership required";
   $("#reset").hidden =
+    !slot &&
     !browse.district &&
     !Object.values(state).some(Boolean) &&
     !origin &&
@@ -1288,6 +1336,7 @@ function render() {
   paintWeather();
 }
 function price(c) {
+  if (slot) return sessionCost(c, "padel", slot);
   if (!active) return hourly(c);
   return scores[c.id]?.session;
 }
@@ -1458,10 +1507,20 @@ function renderSports() {
   ].filter(Boolean).length;
   $("#refine").textContent =
     t("Filters", "篩選") + (applied ? " (" + applied + ")" : "");
-  const list = results(clubs, sport).filter(
-    (c) => page !== "saved" || saved.has(c.id),
+  const station = stationSearch(browse.q);
+  finderState(station);
+  const list = byStation(
+    results(clubs, sport, station ? { ...browse, q: "" } : browse).filter(
+      (c) => page !== "saved" || saved.has(c.id),
+    ),
+    station,
   );
+  if (slot && !station && browse.sort === "Lowest price")
+    list.sort(
+      (a, b) => sessionCost(a, sport, slot) - sessionCost(b, sport, slot),
+    );
   $("#clearSports").hidden = !(
+    slot ||
     browse.q ||
     browse.district ||
     browse.publicOnly ||
@@ -1486,10 +1545,11 @@ function renderSports() {
           heart,
           sport === "both" && c.padel
             ? {
+                ...discovery(c),
                 booking: slots(c, true),
                 details: `<a href="#club/${c.id}">${t("More details", "更多資料")} →</a>`,
               }
-            : {},
+            : discovery(c),
         ),
       )
       .join("") ||
@@ -1499,6 +1559,46 @@ function renderSports() {
   sync();
 }
 function bindSports() {
+  const panel = $("#timePanel");
+  const toggleTime = (open) => {
+    panel.hidden = !open;
+    $("#when").setAttribute("aria-expanded", open);
+  };
+  $("#when").onclick = () => toggleTime(panel.hidden);
+  $("#applySlot").onclick = () => {
+    const next = validSlot(
+      $("#playDate").value,
+      $("#playTime").value,
+      $("#playDuration").value,
+    );
+    $("#slotError").hidden = !!next;
+    if (!next) return;
+    slot = next;
+    active = false;
+    rangeMode = true;
+    period = "base";
+    if (state.sort === "group") state.sort = "";
+    toggleTime(false);
+    render();
+    $("#when").focus({ preventScroll: true });
+  };
+  $("#clearSlot").onclick = () => {
+    slot = null;
+    toggleTime(false);
+    render();
+    $("#when").focus({ preventScroll: true });
+  };
+
+  const actions = document.createElement("div");
+  actions.className = "browseActions";
+  const counts = $(".matchSummary");
+  counts.append(actions);
+  actions.innerHTML = `<a href="#guide">${label("First game?", "首次打球？", "首次打球？", "初めての方", "¿Primera vez?")}</a>`;
+  if (sport !== "padel")
+    actions.insertAdjacentHTML(
+      "afterbegin",
+      `<a href="https://pickle.hk/en/availability/">${label("Pickleball slots", "匹克球空檔", "匹克球空档", "ピックルボール空き枠", "Horarios de pickleball")} ↗</a>`,
+    );
   $("#district").value = browse.district;
   $("#district").onchange = () => {
     browse.district = $("#district").value;
@@ -1549,32 +1649,25 @@ function directory() {
     page === "saved" &&
     sport !== "both" &&
     [...saved].some((id) => !visibleIds.has(id));
-  const heading =
-    sport === "padel"
-      ? t("Padel courts<br>in Hong Kong", "香港板式網球<br>場地指南")
-      : sport === "pickleball"
-        ? label(
-            "Pickleball courts<br>in Hong Kong",
-            "香港匹克球場",
-            "香港匹克球场",
-            "香港のピックルボールコート",
-            "Pickleball en Hong Kong",
-          )
-        : label(
-            "Padel & pickleball<br>in Hong Kong",
-            "香港板式網球及匹克球場",
-            "香港板式网球及匹克球场",
-            "香港のパデルとピックルボール",
-            "Pádel y pickleball en Hong Kong",
-          );
+  const heading = label(
+    "Find a court in Hong Kong",
+    "搵香港球場",
+    "找香港球场",
+    "香港でコートを探す",
+    "Busca pista en Hong Kong",
+  );
   const bar =
     sportBar(sport, mapped) +
     (otherSaved
       ? `<button class="otherSaved" data-sport="both">${label("Show saved venues from both sports", "顯示兩項運動的收藏", "显示两项运动的收藏", "両方のお気に入りを表示", "Ver favoritos de ambos deportes")} →</button>`
       : "");
   const mapBox = `<div id="courtMap" role="region" aria-label="${mapLabel()}" hidden></div><div class="pinLegend">${sport !== "pickleball" ? sportIcon("padel") + "P · " + sportNames().padel : ""} ${sport !== "padel" ? sportIcon("pickleball") + "PB · " + sportNames().pickleball : ""}</div>`;
-  main.innerHTML = `${page === "saved" ? '<div class="wrap"><h1>' + t("Saved courts", "收藏球場") + "</h1></div>" : `<section class="hero"><div class="wrap"><h1>${heading}</h1><form role="search">${icon("Search")}<input type="search" aria-label="${t("Search by venue or area", "搜尋球場或地區")}" placeholder="${t("Search by venue or area", "搜尋球場或地區")}"><button aria-label="${t("Show results", "顯示結果")}">${icon("ArrowRight")}</button></form></div></section>`}
-<section class="wrap listing">${bar}</section>${page === "courts" && sport !== "pickleball" ? featuredTournament(true) : ""}`;
+  main.innerHTML = `${page === "saved" ? '<div class="wrap"><h1>' + t("Saved courts", "收藏球場") + "</h1></div>" : `<section class="hero finder"><div class="wrap"><div class="finderText"><h1>${heading}</h1><form role="search">${icon("Search")}<input type="search" autocomplete="off" list="mtrOptions" aria-label="${placeholder()}" placeholder="${placeholder()}"><button aria-label="${t("Show results", "顯示結果")}">${icon("ArrowRight")}</button></form>${metroList()}</div></div></section>`}
+<section class="wrap listing">${bar}${appointment(slot)}<p id="finderNote" hidden></p></section>${page === "courts" && sport !== "pickleball" ? featuredTournament(true) : ""}`;
+  $("#district").insertAdjacentHTML(
+    "afterend",
+    `<button id="when" aria-label="${whenLabel()}" aria-controls="timePanel" aria-expanded="false">${icon("Clock")}<span>${slotLabel(slot)}</span></button>`,
+  );
   const available = results(clubs, "both", {}).filter(
     (c) => page !== "saved" || saved.has(c.id),
   );
@@ -1597,15 +1690,18 @@ function directory() {
     };
     paintWeather();
     $("#comparePickle").onclick = () => {
-      const list = results(clubs, "pickleball", browse).filter(
-        (c) => page !== "saved" || saved.has(c.id),
-      );
+      const list = results(
+        clubs,
+        "pickleball",
+        stationSearch(browse.q) ? { ...browse, q: "" } : browse,
+      ).filter((c) => page !== "saved" || saved.has(c.id));
       sheet(
         sportNames().pickleball + " · " + t("Compare all", "全部比較"),
         `<div class="scroll"><table><thead><tr><th>${t("Courts", "球場")}</th><th>${t("per court per hour", "每場每小時")}</th><th>${label("Access", "入場", "入场", "利用条件", "Acceso")}</th></tr></thead><tbody>${list.map((c) => `<tr><td><a href="${c.pickle.url}">${c.name} ↗</a><small>${tr(c.area)} · ${tr(c.pickle.type)}</small></td><td>${c.pickle.price == null ? t("Check rate", "查詢價格") : t("From ", "由 ") + "HK$" + c.pickle.price}</td><td>${tr(c.pickle.public ? "No membership required" : "Check with club")}</td></tr>`).join("")}</tbody></table></div>`,
       );
     };
     $("#clearSports").onclick = () => {
+      slot = null;
       Object.assign(browse, {
         q: "",
         district: "",
@@ -1748,6 +1844,7 @@ ${page === "saved" ? "" : `<div class="upcoming"><h2>${t("Opening soon", "即將
       if (mode !== "game") {
         active = false;
         rangeMode = mode === "range";
+        if (!rangeMode) slot = null;
         period = rangeMode ? "base" : mode;
         if (state.sort === "group") state.sort = "";
       }
@@ -1787,6 +1884,7 @@ ${page === "saved" ? "" : `<div class="upcoming"><h2>${t("Opening soon", "即將
     $("#weather").setAttribute("aria-expanded", !section.hidden);
   };
   $("#reset").onclick = () => {
+    slot = null;
     browse.district = "";
     state = {};
     active = false;

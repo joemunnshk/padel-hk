@@ -387,9 +387,9 @@ export function venueCard(c, sport, heart, options = {}) {
         ? `${t("From ", "由 ")}HK$${n} <small>${t("per court per hour", "每場每小時")}</small>`
         : t("Check rate", "查詢價格");
   const line = (key, price, access, url) =>
-    `<div class="sportLine"><div><b>${sportIcon(key)}${names[key]}</b> · ${price}<small>${access}</small></div>${key === "padel" && options.booking ? options.booking : `<a href="${url}">${key === "padel" ? t("More details", "更多資料") : p.action || label("Check & book ↗", "查詢及訂場 ↗", "查询和预订 ↗", "確認・予約 ↗", "Ver y reservar ↗")}</a>`}</div>`;
+    `<div class="sportLine"><div class="sportFacts"><b>${sportIcon(key)}${names[key]}</b><span class="surface">${tr(key === "padel" ? c.type : p.type)}</span><div class="courtRate">${options.prices?.[key] || price}</div><small class="entryRule">${access}</small></div>${key === "padel" && options.booking ? options.booking : `<a href="${url}">${key === "padel" ? t("More details", "更多資料") : p.action || label("Check & book ↗", "查詢及訂場 ↗", "查询和预订 ↗", "確認・予約 ↗", "Ver y reservar ↗")}</a>`}</div>`;
   const padel = sport === "padel" || (sport === "both" && c.padel);
-  return `<section class="sportVenue" id="place-${c.id}"><small>${tr(c.area)}</small><h2>${c.name}</h2>${heart(c)}
+  return `<section class="sportVenue" id="place-${c.id}"><div class="where"><span>${tr(c.area)}</span>${options.metro || ""}</div><h2>${c.name}</h2>${heart(c)}
  ${padel ? line("padel", options.price ?? (c.id === "gp" ? "≈ " : "") + rate(padelPrice(c)), tr(c.access), "#club/" + c.id) : ""}
  ${p ? line("pickleball", rate(p.price), tr(p.public ? "No membership required" : "Check with club"), p.url) : ""}
  ${options.summary || ""}<details><summary>${label("Details & directions", "詳情及路線", "详情及路线", "詳細・アクセス", "Detalles y ruta")}</summary>
