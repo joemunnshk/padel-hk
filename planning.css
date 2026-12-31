@@ -2099,3 +2099,72 @@ html:lang(es) .dock > * {
     grid-template-columns: minmax(146px, 1fr) minmax(0, 1.23fr) auto;
   }
 }
+
+.openStrip,
+.openFeature {
+  background: var(--ink);
+  color: white;
+}
+.openStrip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  min-height: 44px;
+  padding: 6px 12px;
+  text-align: center;
+  text-decoration: none;
+  font-size: 15px;
+}
+.openStrip span,
+.openFeature > strong {
+  color: var(--lime);
+  font-weight: 700;
+}
+.openStrip:hover strong {
+  text-decoration: underline;
+}
+.openFeature {
+  padding: clamp(20px, 4vw, 32px);
+  margin-bottom: 24px;
+  border-radius: 18px;
+  background-image: linear-gradient(100deg, #083930 30%, #083930ed 57%, #08393085), url("assets/mw.webp");
+  background-position: center;
+  background-size: cover;
+  line-height: 1.4;
+}
+.openFeature h2 {
+  color: white;
+  border: 0;
+  padding: 0;
+  margin: 8px 0;
+  font-size: clamp(27px, 4vw, 40px);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.openFeature p {
+  max-width: 32em;
+  font-weight: 700;
+}
+.openFeature .openEligibility {
+  font-size: 16px;
+  font-weight: 450;
+}
+.openFeature a {
+  display: inline-block;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: var(--lime);
+  color: var(--ink);
+  font-weight: 750;
+  text-decoration: none;
+}
+.openFeature a:hover {
+  background: var(--limeHover);
+}
+@media (max-width: 680px) {
+  .openFeature {
+    background-image: linear-gradient(#083930c9, #083930 85%), url("assets/mw.webp");
+  }
+}

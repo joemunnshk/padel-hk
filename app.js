@@ -1,3 +1,4 @@
+import { featuredTournament, scheduleFeatureUpdates } from "./featured.js";
 import {
   say,
   access as accessText,
@@ -162,6 +163,9 @@ function enhance(page) {
     };
   }
   if (page === "events") {
+    main
+      .querySelector("h1")
+      .insertAdjacentHTML("afterend", featuredTournament(false));
     const selectors = [...main.querySelectorAll(".eventFilters select")];
     for (const select of selectors)
       select.onchange = () => {
@@ -1299,6 +1303,7 @@ function setOrigin(code) {
 }
 function directory() {
   main.innerHTML = `${page === "saved" ? '<div class="wrap"><h1>' + t("Saved courts", "收藏球場") + "</h1></div>" : `<section class="hero"><div class="wrap"><h1>${t("Padel courts<br>in Hong Kong", "香港板式網球<br>場地指南")}</h1><form role="search">${icon("Search")}<input type="search" aria-label="${t("Search by venue or area", "搜尋球場或地區")}" placeholder="${t("Search by venue or area", "搜尋球場或地區")}"><button aria-label="${t("Show results", "顯示結果")}">${icon("ArrowRight")}</button></form></div></section>`}
+${page === "courts" ? featuredTournament(true) : ""}
 <section class="wrap listing">
 <div class="controls">
 <div class="tools">${select(filters.at(-1))}<button id="quickAccess">${tr("No membership required")}</button><button id="filter"></button></div>
@@ -1886,4 +1891,5 @@ total();
 document.documentElement.classList.remove("starting");
 route();
 updateWeather();
+scheduleFeatureUpdates();
 setInterval(updateWeather, 600000);
