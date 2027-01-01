@@ -1,3 +1,5 @@
+import { outbound, privacy } from "./outbound.js";
+import { shoppingPages } from "./gear.js";
 import { articleBanner, banner, home, join, homeName, joinName } from "./discovery.js";
 import { matchingRows } from "./court-search.js";
 import { venuePicker } from "./venue-picker.js";
@@ -120,6 +122,7 @@ try {
   saved = new Set(JSON.parse(localStorage.padelHK || "[]"));
 } catch {}
 let resources = sportGuides(clubs, guides(clubs));
+Object.assign(resources, shoppingPages(label));
 Object.assign(pages, resources);
 function enhance(page) {
   $(".reading").insertAdjacentHTML(
@@ -354,6 +357,14 @@ function navigation() {
  <a href="#equipment">${kitLabel()}</a><a href="#events">${t("Competitions", "賽事")}</a>
  <details><summary>${t("More", "更多")}</summary><div><a href="#pros">${t("Pro players", "職業球手")}</a><a href="#history">${t("History", "歷史")}</a><a href="#saved">${t("Saved", "收藏")}</a><a href="#sources">${t("Sources & credits", "資料來源")}</a></div></details>`;
   $(".saved").childNodes[1].textContent = t("Saved", "收藏");
+  let notice = document.getElementById("clickNotice");
+  if (!notice) {
+    notice = document.createElement("p");
+    notice.id = "clickNotice";
+    notice.className = "wrap caption";
+    $("footer").append(notice);
+  }
+  notice.textContent = privacy(label);
   $("footer span").textContent = t(
     "Independent Hong Kong court guide · Checked 29 Dec 2026",
     "香港板式網球指南 · 2026年12月29日更新",
@@ -2499,6 +2510,7 @@ function changeLanguage(value) {
   clubs = raw.map(enrich);
   periods = timeLabels();
   resources = sportGuides(clubs, guides(clubs));
+  Object.assign(resources, shoppingPages(label));
   Object.assign(pages, resources);
   navigation();
   document
@@ -2589,3 +2601,5 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) refreshCalendar();
 });
 setInterval(updateWeather, 600000);
+
+for (const type of ["click", "auxclick"]) window.addEventListener(type, outbound);

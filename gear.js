@@ -67,12 +67,81 @@ function models(l) {
   };
 }
 
-export function buyingGuide(sport, l) {
+export function buyingGuide(sport, l, focused = false) {
   const rows = models(l)[sport];
   return `<section class="buyGuide"><h3>${l("What to buy in Hong Kong", "香港球拍選購", "香港球拍选购", "香港での購入ガイド", "Qué comprar en Hong Kong")}</h3>
+${focused ? "" : `<p><a href="/${l("", "zh/", "", "", "")}${sport === "padel" ? padelKey : pickleKey}/${l("", "", "?lang=zh-CN", "?lang=ja", "?lang=es")}">${guideTitle(sport,l)} →</a></p>`}
   <p>${l("Shop prices checked 1 Jan 2027. Some include discounts. Check stock and the final price before travelling.", "2027年1月1日核對店舖價格，部分為優惠價。到店前請確認存貨及售價。", "2027年1月1日核对店铺价格，部分为优惠价。到店前请确认存货及售价。", "2027年1月1日確認の店頭・通販価格。セール品も含みます。来店前に在庫と価格をご確認ください。", "Precios consultados el 1 de enero de 2027. Algunos incluyen descuentos. Confirma precio y existencias antes de ir.")}</p>
-  ${rows.map(([name, price, url, fit, note]) => {
+  ${rows.map(([name, price, url, fit, note], i) => {
+    if (focused && (sport === "padel" ? price >= 1000 : i !== 0 && i !== 3)) return "";
+    const item = sport + "-" + (i + 1);
     const shop = url.startsWith(lab) ? "Padel Lab Asia" : url.startsWith(smash) ? "SmashPoint · 212HK" : "UVO";
-    return `<article><strong>${fit}</strong><div><h4>${name}</h4><b>HK$${price.toLocaleString("en-HK")}</b></div><p>${note}</p><a href="${url}" aria-label="${name} · ${shop}">${shop} ↗</a></article>`;
+    return `<article><strong>${fit}</strong><div><h4>${name}</h4><b>HK$${price.toLocaleString("en-HK")}</b></div><p>${note}</p><a href="${url}" data-item="${item}" aria-label="${name} · ${shop}">${shop} ↗</a> · ${offers(name,sport,item,l)}</article>`;
   }).join("")}</section>`;
+}
+
+const omni = "https://asia.selkirk.com/en-hk/products/selkirk-omni-pickleball-paddle";
+const beginner = "https://asia.selkirk.com/en-hk/collections/pickleball-paddles/beginner";
+
+function ebay(name, sport, item) {
+  const query = name.replace(/ \(\d{4}\)$/, "") + (sport === "padel" ? " padel racket" : " pickleball paddle");
+  const params = new URLSearchParams({
+    _nkw: query, mkcid: "1", mkrid: "711-53200-19255-0", siteid: "0",
+    campid: "5339272604", customid: "rally852-" + item, toolid: "10001", mkevt: "1"
+  });
+  return "https://www.ebay.com/sch/i.html?" + params.toString().replaceAll("&", "&amp;");
+}
+
+function offers(name, sport, item, l) {
+  const direct = name === "Selkirk Omni" ? `<a href="${omni}" data-item="${item}">Selkirk Asia ↗</a> · ` : "";
+  const disclosure = l("We may earn a commission if you buy through our eBay link.",
+    "經此 eBay 連結購物，我們可能獲得佣金。","通过此 eBay 链接购物，我们可能获得佣金。",
+    "この eBay リンクから購入すると、当サイトが紹介料を受け取る場合があります。",
+    "Podemos recibir una comisión si compras a través de este enlace de eBay.");
+  return `${direct}<a href="${ebay(name,sport,item)}" data-item="${item}" rel="sponsored noopener" aria-label="${name} · eBay">${l("Compare on eBay","在 eBay 比價","在 eBay 比价","eBay で比較","Comparar en eBay")} ↗</a><p class="caption">${disclosure}</p>`;
+}
+
+const padelKey = "padel-rackets-under-1000";
+const pickleKey = "pickleball-paddle-guide";
+function guideTitle(sport,l) {
+  return sport === "padel"
+    ? l("Best padel rackets under HK$1,000","千元以下板式網球拍推介","千元以下板式网球拍推荐","1,000香港ドル未満のおすすめパデルラケット","Las mejores palas de pádel por menos de 1.000 HK$")
+    : l("Your first pickleball paddle or a Selkirk upgrade?","首支匹克球拍怎樣選？何時升級 Selkirk？","首支匹克球拍怎样选？何时升级 Selkirk？","初めての一本と Selkirk への買い替え","Tu primera pala de pickleball y cuándo pasar a Selkirk");
+}
+
+export function shoppingPages(l) {
+  const compare = l("For eBay listings, check the model year, condition, shipping to Hong Kong and return costs. The HK$ prices shown are from local shops.",
+    "標價來自香港店舖。在 eBay 購買前請核對年份、狀況、運港費用及退貨成本。",
+    "标价来自香港店铺。在 eBay 购买前请核对年份、状况、运港费用及退货成本。",
+    "表示価格は香港の店頭価格です。eBay では年式、状態、香港への送料と返品費用を確認しましょう。",
+    "Los precios son de tiendas locales. En eBay, comprueba el año, el estado y los gastos de envío a Hong Kong y devolución.");
+  const page = (sport, intro, drill, extra = "") => `<h1>${guideTitle(sport,l)}</h1>
+    <p>${intro}</p><h2>${l("Try this before buying","購買前試一試","购买前试一试","購入前の試し方","Prueba antes de comprar")}</h2>
+    <p>${drill}</p>${extra}<p>${compare}</p>${buyingGuide(sport,l,true)}
+    <p><a href="#equipment/${sport}">${l("All equipment and shops","所有裝備及店舖","所有装备及店铺","用具とショップ一覧","Todo el material y tiendas")} →</a></p>`;
+  return {
+    [padelKey]: page("padel",
+      l("Start with the HK$449 Adidas Match for casual doubles. The NOX Equation Soft costs HK$500 more. Spend the difference only if the softer feel helps you place the ball under pressure.",
+      "偶爾打雙打，先試 HK$449 的 Adidas Match。NOX Equation Soft 貴 HK$500，只有在受壓時軟拍能讓你更準確落點才值得加錢。",
+      "偶尔打双打，先试 HK$449 的 Adidas Match。NOX Equation Soft 贵 HK$500，只有在受压时软拍能让你更准确控制落点才值得加钱。",
+      "気軽なダブルスには HK$449 の Adidas Match から。速い球でも柔らかい打感で狙いやすくなるなら、HK$500 高い NOX Equation Soft を検討しましょう。",
+      "Para dobles ocasionales, empieza con la Adidas Match de 449 HK$. Paga los 500 HK$ extra por la NOX Equation Soft solo si su tacto te ayuda a colocar la bola bajo presión."),
+      l("Borrow both if possible. Block ten volleys with each towards the same corner, then play five lobs from the back glass. Count how many land deep. If the scores are close, keep the HK$500 for court time.",
+      "如能借拍，每支向同一角落截擊十球，再從後玻璃打五個高球。數數落在後場的球，成績相近就把 HK$500 留作訂場。",
+      "如能借拍，每支向同一角落截击十球，再从后玻璃打五个高球。数数落在后场的球，成绩相近就把 HK$500 留作订场。",
+      "各ラケットで同じ隅へボレーを10本、後ろのガラス際からロブを5本。深く入った数が近ければ、差額はコート代に。",
+      "Con cada pala, bloquea diez voleas hacia la misma esquina y juega cinco globos desde el cristal de fondo. Si entran casi las mismas bolas profundas, guarda la diferencia para la pista.")),
+    [pickleKey]: page("pickleball",
+      l("For a first paddle, compare the HK$399 UVO with Selkirk’s beginner range. Check how many paddles a bundle includes. The HK$2,386 Omni makes sense once you can say what you want to change about your balance or reach.",
+      "第一支拍可比較 HK$399 的 UVO 和 Selkirk 入門系列。套裝要看包含幾支拍。清楚自己想改變平衡點或觸球距離時，才考慮 HK$2,386 的 Omni。",
+      "第一支拍可比较 HK$399 的 UVO 和 Selkirk 入门系列。套装要看包含几支拍。清楚自己想改变平衡点或触球距离时，才考虑 HK$2,386 的 Omni。",
+      "最初は HK$399 の UVO と Selkirk の入門用を比較。セットの本数も確認しましょう。バランスやリーチの希望が明確になったら HK$2,386 の Omni を検討しましょう。",
+      "Compara la UVO de 399 HK$ con la gama inicial de Selkirk. Cuenta las palas incluidas en cada pack. Considera la Omni de 2.386 HK$ cuando sepas qué cambiar del equilibrio o alcance."),
+      l("Try ten soft crosscourt shots with a widebody, then an elongated paddle. Count balls that pop up. Repeat with quick backhand blocks. Choose the shape that keeps the ball low without a tight grip.",
+      "用闊面和長形拍各打十個斜線輕球，再試快速反手擋球。數數冒高球，選握拍放鬆也能壓低球的拍形。",
+      "用宽面和长形拍各打十个斜线轻球，再试快速反手挡球。数数冒高球，选握拍放松也能压低球的拍形。",
+      "幅広と長形でクロスに10本ずつ軽く打ち、速いバックのブロックも試します。強く握らずに浮く球が少ない形を選びましょう。",
+      "Prueba diez golpes suaves cruzados con una pala ancha y otra alargada. Repite con bloqueos rápidos de revés. Elige la que mantenga la bola baja sin apretar el puño."),
+      `<p><a data-item="beginner" href="${beginner}">Selkirk Asia · ${l("Beginner paddles","入門球拍","入门球拍","入門用パドル","Palas para principiantes")} ↗</a></p>`)
+  };
 }

@@ -30,7 +30,11 @@ const { sportGuides, venues, pickleAccess } = await import("../sports.js");
 const additional = sportGuides(list, extra(list));
 const { joinName, sessions, courtAnswers } = await import("../discovery.js");
 additional.join = `<h1>${joinName()}</h1><p>${t("Join padel and pickleball sessions in Hong Kong without a partner. Check places and dates with each club.","個人報名香港板式網球及匹克球活動。請向球會確認日期及名額。")}</p><ul>${[...new Map(sessions().map(s=>[s.url,s])).values()].map(s=>`<li><a href="${s.url}">${s.venue} · ${s.name}</a></li>`).join("")}</ul>`;
-const topics = ["events","join","rules","guide", "ratings", "history", "local", "coaching", "equipment"];
+const { shoppingPages } = await import("../gear.js");
+const { label } = await import("../sports.js");
+const shopping = shoppingPages(label);
+Object.assign(additional, shopping);
+const topics = [...Object.keys(shopping), "events","join","rules","guide", "ratings", "history", "local", "coaching", "equipment"];
 const home = base + (zh ? "?lang=zh" : "");
 const title = t("Hong Kong padel courts", "香港板式網球場地");
 const guides = topics.map((key) => [
@@ -49,6 +53,7 @@ const contents = directories +
     )
     .join("");
 const descriptions = {
+  ...Object.fromEntries(Object.entries(shopping).map(([key,html]) => [key,html.match(/<p>(.*?)<\/p>/)[1]])),
   coaching: t("Find beginner clinics, private lessons and coached games for padel and pickleball in Hong Kong, with venue and booking links.", "查找香港板式網球及匹克球入門班、私人教練、對賽指導、上課地點及預約連結。"),
   equipment: t("Compare padel rackets and pickleball paddles by Hong Kong price, playing style and skill level. Find local retailers and online shops.", "按香港售價、打法及程度比較板式網球拍及匹克球拍，查找本地店舖及網店。"),
   events: t("Find padel and pickleball tournaments in Hong Kong and across Asia. Check dates, age groups, entry status and organiser links.", "查找香港及亞洲各地的板式網球和匹克球比賽、日期、年齡組別、報名狀態及主辦方連結。"),
