@@ -24,7 +24,7 @@ test("HK dates exclude undated programmes and past starts", () => {
     sessions({ date: "2027-01-03", sport: "pickleball" }, now).length,
     0,
   );
-  assert.equal(sessions({ price: 299 }, now).length, 0);
+  assert.deepEqual(sessions({ price: 299 }, now).map(e=>e.venue), ["Pickle & Club"]);
   assert.equal(
     sessions(
       {

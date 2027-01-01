@@ -1,4 +1,10 @@
-import {guideLinks,districtLinks,guidesTitle} from "./local-pages.js";
+import {
+  hkDay as day,
+  hkTime,
+  matchesGame,
+  padelGames,
+} from "./social-games.js";
+import { guideLinks, districtLinks, guidesTitle } from "./local-pages.js";
 import { events } from "./events.js";
 import { locale, simplify, t, tr } from "./data.js";
 import { label, sportButtons, sportNames, sportIcon } from "./sports.js";
@@ -38,6 +44,22 @@ const programmes = () => [
   {
     sport: "pickleball",
     cover: "indoor",
+    venue: "Pickle & Club",
+    level: "beginner",
+    area: "Kennedy Town",
+    price: 200,
+    name: "Social Play",
+    info: l(
+      "Beginners welcome · VIP HK$160",
+      "歡迎新手 · VIP HK$160",
+      "初心者歓迎 · VIP HK$160",
+      "Principiantes bienvenidos · VIP HK$160",
+    ),
+    url: "https://pickleand.club/pages/social-play",
+  },
+  {
+    sport: "pickleball",
+    cover: "indoor",
     venue: "212HK",
     area: "Wong Chuk Hang",
     name: "Open Play",
@@ -45,7 +67,13 @@ const programmes = () => [
     url: "https://ecom.roller.app/212hk/openplay/en/home",
   },
 ];
-const day = (ms) => new Date(ms + 28800000).toISOString().slice(0, 10);
+const sourceURL = "https://rally852-games.munnsy98.workers.dev";
+let external = [];
+const safe = (value) =>
+  value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
 const fmt = (d) =>
   new Intl.DateTimeFormat(locale === "en" ? "en-GB" : locale, {
     timeZone: "Asia/Hong_Kong",
@@ -54,47 +82,30 @@ const fmt = (d) =>
     month: "short",
   }).format(new Date(d));
 export function sessions(filter = {}, now = Date.now()) {
-  const date = day(now),
-    tomorrow = day(now + 86400000);
-  const sat = (6 - new Date(date).getUTCDay()) % 7;
-  const weekend = [
-    day(now + 86400000 * (sat === 6 ? -1 : sat)),
-    day(now + 86400000 * (sat === 6 ? 0 : sat + 1)),
-  ];
-  const dated = events
-    .filter((e) => e.begins && Date.parse(e.begins) > now)
-    .map((e) => ({
-      ...e,
-      sport: "padel",
-      cover: "outdoor",
-      area: e.venue === "Ma Wan Sports" ? "Ma Wan" : "Sai Sha",
-      level: "social",
-      price: 300,
-      info:
-        "NPRP 2.0–3.0 · 18+ · " +
-        l("Rotating partners", "輪換拍檔", "ペア交代", "Parejas rotativas"),
-    }));
-  return [...dated, ...programmes()].filter((e) => {
-    if (filter.sport && filter.sport !== "both" && filter.sport !== e.sport)
-      return false;
-    if (
-      (filter.area && filter.area !== e.area) ||
-      (filter.level && filter.level !== e.level) ||
-      (filter.price && !(e.price <= Number(filter.price)))
-    )
-      return false;
-    if (filter.cover && e.cover !== filter.cover) return false;
-    if (filter.date) return e.start === filter.date;
-    if (filter.when === "weekend") return weekend.includes(e.start);
-    if (filter.when)
-      return e.start === (filter.when === "today" ? date : tomorrow);
-    return true;
-  });
+  const dated = padelGames.map((e) => ({
+    ...e,
+    info:
+      "NPRP 2.0–3.0 · 18+ · " +
+      l("Rotating partners", "輪換拍檔", "ペア交代", "Parejas rotativas"),
+  }));
+  const imported = external.map((e) => ({
+    ...e,
+    info: l(
+      "Check level and places on Meetup",
+      "請在 Meetup 查看級別及名額",
+      "レベルと空きはMeetupで確認",
+      "Consulta nivel y plazas en Meetup",
+    ),
+  }));
+  return [...dated, ...imported]
+    .sort((a, b) => Date.parse(a.begins) - Date.parse(b.begins))
+    .concat(programmes())
+    .filter((e) => matchesGame(e, filter, now));
 }
 function gameCard(e) {
   const waiting = e.opens && Date.parse(e.opens) > Date.now();
-  return `<article class="sessionCard"><div>${sportIcon(e.sport)}${sportNames()[e.sport]} · ${tr(e.area)}</div><h3>${e.venue} · ${e.name}</h3>
- ${e.start ? `<b>${fmt(e.start)} · 15:00–18:00</b>` : `<b>${l("Dates on club site", "日期請看球會網頁", "開催日はクラブで確認", "Fechas en la web del club")}</b>`}
+  return `<article class="sessionCard"><div>${sportIcon(e.sport)}${sportNames()[e.sport]} · ${tr(e.area)}</div><h3>${safe(e.venue)} · ${safe(e.name)}</h3>
+ ${e.start ? `<b>${fmt(e.start)} · ${hkTime(e.begins)}–${hkTime(e.finishes)}</b>` : `<b>${l("Dates on club site", "日期請看球會網頁", "開催日はクラブで確認", "Fechas en la web del club")}</b>`}
  <p>${e.info}</p><div class="sessionPrice"><strong>${e.price ? "HK$" + e.price + " " + l("per player", "每人", "／人", "por persona") : l("Check price", "查詢價格", "料金を確認", "Consultar precio")}</strong>
  <a href="${e.url}">${waiting ? t("Opens ", "開始報名 ") + fmt(e.opens) : check()} ↗</a></div></article>`;
 }
@@ -123,7 +134,7 @@ export function articleBanner(article) {
 
 export function courtAnswers() {
   const path = locale === "zh" ? "/zh/" : "/";
-  const {padel, pickleball} = sportNames();
+  const { padel, pickleball } = sportNames();
   return `<details class="host courtAnswers"><summary>${l("Booking courts in Hong Kong", "香港訂場須知", "香港でのコート予約", "Reservar pistas en Hong Kong")}</summary>
   <p>${guidesTitle()} · ${guideLinks()}</p><p>${districtLinks()}</p>
   <p><strong>${l("Do I need a membership?", "訂場需要會籍嗎？", "会員登録は必要？", "¿Hay que ser socio?")}</strong><br>
@@ -145,7 +156,7 @@ export function home() {
  ${tile("#courts", l("Find a court", "找球場", "コート検索", "Buscar pista"), l("Compare prices and book", "比較價格及訂場", "料金比較・予約", "Compara precios y reserva"))}
  ${tile("#join", joinName(), l("Come on your own", "一個人也可以參加", "一人で参加", "Ven sin pareja"))}
  ${tile("#guide", l("Learn to play", "學打球", "初めての方", "Aprende a jugar"), l("Start with the basics", "由基本技巧開始", "基本から学ぶ", "Empieza por lo básico"))}</div>
- ${grouped(soon.length ? l("Today & tomorrow", "今日及明日", "今日と明日", "Hoy y mañana") : upcoming(), (soon.length ? soon.slice(0, 2) : [list.find((e) => e.start), list.find((e) => e.sport === "pickleball")]).filter(Boolean).map(gameCard).join(""), "#join", joinName())}
+ ${grouped(soon.length ? l("Today & tomorrow", "今日及明日", "今日と明日", "Hoy y mañana") : upcoming(), (soon.length ? soon.slice(0, 2) : [list.find((e) => e.sport === "padel"), list.find((e) => e.sport === "pickleball")]).filter(Boolean).map(gameCard).join(""), "#join", joinName())}
  ${grouped(l("Featured courts", "精選球場", "おすすめコート", "Pistas destacadas"), tile("#club/mw", "Ma Wan Sports", tr("Ma Wan"), "bridge") + tile("#club/gp", "GO PARK Sai Sha", tr("Sai Sha"), "park"), "#courts", t("Courts", "球場"))}
  ${next.length ? grouped(t("Competitions", "賽事"), next.map((e) => tile(e.url || "https://www.padelfip.com/events/" + e.slug + "/", e.name, fmt(e.start) + " · " + sportNames()[e.game || "padel"])).join(""), "#events", l("Calendar", "賽程", "日程", "Calendario")) : ""}
  ${grouped(first, tile("#rules", l("Rules & scoring", "規則與計分", "ルールと得点", "Reglas y puntos"), sportNames().padel + " · " + sportNames().pickleball) + tile("#coaching", t("Coaching", "教練"), l("Find a first lesson", "尋找入門課", "体験レッスン", "Tu primera clase")))}
@@ -154,21 +165,45 @@ export function home() {
 const any = () => l("Any", "不限", "すべて", "Todos");
 const select = (name, title, opts) =>
   `<label>${title}<select name="${name}"><option value="">${any()}</option>${opts.map(([v, k]) => `<option value="${v}">${k}</option>`).join("")}</select></label>`;
-const filters = { sport: typeof location !== "undefined" && location.hash === "#join" && ["padel","pickleball"].includes(new URLSearchParams(location.search).get("sport")) ? new URLSearchParams(location.search).get("sport") : "both" };
+const filters = {
+  sport:
+    typeof location !== "undefined" &&
+    location.hash === "#join" &&
+    ["padel", "pickleball"].includes(
+      new URLSearchParams(location.search).get("sport"),
+    )
+      ? new URLSearchParams(location.search).get("sport")
+      : "both",
+};
 export function join(root) {
   const dateLabel = l("Date", "日期", "日付", "Fecha");
   root.innerHTML = `<div class="joinPage">${banner(joinName(), sportButtons(filters.sport), "articleHero")}<div class="wrap landing"><p>${l("Sign up on your own. Times are in Hong Kong time. Confirm places with the organiser.", "可個人報名。時間為香港時間，名額以主辦方為準。", "一人で参加できます。香港時間で表示。空きは主催者にご確認ください。", "Apúntate sin pareja. Horarios de Hong Kong. Confirma plazas con el organizador.")}</p>
  <form class="joinFilters">
- ${select("when", l("When", "時段", "期間", "Cuándo"), [
+ <div class="quickGames">
+ ${[
+   ["", l("Next games", "近期球局", "直近の試合", "Próximos partidos")],
    ["today", l("Today", "今日", "今日", "Hoy")],
    ["tomorrow", l("Tomorrow", "明日", "明日", "Mañana")],
    ["weekend", l("This weekend", "本週末", "今週末", "Este fin de semana")],
- ])}
+ ]
+   .map(([v, k]) => `<button type="button" data-when="${v}">${k}</button>`)
+   .join("")}
+ </div>
+ <input type="hidden" name="when">
+ <details class="gameOptions"><summary>${l("Choose date, time or level", "選擇日期、時間或級別", "日付・時間帯・レベル", "Fecha, hora o nivel")}</summary>
+ <div class="gameFields">
  <label>${dateLabel}<input name="date" type="date" min="${day(Date.now())}"></label>
+ ${select("period", l("Start time", "開始時間", "開始時間", "Hora de inicio"), [
+   ["am", l("Morning", "上午", "午前", "Mañana")],
+   ["pm", l("Afternoon", "下午", "午後", "Tarde")],
+   ["evening", l("Evening", "晚上", "夜", "Noche")],
+ ])}
  ${select(
    "area",
    l("Area", "地區", "エリア", "Zona"),
-   ["Ma Wan", "Sai Sha", "Wan Chai", "Wong Chuk Hang"].map((v) => [v, tr(v)]),
+   ["Ma Wan", "Sai Sha", "Wan Chai", "Wong Chuk Hang", "Kennedy Town"].map(
+     (v) => [v, tr(v)],
+   ),
  )}
  ${select("level", l("Level", "級別", "レベル", "Nivel"), [
    ["beginner", beginner()],
@@ -180,10 +215,10 @@ export function join(root) {
    ["outdoor", tr("Outdoor")],
  ])}
  <label>${l("Max HK$ / person", "每人上限 HK$", "上限 HK$／人", "Máx. HK$ por persona")}<input name="price" type="number" min="0" placeholder="—"></label>
+ </div></details>
  <button type="reset">${t("Clear filters", "清除篩選")}</button></form>
  <div id="joinResults" aria-live="polite"></div>
- <details class="host"><summary>${l("List a session for free", "免費刊登球局", "無料で掲載", "Publica un partido gratis")}</summary>
- <p>${l("Email your sport, venue, date, time, level, price per player and booking link for review. Mention any last-minute places.", "請電郵運動、場地、日期、時間、級別、每人費用、報名連結及剩餘名額以供審核。", "種目、会場、日時、レベル、料金、予約リンク、直前の空きをメールでお知らせください。掲載前に確認します。", "Envía deporte, sede, fecha, hora, nivel, precio por persona, enlace y plazas de última hora para revisión.")}</p><a href="mailto:joe@playpadelhk.com?subject=Rally852%20session&body=Sport%3A%0AVenue%3A%0ADate%20and%20time%3A%0ALevel%3A%0APrice%20per%20player%3A%0APlaces%3A%0ABooking%20URL%3A">joe@playpadelhk.com ↗</a></details></div></div>`;
+ </div></div>`;
   const form = root.querySelector(".joinFilters"),
     out = root.querySelector("#joinResults");
   function draw() {
@@ -193,23 +228,76 @@ export function join(root) {
         filters.sport !== "both" &&
         (option.value === "social") !== (filters.sport === "padel"),
       );
-    const list = sessions(filters),
-      dated = list.filter((e) => e.start),
-      programmes = list.filter((e) => !e.start);
-    const rotating = l("Padel · Rotating partners", "板式網球 · 輪換拍檔", "パデル · ペア交代制", "Pádel · Parejas rotativas");
-    const openPlay = l("Pickleball · Open play", "匹克球 · 公開球局", "ピックルボール · オープンプレー", "Pickleball · Juego abierto");
-    out.innerHTML =
-      (programmes.length ? grouped(openPlay, programmes.map(gameCard).join("")) : "") +
-      (dated.length ? grouped(rotating, dated.slice(0, 3).map(gameCard).join("")) : "");
-    if (!list.length)
-      out.innerHTML = `<p>${l("No published sessions match. Clear filters to see club schedules.", "沒有符合的球局。清除篩選可查看球會時間表。", "該当なし。条件を解除して日程をご確認ください。", "No hay sesiones publicadas. Borra los filtros para ver horarios.")}</p>`;
-    if (dated.length > 3) {
-      out.insertAdjacentHTML(
-        "beforeend",
-        `<details><summary>${rotating} (+${dated.length - 3})</summary><div class="landingCards">${dated.slice(3).map(gameCard).join("")}</div></details>`,
+    for (const button of form.querySelectorAll("[data-when]"))
+      button.setAttribute(
+        "aria-pressed",
+        !filters.date && button.dataset.when === (filters.when || ""),
       );
-    }
+    const active = ["period", "date", "area", "level", "cover", "price"].some(
+      (k) => filters[k],
+    );
+    form.querySelector("[type=reset]").hidden = !(
+      active ||
+      filters.when ||
+      filters.sport !== "both"
+    );
+    const timed = filters.date || filters.when || filters.period;
+    const all = sessions({ ...filters, date: "", when: "", period: "" });
+    const dated = all.filter(
+      (e) => e.start && matchesGame(e, filters, Date.now()),
+    );
+    const clubs = all.filter((e) => !e.start);
+    const title = l(
+      "Next games",
+      "近期球局",
+      "直近の試合",
+      "Próximos partidos",
+    );
+    const schedules = l(
+      "Check club schedules",
+      "查看球會時間表",
+      "クラブの日程を見る",
+      "Consulta los horarios del club",
+    );
+    const empty = l(
+      "No matching start times listed.",
+      "暫無符合的開始時間。",
+      "該当する開始時間はありません。",
+      "No hay horarios que coincidan.",
+    );
+    const next =
+      all.find(
+        (e) =>
+          e.start && matchesGame(e, { period: filters.period }, Date.now()),
+      ) || all.find((e) => e.start);
+    const params = new URLSearchParams();
+    for (const k of ["sport", "level", "area", "cover", "price", "period"])
+      if (filters[k]) params.set(k, filters[k]);
+    const feed = sourceURL + "/games.ics?" + params;
+    const limit = clubs.length ? 2 : 4;
+    const more = l("More games", "更多球局", "もっと見る", "Más partidos");
+    out.innerHTML =
+      (dated.length
+        ? grouped(title, dated.slice(0, limit).map(gameCard).join("")) +
+          (dated.length > limit
+            ? `<details><summary>${more} (+${dated.length - limit})</summary><div class="landingCards">${dated.slice(limit).map(gameCard).join("")}</div></details>`
+            : "")
+        : timed || !clubs.length
+          ? `<p>${empty}</p>${next ? grouped(l("Next alternative", "下一個其他時段", "次の候補", "Próxima alternativa"), gameCard(next)) : ""}`
+          : "") +
+      (clubs.length ? grouped(schedules, clubs.map(gameCard).join("")) : "") +
+      (dated.length
+        ? `<details class="host"><summary>${l("Follow games in your calendar", "訂閱球局日曆", "カレンダーで購読", "Suscribirse al calendario")}</summary>
+      <p>${l("Includes all dates matching your sport, time of day and other filters. Your calendar controls updates and reminders. Confirm your place with the organiser.", "包括所有符合運動、時段及其他條件的日期。更新及提醒由日曆控制。請向主辦方確認名額。", "日付を問わず種目や時間帯などの条件に合う予定を購読します。更新と通知はカレンダーで管理します。予約は主催者に確認してください。", "Incluye todas las fechas según tus filtros de deporte, horario y demás preferencias. Tu calendario controla las actualizaciones y los avisos. Confirma tu plaza con el organizador.")}</p>
+      <a href="${feed.replace("https:", "webcal:")}">${l("Subscribe", "訂閱", "購読", "Suscribirse")}</a> · <a href="https://calendar.google.com/calendar/r?cid=${encodeURIComponent(feed)}">Google Calendar ↗</a></details>`
+        : "");
   }
+  for (const b of form.querySelectorAll("[data-when]"))
+    b.onclick = () => {
+      filters.date = form.elements.date.value = "";
+      filters.when = form.elements.when.value = b.dataset.when;
+      draw();
+    };
   for (const b of root.querySelectorAll("[data-sport]"))
     b.onclick = () => {
       filters.sport = b.dataset.sport;
@@ -227,6 +315,14 @@ export function join(root) {
     };
   for (const el of form.elements)
     if (el.name) el.value = filters[el.name] || "";
+  form.querySelector("details").open = [
+    "period",
+    "date",
+    "area",
+    "level",
+    "cover",
+    "price",
+  ].some((k) => filters[k]);
   form.onsubmit = (e) => e.preventDefault();
   form.oninput = ({ target }) => {
     if (target.name === "when") form.elements.date.value = "";
@@ -241,4 +337,36 @@ export function join(root) {
     join(root);
   };
   draw();
+  fetch(sourceURL + "/games.json")
+    .then((r) => r.json())
+    .then(({ games }) => {
+      if (!out.isConnected || !Array.isArray(games)) return;
+      const valid = games.filter(
+        (e) =>
+          /^https:\/\/www\.meetup\.com\/[a-z0-9-]+\/events\/[a-zA-Z0-9]+\/?$/.test(
+            e.url,
+          ) &&
+          ["padel", "pickleball"].includes(e.sport) &&
+          typeof e.name === "string" &&
+          typeof e.venue === "string" &&
+          e.area === "Hong Kong" &&
+          Date.parse(e.finishes) > Date.parse(e.begins),
+      );
+      if (external.length || valid.length) {
+        external = valid.map(
+          ({ name, venue, area, sport, url, begins, finishes }) => ({
+            name,
+            venue,
+            area,
+            sport,
+            url,
+            begins,
+            finishes,
+            start: day(Date.parse(begins)),
+          }),
+        );
+        draw();
+      }
+    })
+    .catch(() => {}); // Local schedules remain usable when the calendar service is offline.
 }

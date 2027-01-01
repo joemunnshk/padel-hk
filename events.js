@@ -1,25 +1,8 @@
+import { socials } from "./social-games.js";
 import { label, sportIcon, sportNames } from "./sports.js";
 import { t, zh, locale } from "./data.js";
 import { hongKongOpen } from "./featured.js";
 
-// Dates and booking windows published by each club on Playbypoint, 31 Dec 2026.
-// Only listed sessions, not a recurring rule (Ma Wan skips two January Sundays).
-function americanos(venue, url, sessions) {
-  return sessions.map(([day, opens]) => {
-    const start = "2027-" + day;
-    return {
-      slug: "hong-kong-americano-" + start,
-      name: "El Americano",
-      venue,
-      url,
-      start,
-      end: start,
-      begins: start + "T15:00:00+08:00",
-      finishes: start + "T18:00:00+08:00",
-      opens: opens ? "2027-" + opens + "T08:00:00+08:00" : null,
-    };
-  });
-}
 // https://www.ppatour-asia.com/pro-tour/ · dates checked 31 Dec 2026
 // Registration windows from the event organisers' linked PickleballTournaments pages.
 // Keep local offsets for Bangkok, Manila and Gapyeong. The calendar displays HKT.
@@ -155,47 +138,7 @@ export const events = [
 
   ...tour,
   hongKongOpen,
-  ...americanos(
-    "Ma Wan Sports",
-    "https://mawansports.playbypoint.com/programs/el-americano-high-bronze-level-copy-8eaed0",
-    [
-      ["01-03"],
-      ["01-10"],
-      ["02-07"],
-      ["02-14"],
-      ["02-21"],
-      ["02-28"],
-      ["03-07"],
-      ["03-14"],
-      ["03-21"],
-      ["03-28"],
-      ["04-04", "01-04"],
-      ["04-11", "01-11"],
-      ["04-18", "01-18"],
-      ["04-25", "01-25"],
-      ["05-02", "02-01"],
-      ["05-09", "02-08"],
-      ["05-16", "02-15"],
-      ["05-23", "02-22"],
-      ["05-30", "03-01"],
-      ["06-06", "03-08"],
-      ["06-13", "03-15"],
-      ["06-20", "03-22"],
-      ["06-27", "03-29"],
-    ],
-  ),
-  ...americanos(
-    "GO PARK Sai Sha",
-    "https://goparksports.playbypoint.com/programs/el-americano-silver-1-0-to-2-0-",
-    [
-      ["01-23"],
-      ["02-27", "01-28"],
-      ["03-27", "02-25"],
-      ["04-24", "03-25"],
-      ["05-22", "04-22"],
-      ["06-26", "05-27"],
-    ],
-  ),
+  ...socials,
   {
     slug: "fip-silver-dubai-2027",
     name: "FIP Silver Dubai",
