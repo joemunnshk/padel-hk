@@ -88,7 +88,7 @@ export function travelCard(c, english, game, directions, arrival) {
       : [english, c.chineseAddress];
   return `<details id="driver"><summary>${taxiTitle()}</summary><div lang="zh-Hant">麻煩去<br><strong>${dest[1]}</strong></div>${dest[0]}${c.id === "db" ? "<p>" + a("Transfer to DB Plaza for the club.", "請轉車到愉景廣場。", "DBプラザへ乗り換え。") + "</p>" : ""}</details>
  <button type="button" class="printButton">${a("Print / Save PDF", "列印／儲存 PDF", "印刷・PDF保存")}</button>
- <section class="paper"><img src="assets/${c.id}.webp" alt=""><h1>${c.name}</h1>${game}<p>${english}<br><span lang="zh-Hant">${c.chineseAddress}</span></p>
+ <section class="paper"><img src="/assets/${c.id}.webp" alt=""><h1>${c.name}</h1>${game}<p>${english}<br><span lang="zh-Hant">${c.chineseAddress}</span></p>
  <p>${access(c)} · ${c.hours} · ${c.phone ? "+852 " + c.phone : ""}</p><p>${arrival}</p><p>${c.travel}</p><p>${taxiTitle()} · ${dest[1]}</p><p>${c.gear}</p><p>${c.book}</p><a href="${directions}">${t("Directions", "路線")}</a></section>`;
 }
 export function searchKind(value) {

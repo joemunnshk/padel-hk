@@ -102,7 +102,7 @@ const upcoming = () =>
 const grouped = (title, content, link = "", text = "") =>
   `<section class="landingGroup"><div><h2>${title}</h2>${link ? `<a href="${link}">${text} →</a>` : ""}</div><div class="landingCards">${content}</div></section>`;
 const art = (id) =>
-  `<svg class="localArt" viewBox="0 0 222 64" aria-hidden="true"><use href="assets/neighbourhoods.svg#${id}"/></svg>`;
+  `<svg class="localArt" viewBox="0 0 222 64" aria-hidden="true"><use href="/assets/neighbourhoods.svg#${id}"/></svg>`;
 const tile = (url, title, desc, img = "") =>
   `<a href="${url}" class="landingTile">${img ? art(img) : ""}<strong>${title} →</strong><span>${desc}</span></a>`;
 export function banner(title, controls = "", classes = "") {
@@ -118,6 +118,17 @@ export function articleBanner(article) {
   const hero = article.previousElementSibling;
   hero.querySelector("h1").replaceWith(title);
   if (controls) hero.querySelector(".sportLabels").replaceWith(controls);
+}
+
+export function courtAnswers() {
+  const path = locale === "zh" ? "/zh/" : "/";
+  const {padel, pickleball} = sportNames();
+  return `<details class="host courtAnswers"><summary>${l("Booking courts in Hong Kong", "香港訂場須知", "香港でのコート予約", "Reservar pistas en Hong Kong")}</summary>
+  <p><strong>${l("Do I need a membership?", "訂場需要會籍嗎？", "会員登録は必要？", "¿Hay que ser socio?")}</strong><br>
+  ${l("You can book padel at Ma Wan Sports and GO PARK Sai Sha without a paid membership. For pickleball, select “No membership required” to see venues with confirmed public access. You may still need a free booking account.", "Ma Wan Sports及西沙 GO PARK 的板式網球場毋須付費會籍。匹克球可選「毋須會籍」查閱已確認對公眾開放的場地，預訂時可能仍要開設免費帳戶。", "Ma Wan SportsとGO PARK Sai Shaのパデルは有料会員でなくても予約できます。ピックルボールは会員不要の絞り込みを利用してください。無料アカウントが必要な場合があります。", "Puedes reservar pádel en Ma Wan Sports y GO PARK Sai Sha sin pagar una cuota. Para pickleball, filtra por pistas sin requisito de socio. Puede hacer falta una cuenta gratuita.")}</p>
+  <a href="${path}courts/">${padel} ↗</a> · <a href="${path}pickleball/">${pickleball} ↗</a>
+  <p><strong>${l("Can I play on my own?", "可以單人報名嗎？", "一人でも参加できる？", "¿Puedo apuntarme sin pareja?")}</strong><br>
+  ${l("Yes. Look for open play or a rotating doubles session. Confirm a place with the organiser before travelling.", "可以。選擇開放場或輪換雙打活動，出發前向主辦方確認名額。", "交流会やペア交代制のダブルスに申し込めます。出発前に主催者に空きを確認してください。", "Sí. Busca partidas abiertas o dobles con rotación. Confirma tu plaza antes de ir.")} <a href="${path}join/">${joinName()} →</a></p></details>`;
 }
 
 export function home() {
@@ -136,7 +147,7 @@ export function home() {
  ${grouped(l("Featured courts", "精選球場", "おすすめコート", "Pistas destacadas"), tile("#club/mw", "Ma Wan Sports", tr("Ma Wan"), "bridge") + tile("#club/gp", "GO PARK Sai Sha", tr("Sai Sha"), "park"), "#courts", t("Courts", "球場"))}
  ${next.length ? grouped(t("Competitions", "賽事"), next.map((e) => tile(e.url || "https://www.padelfip.com/events/" + e.slug + "/", e.name, fmt(e.start) + " · " + sportNames()[e.game || "padel"])).join(""), "#events", l("Calendar", "賽程", "日程", "Calendario")) : ""}
  ${grouped(first, tile("#rules", l("Rules & scoring", "規則與計分", "ルールと得点", "Reglas y puntos"), sportNames().padel + " · " + sportNames().pickleball) + tile("#coaching", t("Coaching", "教練"), l("Find a first lesson", "尋找入門課", "体験レッスン", "Tu primera clase")))}
- </div>`;
+ ${courtAnswers()}</div>`;
 }
 const any = () => l("Any", "不限", "すべて", "Todos");
 const select = (name, title, opts) =>

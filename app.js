@@ -105,7 +105,7 @@ let clubs = raw.map(enrich),
   main = $("main"),
   dialog = $("dialog");
 const icon = (n) =>
-  `<svg aria-hidden="true"><use href="assets/icons.svg#${n}"/></svg>`;
+  `<svg aria-hidden="true"><use href="/assets/icons.svg#${n}"/></svg>`;
 const external = (label, url) =>
   `<a href="${url}" target="_blank" rel="noopener">${label} ${icon("ArrowUpRight")}</a>`;
 let saved = new Set(),
@@ -163,7 +163,7 @@ function enhance(page) {
   if (page === "guide") {
     $(".starter").insertAdjacentHTML(
       "afterend",
-      `<figure class="game"><img src="assets/gp.webp" alt=""><figcaption>${t("Doubles · two players on each side of the net. One court for four players.", "雙打每邊兩人，四人共用一個場。")}</figcaption></figure>`,
+      `<figure class="game"><img src="/assets/gp.webp" alt=""><figcaption>${t("Doubles · two players on each side of the net. One court for four players.", "雙打每邊兩人，四人共用一個場。")}</figcaption></figure>`,
     );
     $(".reading").insertAdjacentHTML(
       "beforeend",
@@ -420,7 +420,11 @@ const filters = [
   ],
 ];
 const query = new URLSearchParams(location.search);
-let sport = query.get("sport");
+const defaultRoute = document.body.dataset.route || "";
+const defaultSport = document.body.dataset.sportDefault;
+const initialTitle = document.title;
+const currentRoute = () => location.hash.slice(1) || defaultRoute;
+let sport = query.get("sport") || defaultSport;
 if (
   !sport &&
   !query.has("date") &&
@@ -590,7 +594,7 @@ const statusFor = (c) =>
     ? t("Booked · confirmed by organiser", "主辦人已確認訂場")
     : t("Proposed game · booking pending", "邀請打球 · 尚待訂場");
 function invite(c) {
-  const u = new URL("courts/" + c.slug + "/", location.href);
+  const u = new URL("/courts/" + c.slug + "/", location.href);
   u.searchParams.set("lang", locale);
   if (active) {
     u.searchParams.set("invite", c.id);
@@ -711,6 +715,7 @@ function sync() {
   for (const [k, v] of Object.entries(plan))
     if (active && padelView) url.searchParams.set(k, v);
     else url.searchParams.delete(k);
+  if (sport === defaultSport) url.searchParams.delete("sport");
   history.replaceState(history.state, "", url);
 }
 function sheet(title, html) {
@@ -1143,7 +1148,7 @@ const card = (c, recommended) =>
         : `${hourlyLabel(c)} <small>${t("per court per hour", "每場每小時")}</small>`,
     booking: slots(c, true),
     summary: `${origin ? `<strong class="commute">${summary(routes[c.id])}</strong>` : ""}${state.rain ? `<small>${cover(c)}</small>` : ""}`,
-    details: `${recommended ? pickLabel(c) : ""}<a class="venuePhoto" href="#club/${c.id}"><img loading="lazy" src="assets/${c.id}.webp" alt=""/>${t("More details", "更多資料")} →</a><p>${opening(c)} · ${c.id === "mw" ? t("Racket HK$50", "租拍 HK$50") : c.id === "sk" ? t("Racket HK$30 · verify", "租拍 HK$30 · 請確認") : t("Ask about rental", "租拍請查詢")}</p>${!active && rangeMode ? cardPrice(c) : ""}<button data-pick="${c.id}" aria-pressed="${selected.has(c.id)}">${selected.has(c.id) ? "✓ " : "+ "}${t("Compare", "比較")}</button>`,
+    details: `${recommended ? pickLabel(c) : ""}<a class="venuePhoto" href="#club/${c.id}"><img loading="lazy" src="/assets/${c.id}.webp" alt=""/>${t("More details", "更多資料")} →</a><p>${opening(c)} · ${c.id === "mw" ? t("Racket HK$50", "租拍 HK$50") : c.id === "sk" ? t("Racket HK$30 · verify", "租拍 HK$30 · 請確認") : t("Ask about rental", "租拍請查詢")}</p>${!active && rangeMode ? cardPrice(c) : ""}<button data-pick="${c.id}" aria-pressed="${selected.has(c.id)}">${selected.has(c.id) ? "✓ " : "+ "}${t("Compare", "比較")}</button>`,
   });
 
 function render() {
@@ -2134,7 +2139,7 @@ function detail(c) {
         "請提供更正資料、來源及日期。內容將公開。",
       ),
     });
-  dialog.innerHTML = `<div class="photo"><img src="assets/${c.id}.webp" alt="">${heart(c)}${closeBtn()}</div><div class="body"><small>${tr(c.area)}</small><h2 id="venue">${c.name}</h2>${accessLine(c)}${invitation(c)}<div class="links"><span id="inviteLink">${invite(c)}</span> ${photos(c)}</div>${partner(c.id)}<strong class="hours">${opening(c)}</strong><p>${tr(c.type)} · ${tr(c.size)}</p><h3>${t("Court hire", "場租")}</h3>${c.id === "mw" ? maWanRates(c) + `<p>${t("The price changes at 6pm on weekdays. Check Playbypoint to see if the offer applies on your date.", "平日晚上六時起按繁忙時段收費。請在 Playbypoint 確認優惠是否適用。")}</p>` : `<p>${rate(c)}${t(". ", "。")}${c.rate}</p>${tariff(c)}`}<small>${checked()}</small>${active ? `<div class="sail">${prettyDate(plan.date)} · ${plan.time} · ${plan.duration} min<br>${groupPrice(c, true)}</div>` : ""}
+  dialog.innerHTML = `<div class="photo"><img src="/assets/${c.id}.webp" alt="">${heart(c)}${closeBtn()}</div><div class="body"><small>${tr(c.area)}</small><h2 id="venue">${c.name}</h2>${accessLine(c)}${invitation(c)}<div class="links"><span id="inviteLink">${invite(c)}</span> ${photos(c)}</div>${partner(c.id)}<strong class="hours">${opening(c)}</strong><p>${tr(c.type)} · ${tr(c.size)}</p><h3>${t("Court hire", "場租")}</h3>${c.id === "mw" ? maWanRates(c) + `<p>${t("The price changes at 6pm on weekdays. Check Playbypoint to see if the offer applies on your date.", "平日晚上六時起按繁忙時段收費。請在 Playbypoint 確認優惠是否適用。")}</p>` : `<p>${rate(c)}${t(". ", "。")}${c.rate}</p>${tariff(c)}`}<small>${checked()}</small>${active ? `<div class="sail">${prettyDate(plan.date)} · ${plan.time} · ${plan.duration} min<br>${groupPrice(c, true)}</div>` : ""}
 <h3>${t("First visit", "首次到訪")}</h3><p>${arrival(c)}</p><h3>${t("Membership and booking", "會籍及預訂")}</h3><p>${c.book}</p>${c.id === "pm" ? `<details id="schedule"><summary>${t("Open AIRSIDE booking calendar", "開啟 AIRSIDE 預訂日曆")}</summary><p>${t("Select Padel to check dates with Pick & Match. If asked to sign in, use the club link below.", "請選 Padel 查閱日期。如需登入，請用下方連結前往場地網站。")}</p></details>` : ""}<h3>${t("Getting there", "交通")}</h3>${itinerary(routes[c.id])}${routes[c.id]?.local ? "" : `<b>${c.transit}</b>`}<p>${c.address}</p>${routes[c.id]?.local ? "" : `<p>${c.travel}</p>`}${external(t("Walking time from my location", "從我的位置步行所需時間"), directions(c) + "&travelmode=walking")}
 ${arrivalInfo(c)}${travelCard(c, raw.find((x) => x.id === c.id).address, active ? `<strong>${statusFor(c)}</strong><p>${gameLine(c)}</p>` : cardPrice(c), directions(c), arrival(c))}
 ${visit(c, plan, transport(c), routes[c.id]?.local)}<details><summary>${t("At the court", "場地資料")}</summary><p>${dims(c)} · ${c.id === "pm" ? t("Ceiling height unconfirmed", "樓底高度待確認") : c.type.includes("covered") ? t("Roof clearance unconfirmed", "上蓋高度待確認") : t("Open air", "露天")}</p><p>${features(c)}</p><p>${c.extra}</p><details><summary>${t("What to check before booking", "訂場前確認")}</summary><p>${t("Planning a group game? Check that adjacent courts are available at the same time and ask how early you can reserve. For evening games confirm lighting. For step-free access, ask which entrance leads to the court and changing rooms.", "多人訂場時請先確認能否同時預訂相鄰球場及最早可預約的日子。晚上打球請確認照明。如需無障礙通道，請查詢球場及更衣室的入口。")}</p></details>
@@ -2210,7 +2215,7 @@ function close() {
   if (dialog.classList.contains("compare")) {
     dialog.close();
     dialog.classList.remove("compare", "sheet");
-    const current = clubs.find((c) => location.hash === "#club/" + c.id);
+    const current = clubs.find((c) => currentRoute() === "club/" + c.id);
     if (current) {
       detail(current);
       $("#changeTrip")?.focus();
@@ -2299,7 +2304,7 @@ function isCurrentLink(a) {
   return page === "home" ? a.getAttribute("href") === "/" : a.hash === "#" + page;
 }
 function route() {
-  let [tool, section] = location.hash.slice(1).split("/");
+  let [tool, section] = currentRoute().split("/");
   if (tool === "tools") {
     tool =
       {
@@ -2317,7 +2322,7 @@ function route() {
       "#" + tool + (section ? "/" + section : ""),
     );
   }
-  const hash = tool === "club" ? location.hash.slice(1) : tool;
+  const hash = tool === "club" ? currentRoute() : tool;
   const club = clubs.find((c) => hash === "club/" + c.id);
   const hasSearch = [
     "sport",
@@ -2391,6 +2396,7 @@ function route() {
     if (page === "saved") render();
   }
   document.title =
+    !location.hash && (defaultRoute || page === "home") ? initialTitle :
     (club?.name || $("h1").innerText.replace(/\n/g, " ")) + " | Rally852";
   document
     .querySelectorAll(".dock a")
@@ -2528,7 +2534,7 @@ function changeLanguage(value) {
   if (page === "ratings")
     for (const box of main.querySelectorAll(".sail"))
       if (box.querySelector("input:checked")) box.onchange?.();
-  const club = clubs.find((c) => location.hash === "#club/" + c.id);
+  const club = clubs.find((c) => currentRoute() === "club/" + c.id);
   if (visible) {
     if (form?.elements.place)
       changePlan(club, "pickleball", form.elements.place.value);

@@ -26,7 +26,7 @@ function players(html) {
     r.cells[2].textContent =
       (country === "Spain" ? "🇪🇸 " : "🇦🇷 ") +
       t(country, country === "Spain" ? "西班牙" : "阿根廷");
-    r.cells[1].innerHTML = `<details class="player"><summary><img loading="lazy" src="assets/pro/${slug}.webp" alt="">${names[i]}</summary><small>${right ? t("Right side", "右區") : t("Left side", "左區")}<br>${t("2026 partner", "2026 年拍檔")} · ${names[i ^ 1]}<br>${racket}</small></details>`;
+    r.cells[1].innerHTML = `<details class="player"><summary><img loading="lazy" src="/assets/pro/${slug}.webp" alt="">${names[i]}</summary><small>${right ? t("Right side", "右區") : t("Left side", "左區")}<br>${t("2026 partner", "2026 年拍檔")} · ${names[i ^ 1]}<br>${racket}</small></details>`;
   });
   if (zh || locale === "ja" || locale === "es")
     root

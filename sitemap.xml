@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://playpadelhk.com/</loc></url>
-<url><loc>https://playpadelhk.com/courts/</loc></url>
 <url><loc>https://playpadelhk.com/zh/</loc></url>
+<url><loc>https://playpadelhk.com/courts/</loc></url>
+<url><loc>https://playpadelhk.com/zh/courts/</loc></url>
+<url><loc>https://playpadelhk.com/pickleball/</loc></url>
+<url><loc>https://playpadelhk.com/zh/pickleball/</loc></url>
 <url><loc>https://playpadelhk.com/courts/go-park/</loc></url>
 <url><loc>https://playpadelhk.com/zh/courts/go-park/</loc></url>
 <url><loc>https://playpadelhk.com/courts/taikoo-place/</loc></url>
@@ -15,6 +18,8 @@
 <url><loc>https://playpadelhk.com/zh/courts/airside/</loc></url>
 <url><loc>https://playpadelhk.com/courts/discovery-bay/</loc></url>
 <url><loc>https://playpadelhk.com/zh/courts/discovery-bay/</loc></url>
+<url><loc>https://playpadelhk.com/events/</loc></url>
+<url><loc>https://playpadelhk.com/zh/events/</loc></url>
 <url><loc>https://playpadelhk.com/join/</loc></url>
 <url><loc>https://playpadelhk.com/zh/join/</loc></url>
 <url><loc>https://playpadelhk.com/rules/</loc></url>

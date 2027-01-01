@@ -19,7 +19,7 @@ export async function showMap(list, sport) {
       const css = document.createElement("link");
       css.rel = "stylesheet";
       css.id = "leafletStyle";
-      css.href = "assets/leaflet/leaflet.css";
+      css.href = "/assets/leaflet/leaflet.css";
       document.head.append(css);
     }
     await import("./assets/leaflet/leaflet.js");
