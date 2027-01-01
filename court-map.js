@@ -1,3 +1,4 @@
+import { pickleRate } from "./pickle-prices.js";
 import { label, sportNames, padelPrice, directionsFor } from "./sports.js";
 import { t } from "./data.js";
 let map,
@@ -101,7 +102,7 @@ export async function showMap(list, sport) {
           }),
         }).addTo(pins);
         marker.bindPopup(
-          `<strong>${title}</strong><br>${padel ? `<a href="#club/${c.id}">${names.padel} · ${fee(padelPrice(c))} →</a><br>` : ""}${pickle ? `<a href="${c.pickle.url}">${names.pickleball} · ${fee(c.pickle.price)} ↗</a><br>` : ""}<a href="${directionsFor(c)}">${t("Directions", "路線")} ↗</a>`,
+          `<strong>${title}</strong><br>${padel ? `<a href="#club/${c.id}">${names.padel} · ${fee(padelPrice(c))} →</a><br>` : ""}${pickle ? `<a href="${c.pickle.url}">${names.pickleball} · ${pickleRate(c.pickle)} ↗</a><br>` : ""}<a href="${directionsFor(c)}">${t("Directions", "路線")} ↗</a>`,
         );
       }
     }

@@ -1,3 +1,4 @@
+import { priceVenue, pickleRate, feeDetails } from "./pickle-prices.js";
 import {languages,picklePath} from "./place-paths.js";
 import { buyingGuide } from "./gear.js";
 import { reviewAccess } from "./pickle-access.js";
@@ -282,7 +283,7 @@ export function venues(clubs) {
   return [...base, ...extra]
     .map((c) => ({ ...c, district: originalDistricts[c.id] }))
     .concat(moreCourts())
-    .map(reviewAccess);
+    .map(reviewAccess).map(priceVenue);
 }
 export function matchesSport(c, sport) {
   return sport === "both" || (sport === "padel" ? !!c.padel : !!c.pickle);
@@ -356,7 +357,7 @@ export function results(clubs, sport, filters = browse) {
   const price = (c) =>
     Math.min(
       c.padel && sport !== "pickleball" ? padelPrice(c) : Infinity,
-      sport !== "padel" ? (c.pickle?.price ?? Infinity) : Infinity,
+      sport !== "padel" ? (c.pickle?.price != null ? c.pickle.price + (c.pickle.surcharge || 0) : Infinity) : Infinity,
     );
   const candidates = venues(clubs).filter(
     (c) =>
@@ -554,10 +555,10 @@ export function venueCard(c, sport, heart, options = {}) {
   const padel = sport === "padel" || (sport === "both" && c.padel);
   return `<section class="sportVenue" data-sport-view="${sport}" id="place-${c.id}"><div class="venueHeading"><div><div class="where"><span>${tr(c.area)}</span>${options.metro || ""}</div><h2><a href="${p && (!padel || !c.padel) ? "/"+languages[locale]+picklePath(c) : "#club/"+c.id}">${c.name}</a></h2></div><svg class="landmark" viewBox="0 0 222 64" aria-hidden="true"><use href="/assets/neighbourhoods.svg#${artwork(c)}"/></svg></div>${heart(c)}
  ${padel ? line("padel", options.price ?? (c.id === "gp" ? "≈ " : "") + rate(padelPrice(c)), tr(c.access), "#club/" + c.id) : ""}
- ${p ? line("pickleball", rate(p.price), pickleAccess(p), p.url) : ""}
+ ${p ? line("pickleball", p.feeSource ? pickleRate(p) + ` <small>${t("per court per hour","每場每小時")}</small>` : rate(p.price), pickleAccess(p), p.url) : ""}
  ${options.summary ? `<div class="sessionInfo">${options.summary}</div>` : ""}<details><summary aria-label="${label("Details & directions", "詳情及路線", "详情及路线", "詳細・アクセス", "Detalles y ruta")} · ${c.name}">${label("Details", "詳情", "详情", "詳細", "Detalles")}</summary>
  ${padel ? `<p>${names.padel} · ${tr(c.type)} · ${tr(c.size)}</p>${options.details || ""}` : ""}
- ${p ? `<p>${names.pickleball} · ${tr(p.type)}${p.count ? " × " + p.count : ""} · ${p.note}${p.source ? ` · <a href="${p.source}">${label("Access information", "入場資料", "入场资料", "利用条件", "Acceso")} ↗</a>` : ""}</p><button data-pbplan="${c.id}">${splitLabel()} · ${names.pickleball} →</button>` : ""}
+ ${p ? `<p>${names.pickleball} · ${tr(p.type)}${p.count ? " × " + p.count : ""} · ${p.note}${p.source ? ` · <a href="${p.source}">${label("Access information", "入場資料", "入场资料", "利用条件", "Acceso")} ↗</a>` : ""}</p>${feeDetails(p)}<button data-pbplan="${c.id}">${splitLabel()} · ${names.pickleball} →</button>` : ""}
  <a class="sportAddress" href="${directionsFor(c)}">${c.address} ↗</a></details></section>`;
 }
 

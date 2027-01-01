@@ -1,3 +1,4 @@
+import { pickleRate } from "./pickle-prices.js";
 import { normalizeSearch as norm } from "./court-search.js";
 import { t, locale } from "./data.js";
 import { label as l } from "./sports.js";
@@ -138,13 +139,14 @@ export function sessionCost(c, game, slot) {
   return Math.min(
     q.court ?? q.floor ?? Infinity,
     game !== "padel" && c.pickle?.price != null
-      ? (c.pickle.price * slot.duration) / 60
+      ? (c.pickle.price * slot.duration) / 60 + (c.pickle.surcharge || 0)
       : Infinity,
   );
 }
 export function guidePrice(c, game, slot) {
   if (!slot) return "";
   if (game === "pickleball") {
+    if (c.pickle.feeSource) return pickleRate(c.pickle, slot.duration / 60);
     const amount = c.pickle.price;
     if (amount == null) return t("Check rate", "查詢價格");
     if (amount === 0) return l("Free", "免費", "免费", "無料", "Gratis");

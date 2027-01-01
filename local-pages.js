@@ -1,3 +1,4 @@
+import { hourly, feeDetails } from "./pickle-prices.js";
 import { locale, simplify, tr } from "./data.js";
 import { venues, districts, districtName, label, sportNames, pickleAccess, artwork } from "./sports.js";
 
@@ -13,8 +14,8 @@ const layout = (title,desc,body,schema={ "@type":"WebPage" }) =>
 export const districtLinks = () => districts.map(d=>link(areaPath(d),districtName(d))).join(" · ");
 export const guideLinks = () => ["padel","pickleball"].map(s=>link("play/"+s+"/", sportNames()[s])).join(" · ");
 export const guidesTitle = () => l("Where to play in Hong Kong","香港打球指南","香港でプレーする場所","Dónde jugar en Hong Kong");
-const price = p => p.price === 0 ? l("Free","免費","無料","Gratis") : p.price ? l("From","低至","最低","Desde")+" HK$"+p.price+" "+l("per court per hour","每場每小時","コート1面・1時間","por pista y hora") : l("Check the price with the venue","向場地確認收費","料金は施設に確認","Consulta el precio con el centro");
-const details = c => [tr(c.pickle.type),pickleAccess(c.pickle),price(c.pickle)].join(" · ");
+
+const details = c => [tr(c.pickle.type),pickleAccess(c.pickle),hourly(c.pickle)].join(" · ");
 const directory = (list,s) => list.length ? '<ul class="placeList">'+list.map(c=>`<li>${s==="pickleball"? link(picklePath(c),esc(c.name)):`<a href="/${locale==="zh"?"zh/":""}courts/${c.slug}/?lang=${locale}">${esc(c.name)}</a>`} · ${tr(c.area)}<br>${s==="pickleball"?details(c):tr(c.type)+" · "+tr(c.access)}</li>`).join("")+"</ul>" : "";
 export function localPaths(clubs) {
   return [...venues(clubs).filter(c=>c.pickle).map(picklePath),...districts.map(areaPath),"play/padel/","play/pickleball/"];
@@ -34,7 +35,7 @@ export function localPage(path,clubs) {
       <p>${esc(address)} · ${link(areaPath(c.district),districtName(c.district))}</p>
       <p><a href="${map}">${l("Directions","路線","経路","Cómo llegar")} ↗</a></p>
       <h2>${l("How to play here","如何入場","利用方法","Cómo jugar aquí")}</h2>
-      ${p.count?`<p>${l("Courts","球場數目","コート数","Pistas")} · ${p.count}</p>`:""}${note}
+      ${p.count?`<p>${l("Courts","球場數目","コート数","Pistas")} · ${p.count}</p>`:""}${note}${feeDetails(p)}
       <p><a class="primary cta" href="${esc(p.url)}">${l("Check access and booking","查看入場及預訂詳情","利用条件・予約","Acceso y reservas")} ↗</a></p>
       ${p.source&&p.source!==p.url?`<p><a href="${esc(p.source)}">${l("Access information","入場資料","利用情報","Información de acceso")} ↗</a></p>`:""}
       ${c.padel?"<h2>"+names.padel+"</h2>"+directory([c],"padel"):""}${others.length?`<h2>${nearby}</h2>${directory(others,"pickleball")}`:""}

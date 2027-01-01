@@ -1,3 +1,4 @@
+import { pickleRate } from "./pickle-prices.js";
 import { outbound, privacy } from "./outbound.js";
 import { shoppingPages } from "./gear.js";
 import {localPage} from "./local-pages.js";
@@ -1659,9 +1660,7 @@ function renderSports() {
             "pickleball",
             c.pickle.url,
             c.pickle.type,
-            c.pickle.price == null
-              ? t("Check rate", "查詢價格")
-              : t("From ", "由 ") + "HK$" + c.pickle.price,
+            pickleRate(c.pickle),
             pickleAccess(c.pickle),
           ),
         );

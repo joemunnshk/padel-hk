@@ -2002,7 +2002,7 @@ select.languages {width:108px;}
   header #nav>* {text-align:center;line-height:1.25;}
 }
 @media(min-width:1280px) and (max-width:1399px) {
-  header .wrap.bar {width:min(96%,1240px);}
+  header .wrap.bar {width:min(96%,1260px);margin-inline:calc((100% - min(96%,1240px)) / 2) auto;}
 }
 @media(min-width:951px) and (max-width:1279px) {
   header .wrap.bar {
@@ -2011,12 +2011,12 @@ select.languages {width:108px;}
     grid-template-rows:52px 44px;
     width:96%;
   }
-  header #language {max-width:480px;justify-self:center;}
+  header #language {max-width:480px;justify-self:end;}
 }
 @media(max-width:950px) {
   header .wrap.bar {
     grid-template-areas:"brand languages saved menu";
-    grid-template-columns:1fr 360px 145px 44px;
+    grid-template-columns:1fr 360px 120px 44px;
     column-gap:6px;
   }
   header #nav {grid-area:auto;}
@@ -2954,6 +2954,10 @@ body:has(.articleHero) { background: var(--paper) }
 @media (min-width:1280px) {
   header .wrap.bar {grid-template-columns:max-content minmax(0,1fr) 388px 114px}
   header #language {gap:3px;padding-inline-start:10px}
+}
+@media (min-width:1400px) {
+  header #nav {margin-inline-end:34px}
+  header .wrap.bar {width:1274px;max-width:96%;margin-inline:calc((100% - 1240px) / 2) auto}
 }
 .placeList {padding-inline-start:1.2em}
 .placeList a {font-weight:700}

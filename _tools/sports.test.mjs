@@ -29,9 +29,13 @@ test("combined directory deduplicates shared venues and covers all 18 districts"
 });
 test("pickleball prices are independent of padel and unknown rates sort last", () => {
   const sorted = results(all, "pickleball", { sort: "Lowest price" });
+  assert.equal(sorted.filter(c => c.pickle.price != null).length, 84);
+  assert.equal(sorted.at(-1).pickle.price, undefined);
+  const park = sorted.find(c => c.id === "gp").pickle;
+  assert.deepEqual([park.price, park.high], [260, 330]);
   assert.deepEqual(
-    sorted.slice(0, 10).map((c) => c.pickle.price),
-    [0, 0, 0, 0, 0, 0, 450, 480, 600, undefined],
+    sorted.slice(0, 8).map((c) => c.pickle.price),
+    [0, 0, 0, 0, 0, 0, 20, 32],
   );
   assert.ok(
     results(all, "pickleball", { q: "觀塘" }).some((c) => c.id === "pod"),
@@ -247,4 +251,15 @@ test("Search across scripts and allow a typo only on longer words", () => {
     assert.deepEqual(ids("花园街体肓馆"), ids("花园街体育馆"));
     assert.deepEqual(ids("馬彎"), []);
   }
+});
+
+test("pickleball quotes charge the booking fee once and flag convertible courts", async () => {
+  setLocale("en");
+  const { pickleRate } = await import("../pickle-prices.js");
+  const courts = results(all, "pickleball");
+  const stackd = courts.find(c => c.id === "pb-stackd-pickleball").pickle;
+  assert.equal(pickleRate(stackd, 2), "≈ HK$820–900");
+  const arenas = courts.filter(c => c.pickle.url.includes("opening_up_arena"));
+  assert.equal(arenas.length, 12);
+  assert.ok(arenas.every(c => pickleRate(c.pickle) === "≈ HK$51–59"));
 });

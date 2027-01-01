@@ -196,27 +196,17 @@ export function join(root) {
     const list = sessions(filters),
       dated = list.filter((e) => e.start),
       programmes = list.filter((e) => !e.start);
+    const rotating = l("Padel · Rotating partners", "板式網球 · 輪換拍檔", "パデル · ペア交代制", "Pádel · Parejas rotativas");
+    const openPlay = l("Pickleball · Open play", "匹克球 · 公開球局", "ピックルボール · オープンプレー", "Pickleball · Juego abierto");
     out.innerHTML =
-      (dated.length
-        ? grouped(upcoming(), dated.slice(0, 3).map(gameCard).join(""))
-        : "") +
-      (programmes.length
-        ? grouped(
-            l(
-              "Check schedules",
-              "查閱時間表",
-              "日程を確認",
-              "Consultar horarios",
-            ),
-            programmes.map(gameCard).join(""),
-          )
-        : "");
+      (programmes.length ? grouped(openPlay, programmes.map(gameCard).join("")) : "") +
+      (dated.length ? grouped(rotating, dated.slice(0, 3).map(gameCard).join("")) : "");
     if (!list.length)
       out.innerHTML = `<p>${l("No published sessions match. Clear filters to see club schedules.", "沒有符合的球局。清除篩選可查看球會時間表。", "該当なし。条件を解除して日程をご確認ください。", "No hay sesiones publicadas. Borra los filtros para ver horarios.")}</p>`;
     if (dated.length > 3) {
       out.insertAdjacentHTML(
         "beforeend",
-        `<details><summary>${upcoming()} (+${dated.length - 3})</summary><div class="landingCards">${dated.slice(3).map(gameCard).join("")}</div></details>`,
+        `<details><summary>${rotating} (+${dated.length - 3})</summary><div class="landingCards">${dated.slice(3).map(gameCard).join("")}</div></details>`,
       );
     }
   }
