@@ -1,5 +1,6 @@
 import { outbound, privacy } from "./outbound.js";
 import { shoppingPages } from "./gear.js";
+import {localPage} from "./local-pages.js";
 import { articleBanner, banner, home, join, homeName, joinName } from "./discovery.js";
 import { matchingRows } from "./court-search.js";
 import { venuePicker } from "./venue-picker.js";
@@ -122,6 +123,7 @@ try {
   saved = new Set(JSON.parse(localStorage.padelHK || "[]"));
 } catch {}
 let resources = sportGuides(clubs, guides(clubs));
+if (document.body.dataset.place) resources.places = localPage(document.body.dataset.place,clubs).html;
 Object.assign(resources, shoppingPages(label));
 Object.assign(pages, resources);
 function enhance(page) {
@@ -434,7 +436,7 @@ const query = new URLSearchParams(location.search);
 const defaultRoute = document.body.dataset.route || "";
 const defaultSport = document.body.dataset.sportDefault;
 const initialTitle = document.title;
-const currentRoute = () => location.hash.slice(1) || defaultRoute;
+const currentRoute = () => location.hash.slice(1) || history.state?.cleanPage || defaultRoute;
 let sport = query.get("sport") || defaultSport;
 if (
   !sport &&
@@ -2369,6 +2371,16 @@ function route() {
       : hash || hasSearch
         ? "courts"
         : "home";
+  // Directory preferences belong to the finder, not the calendar or guides.
+  if (next === "events" && location.hash === "#events") {
+    const url = new URL(locale === "zh" ? "/zh/events/" : "/events/", location.href);
+    if (!["zh","en"].includes(locale)) url.searchParams.set("lang",locale);
+    history.replaceState({cleanPage:"events"},"",url);
+  } else if (!club && next !== "courts" && location.search.includes("sport=")) {
+    const url = new URL(location.href);
+    url.searchParams.delete("sport");
+    history.replaceState(history.state,"",url);
+  }
   if (dialog.open) {
     dialog.close();
     dialog.classList.remove("compare", "sheet");
@@ -2407,7 +2419,7 @@ function route() {
     if (page === "saved") render();
   }
   document.title =
-    !location.hash && (defaultRoute || page === "home") ? initialTitle :
+    !location.hash && !history.state?.cleanPage && (defaultRoute || page === "home") ? initialTitle :
     (club?.name || $("h1").innerText.replace(/\n/g, " ")) + " | Rally852";
   document
     .querySelectorAll(".dock a")
@@ -2510,6 +2522,7 @@ function changeLanguage(value) {
   clubs = raw.map(enrich);
   periods = timeLabels();
   resources = sportGuides(clubs, guides(clubs));
+  if (document.body.dataset.place) resources.places = localPage(document.body.dataset.place,clubs).html;
   Object.assign(resources, shoppingPages(label));
   Object.assign(pages, resources);
   navigation();

@@ -2950,3 +2950,13 @@ body:has(.articleHero) { background: var(--paper) }
   :lang(ja) .articleHero .sports button { padding-inline: 2px; font-size: 14px; gap: 1px }
   :lang(ja) .articleHero .sports .sportIcon { width: 18px; height: 18px }
 }
+
+@media (min-width:1280px) {
+  header .wrap.bar {grid-template-columns:max-content minmax(0,1fr) 388px 114px}
+  header #language {gap:3px;padding-inline-start:10px}
+}
+.placeList {padding-inline-start:1.2em}
+.placeList a {font-weight:700}
+.reading .localArt {display:block;width:min(100%,380px);height:auto;margin:16px auto}
+.venueHeading h2 a {color:inherit;text-decoration:none}
+.venueHeading h2 a:is(:hover,:focus-visible) {text-decoration:underline}

@@ -19,13 +19,14 @@ test("Search landing pages have stable canonicals and reciprocal language links"
     assert.equal(schema(html).url, url);
     assert.doesNotMatch(html, /history\.replaceState|\[object Object\]|\bundefined\b/);
     const title = html.match(/<title>(.*?)<\/title>/)[1];
-    assert.ok(!titles.has(title), title);
-    titles.add(title);
-    const path = url.slice(root.length).replace(/^zh\//, "");
-    for (const prefix of ["", "zh/"]) {
+    const lang = html.match(/<html lang="([^"]+)"/)[1];
+    assert.ok(!titles.has(title+lang), title);
+    titles.add(title+lang);
+    const path = url.slice(root.length).replace(/^(zh|zh-cn|es|ja)\//, "");
+    for (const prefix of (html.includes("data-place=")?["","zh/","es/","ja/","zh-cn/"]:["", "zh/"])) {
       const alternate = root + prefix + path;
       assert.ok(urls.includes(alternate));
-      assert.ok(html.includes(`hreflang="${prefix ? "zh-Hant-HK" : "en-HK"}" href="${alternate}"`), url);
+      assert.ok(html.includes(`hreflang="${({"zh/":"zh-Hant-HK","zh-cn/":"zh-Hans","es/":"es","ja/":"ja"})[prefix] || "en-HK"}" href="${alternate}"`), url);
     }
   }
 });
@@ -37,7 +38,7 @@ test("The public pickleball directory lists the same venues in HTML and structur
     assert.equal(itemListElement.length, numberOfItems);
     assert.equal(html.match(/<h3>/g).length, numberOfItems);
     for (const {item} of itemListElement) {
-      assert.ok(html.includes("<h3>" + item.name.replaceAll("&","&amp;") + "</h3>"), item.name);
+      assert.ok(html.includes(">" + item.name.replaceAll("&","&amp;") + "</a></h3>"), item.name);
       assert.match(item.url, /^https?:\/\//);
     }
   }

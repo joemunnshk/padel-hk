@@ -1,3 +1,4 @@
+import {guideLinks,districtLinks,guidesTitle} from "./local-pages.js";
 import { events } from "./events.js";
 import { locale, simplify, t, tr } from "./data.js";
 import { label, sportButtons, sportNames, sportIcon } from "./sports.js";
@@ -124,6 +125,7 @@ export function courtAnswers() {
   const path = locale === "zh" ? "/zh/" : "/";
   const {padel, pickleball} = sportNames();
   return `<details class="host courtAnswers"><summary>${l("Booking courts in Hong Kong", "香港訂場須知", "香港でのコート予約", "Reservar pistas en Hong Kong")}</summary>
+  <p>${guidesTitle()} · ${guideLinks()}</p><p>${districtLinks()}</p>
   <p><strong>${l("Do I need a membership?", "訂場需要會籍嗎？", "会員登録は必要？", "¿Hay que ser socio?")}</strong><br>
   ${l("You can book padel at Ma Wan Sports and GO PARK Sai Sha without a paid membership. For pickleball, select “No membership required” to see venues with confirmed public access. You may still need a free booking account.", "Ma Wan Sports及西沙 GO PARK 的板式網球場毋須付費會籍。匹克球可選「毋須會籍」查閱已確認對公眾開放的場地，預訂時可能仍要開設免費帳戶。", "Ma Wan SportsとGO PARK Sai Shaのパデルは有料会員でなくても予約できます。ピックルボールは会員不要の絞り込みを利用してください。無料アカウントが必要な場合があります。", "Puedes reservar pádel en Ma Wan Sports y GO PARK Sai Sha sin pagar una cuota. Para pickleball, filtra por pistas sin requisito de socio. Puede hacer falta una cuenta gratuita.")}</p>
   <a href="${path}courts/">${padel} ↗</a> · <a href="${path}pickleball/">${pickleball} ↗</a>
@@ -152,7 +154,7 @@ export function home() {
 const any = () => l("Any", "不限", "すべて", "Todos");
 const select = (name, title, opts) =>
   `<label>${title}<select name="${name}"><option value="">${any()}</option>${opts.map(([v, k]) => `<option value="${v}">${k}</option>`).join("")}</select></label>`;
-const filters = { sport: "both" };
+const filters = { sport: typeof location !== "undefined" && location.hash === "#join" && ["padel","pickleball"].includes(new URLSearchParams(location.search).get("sport")) ? new URLSearchParams(location.search).get("sport") : "both" };
 export function join(root) {
   const dateLabel = l("Date", "日期", "日付", "Fecha");
   root.innerHTML = `<div class="joinPage">${banner(joinName(), sportButtons(filters.sport), "articleHero")}<div class="wrap landing"><p>${l("Sign up on your own. Times are in Hong Kong time. Confirm places with the organiser.", "可個人報名。時間為香港時間，名額以主辦方為準。", "一人で参加できます。香港時間で表示。空きは主催者にご確認ください。", "Apúntate sin pareja. Horarios de Hong Kong. Confirma plazas con el organizador.")}</p>

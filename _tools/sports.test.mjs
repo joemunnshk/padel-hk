@@ -195,7 +195,7 @@ test("every venue has a local illustration and shared venues keep the same landm
   );
   for (const c of results(all, "both", {})) {
     const card = venueCard(c, "both", () => "");
-    const key = card.match(/neighbourhoods\.svg#([a-z]+)/)?.[1];
+    const key = card.match(/neighbourhoods\.svg#([a-z0-9-]+)/)?.[1];
     assert.ok(key && art.includes(`<symbol id="${key}"`), c.name);
     if (c.id === "mw") assert.equal(key, "bridge");
     for (const sport of ["padel", "pickleball"])
@@ -214,19 +214,11 @@ test("suggested times allow travel, round up to the hour and roll over in Hong K
   assert.deepEqual(at("19:01"), { date: "2027-01-01", time: "09:00" });
 });
 
-test("Kowloon venues have distinct illustrations, including clubs in the same area", () => {
-  const districts = new Set([
-    "Yau Tsim Mong",
-    "Sham Shui Po",
-    "Kowloon City",
-    "Wong Tai Sin",
-    "Kwun Tong",
-  ]);
+test("All Hong Kong venue cards have distinct scenes", () => {
   const scenes = new Map();
   for (const venue of results(all, "both", {})) {
-    if (!districts.has(venue.district)) continue;
     const card = venueCard(venue, "both", () => "");
-    const key = card.match(/neighbourhoods\.svg#([a-z]+)/)?.[1];
+    const key = card.match(/neighbourhoods\.svg#([a-z0-9-]+)/)?.[1];
     assert.ok(key, venue.name);
     assert.ok(
       !scenes.has(key),
@@ -234,7 +226,7 @@ test("Kowloon venues have distinct illustrations, including clubs in the same ar
     );
     scenes.set(key, venue.name);
   }
-  assert.ok(scenes.size >= 40);
+  assert.equal(scenes.size, 105);
 });
 
 test("Search across scripts and allow a typo only on longer words", () => {

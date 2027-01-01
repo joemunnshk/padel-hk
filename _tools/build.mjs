@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import { clubs } from "../clubs.js";
 const zh = process.argv.includes("--zh");
 globalThis.location = { search: zh ? "?lang=zh" : "" };
+const {buildLocal}=await import("./local-build.mjs");
+const {picklePath,guideLinks,districtLinks}=await import("../local-pages.js");
 const { enrich, t, tr, publicFirst } = await import("../data.js");
 const { membership, cover } = await import("../planner.js");
 const { coach } = await import("../visit.js");
@@ -44,7 +46,7 @@ const guides = topics.map((key) => [
 const directoryTitle = t("Hong Kong padel and pickleball courts", "香港板式網球及匹克球場地");
 const pickleTitle = t("Hong Kong pickleball courts by district", "香港各區匹克球場");
 const directories = `<p><a href="${base + dir}">${title}</a> · <a href="${base + path("pickleball/")}">${pickleTitle}</a></p>`;
-const contents = directories +
+const contents = directories + `<p>${guideLinks()}</p><p>${districtLinks()}</p>` +
   `<ul>${links}</ul>` +
   guides
     .map(
@@ -114,7 +116,7 @@ const pickle = venues(list).filter(c => c.pickle).sort((a,b) => a.district.local
 const districtRows = pickle.map((c,i) => {
   const p = c.pickle;
   const heading = pickle[i-1]?.district === c.district ? "" : `<h2>${esc(tr(c.district))}</h2>`;
-  return `${heading}<h3>${esc(c.name)}</h3><p>${esc(tr(c.area))} · ${esc(tr(p.type))} · ${esc(pickleAccess(p))}</p><p>${esc(c.address || c.area)} · <a href="${esc(p.url)}">${t("Venue or booking details", "場地或預訂詳情")}</a></p>`;
+  return `${heading}<h3><a href="${base+path(picklePath(c))}">${esc(c.name)}</a></h3><p>${esc(tr(c.area))} · ${esc(tr(p.type))} · ${esc(pickleAccess(p))}</p><p>${esc(c.address || c.area)} · <a href="${esc(p.url)}">${t("Venue or booking details", "場地或預訂詳情")}</a></p>`;
 }).join("");
 const accessCount = pickle.filter(c=>c.pickle.public).length;
 const intro = t(`Compare ${pickle.length} Hong Kong pickleball venues by district. ${accessCount} list access without paid membership. A booking account may still be required.`,`按地區比較香港 ${pickle.length} 個匹克球場地，其中 ${accessCount} 個毋須付費會籍，預訂時仍可能需要登記帳戶。`);
@@ -199,6 +201,7 @@ if (!zh) {
   const urls = [
     "",
     "zh/",
+    ...buildLocal(base),
     ...["courts/", "pickleball/", ...clubs.map(venue), ...topics.map((k) => k + "/")].flatMap((k) => [
       path(k, false),
       path(k, true),

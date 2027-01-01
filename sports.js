@@ -1,3 +1,4 @@
+import {languages,picklePath} from "./place-paths.js";
 import { buyingGuide } from "./gear.js";
 import { reviewAccess } from "./pickle-access.js";
 import { matchingRows, searchIndex } from "./court-search.js";
@@ -390,7 +391,67 @@ export const directionsFor = (c) =>
   encodeURIComponent(c.address + ", Hong Kong");
 // Venue-specific scenes distinguish nearby clubs. New venues fall back to their area.
 const venueArt = {
-  "pb-kai-tak-pickleball-court-啟德體育園北斗園": "park",
+  "pb-bay-pickle-tseung-kwan-o-將軍澳": "scene-pb-bay-pickle-tseung-kwan-o",
+  "pb-courtyard-marriott-shatin-香港沙田萬怡酒店": "scene-pb-courtyard-marriott-shatin",
+  "pb-fairview-park-country-club-錦綉花園鄉村俱樂部": "scene-pb-fairview-park-country-club",
+  "pb-fu-heng-sports-centre-富亨體育館": "scene-pb-fu-heng-sports-centre",
+  "pb-kai-tak-pickleball-court-啟德體育園北斗園": "scene-pb-kai-tak-pickleball-court",
+  "pb-long-ping-sports-centre-朗屏體育館": "scene-pb-long-ping-sports-centre",
+  "pb-pickle-go-hk": "scene-pb-pickle-go-hk",
+  "pb-pickleball-lab-yuen-long-朗壹廣場": "scene-pb-pickleball-lab-yuen-long",
+  "city": "scene-city",
+  "pb-ascend-sport-quarry-bay-亘升運動鰂魚涌": "scene-pb-ascend-sport-quarry-bay",
+  "pb-chinese-recreation-club-香港中華游樂會": "scene-pb-chinese-recreation-club",
+  "pb-quarry-bay-sports-centre-鰂魚涌體育館": "scene-pb-quarry-bay-sports-centre",
+  "pb-sca-causeway-bay-clubhouse-南華體育會銅鑼灣會所": "scene-pb-sca-causeway-bay-clubhouse",
+  "pb-striver-sports-taikoo": "scene-pb-striver-sports-taikoo",
+  "pb-bay-pickle-tsuen-wan-dpark-荃灣": "scene-pb-bay-pickle-tsuen-wan-dpark",
+  "pb-cheung-fat-sports-centre-長發體育館": "scene-pb-cheung-fat-sports-centre",
+  "pb-gold-coast-hotel-香港黃金海岸酒店": "scene-pb-gold-coast-hotel",
+  "pb-pickle-city": "scene-pb-pickle-city",
+  "pb-pickle-ready-tsuen-wan-荃灣": "scene-pb-pickle-ready-tsuen-wan",
+  "pb-pickledise-hk": "scene-pb-pickledise-hk",
+  "pb-pickleland": "scene-pb-pickleland",
+  "pb-project-polis": "scene-pb-project-polis",
+  "db": "scene-db",
+  "pb-asia-aces-pickleball-academy-repulse-bay-淺水灣": "scene-pb-asia-aces-pickleball-academy-repulse-bay",
+  "pb-clearwater-bay-country-club-清水灣鄉村俱樂部": "scene-pb-clearwater-bay-country-club",
+  "pb-club-siena-discovery-bay-海澄湖畔會所": "scene-pb-club-siena-discovery-bay",
+  "pb-gold-coast-yacht-country-club-黃金海岸鄉村俱樂部遊艇會": "scene-pb-gold-coast-yacht-country-club",
+  "pb-hkfyg-lohas-park-香港青年協會康城青年空間": "scene-pb-hkfyg-lohas-park",
+  "pb-mui-wo-sports-centre-梅窩體育館": "scene-pb-mui-wo-sports-centre",
+  "pb-whitehead-driving-range-白石匹克球訓練場": "scene-pb-whitehead-driving-range",
+  "pb-regal-airport-hotel-富豪機場酒店": "scene-pb-regal-airport-hotel",
+  "pb-sai-kung-outdoor-recreation-centre-西貢戶外康樂中心": "scene-pb-sai-kung-outdoor-recreation-centre",
+  "pb-stanley-sports-centre-赤柱體育館": "scene-pb-stanley-sports-centre",
+  "pb-pickleball-lab-tuen-mun-屯門市廣場": "scene-pb-pickleball-lab-tuen-mun",
+  "pb-tuen-mun-park-屯門公園號羽毛球場": "scene-pb-tuen-mun-park",
+  "pb-asia-aces-pickleball-academy-cyberport": "scene-pb-asia-aces-pickleball-academy-cyberport",
+  "pb-bay-pickle-wong-chuk-hang-黃竹坑": "scene-pb-bay-pickle-wong-chuk-hang",
+  "pb-ma-mei-ha-playground": "scene-pb-ma-mei-ha-playground",
+  "pb-mei-lam-sports-centre-美林體育館": "scene-pb-mei-lam-sports-centre",
+  "pb-pickle-master-匹匠": "scene-pb-pickle-master",
+  "pb-pickle-something": "scene-pb-pickle-something",
+  "pb-pickleisland-fo-tan-火炭": "scene-pb-pickleisland-fo-tan",
+  "pb-ta-kwu-ling-playground-打鼓嶺遊樂場": "scene-pb-ta-kwu-ling-playground",
+  "pb-tennisloft": "scene-pb-tennisloft",
+  "pb-tsui-lam-sports-centre-翠林體育館": "scene-pb-tsui-lam-sports-centre",
+  "pb-yama-pickleball-山球館": "scene-pb-yama-pickleball",
+  "pb-bowen-road-temp-playground-寶雲道臨時遊樂場": "scene-pb-bowen-road-temp-playground",
+  "pb-pickle-and-club": "scene-pb-pickle-and-club",
+  "pb-stackd-pickleball": "scene-pb-stackd-pickleball",
+  "pb-kensington-pickleball": "scene-pb-kensington-pickleball",
+  "pb-youth-outreach-協青社": "scene-pb-youth-outreach",
+  "pb-lei-yue-mun-sports-centre-鯉魚門體育館": "scene-pb-lei-yue-mun-sports-centre",
+  "pb-my-pickle": "scene-pb-my-pickle",
+  "pb-my-pickle-world": "scene-pb-my-pickle-world",
+  "pb-pick-it-up": "scene-pb-pick-it-up",
+  "pb-pickleballx-press": "scene-pb-pickleballx-press",
+  "pb-pickleballholic-hk": "scene-pb-pickleballholic-hk",
+  "pb-play-yard": "scene-pb-play-yard",
+  "pb-shek-lei-2-estate-葵涌石籬二邨": "scene-pb-shek-lei-2-estate",
+  "pb-the-apex-pickleball-hk": "scene-pb-the-apex-pickleball-hk",
+
   "pb-5m7-arena": "arena",
   "pb-allday-pickle-co": "dawn",
   "pb-alltime-pickle": "clock",
@@ -476,6 +537,7 @@ const landmarks = {
   "Tsui Lam": "peak",
   "Po Lam": "park",
 };
+export const artwork = c => venueArt[c.id] || landmarks[c.area] || "towers";
 export function venueCard(c, sport, heart, options = {}) {
   const names = sportNames(),
     p = sport === "padel" ? null : c.pickle;
@@ -490,7 +552,7 @@ export function venueCard(c, sport, heart, options = {}) {
   const line = (key, price, access, url) =>
     `<div class="sportLine"><div class="sportFacts">${sport === "both" ? `<b>${sportIcon(key)}${names[key]}</b>${surface(key)}` : ""}<div class="courtRate">${options.prices?.[key] || price}</div><small class="entryRule">${access}${sport === "both" ? "" : surface(key)}</small></div>${key === "padel" && options.booking ? options.booking : `<a href="${url}">${key === "padel" ? t("More details", "更多資料") : p.action || label("Check & book ↗", "查詢及訂場 ↗", "查询和预订 ↗", "確認・予約 ↗", "Ver y reservar ↗")}</a>`}</div>`;
   const padel = sport === "padel" || (sport === "both" && c.padel);
-  return `<section class="sportVenue" data-sport-view="${sport}" id="place-${c.id}"><div class="venueHeading"><div><div class="where"><span>${tr(c.area)}</span>${options.metro || ""}</div><h2>${c.name}</h2></div><svg class="landmark" viewBox="0 0 222 64" aria-hidden="true"><use href="/assets/neighbourhoods.svg#${venueArt[c.id] || landmarks[c.area] || "towers"}"/></svg></div>${heart(c)}
+  return `<section class="sportVenue" data-sport-view="${sport}" id="place-${c.id}"><div class="venueHeading"><div><div class="where"><span>${tr(c.area)}</span>${options.metro || ""}</div><h2><a href="${p && (!padel || !c.padel) ? "/"+languages[locale]+picklePath(c) : "#club/"+c.id}">${c.name}</a></h2></div><svg class="landmark" viewBox="0 0 222 64" aria-hidden="true"><use href="/assets/neighbourhoods.svg#${artwork(c)}"/></svg></div>${heart(c)}
  ${padel ? line("padel", options.price ?? (c.id === "gp" ? "≈ " : "") + rate(padelPrice(c)), tr(c.access), "#club/" + c.id) : ""}
  ${p ? line("pickleball", rate(p.price), pickleAccess(p), p.url) : ""}
  ${options.summary ? `<div class="sessionInfo">${options.summary}</div>` : ""}<details><summary aria-label="${label("Details & directions", "詳情及路線", "详情及路线", "詳細・アクセス", "Detalles y ruta")} · ${c.name}">${label("Details", "詳情", "详情", "詳細", "Detalles")}</summary>

@@ -10,7 +10,7 @@ let stored;
 try {
   stored = localStorage.padelLanguage;
 } catch {}
-setLocale(new URLSearchParams(location.search).get("lang") || (location.pathname?.startsWith("/zh/") ? "zh" : stored));
+setLocale(new URLSearchParams(location.search).get("lang") || ({"zh":"zh","zh-cn":"zh-CN",ja:"ja",es:"es"}[location.pathname?.split("/")[1]] || stored));
 export const simplify = (s) =>
   s.replace(/[一-鿿]/gu, (c) => simplified[c] || c);
 export const convert = (s) => (locale === "zh-CN" && s ? simplify(s) : s);
